@@ -28,19 +28,16 @@ function ToolButton({
   active,
   variant,
   onClick,
-  buttonProps,
 }: {
   label: string;
   icon: ReactNode;
   active: boolean;
   variant: 'bar' | 'grid';
-  onClick?: () => void;
-  buttonProps?: Record<string, unknown>;
+  onClick: () => void;
 }) {
   const grid = variant === 'grid';
   return (
     <UnstyledButton
-      {...buttonProps}
       onClick={onClick}
       aria-label={label}
       style={{
@@ -109,7 +106,7 @@ export function ToolBar({
             variant={variant}
             active={activeType === 'image'}
             icon={<IconPhoto size={iconSize} />}
-            buttonProps={props}
+            onClick={props.onClick}
           />
         )}
       </FileButton>
