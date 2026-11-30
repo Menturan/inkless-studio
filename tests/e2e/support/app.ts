@@ -41,6 +41,6 @@ export async function openTemplate(page: Page, name: string): Promise<void> {
  * autosave waits 800 ms after an edit), then "saved". Call it right after making an edit.
  */
 export async function waitForSaved(page: Page): Promise<void> {
-  await expect(page.getByText(/· (unsaved changes|saving…)$/)).toBeVisible();
-  await expect(page.getByText(/· saved$/)).toBeVisible();
+  await expect(page.getByText(/^(unsaved changes|saving…)$/)).toBeVisible();
+  await expect(page.getByText(/^saved$/)).toBeVisible();
 }

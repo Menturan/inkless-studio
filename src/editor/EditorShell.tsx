@@ -40,6 +40,11 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   useEditorShortcuts();
   const measureElement = (id: string) => canvasRef.current?.measureElement(id) ?? null;
   const measureContent = () => canvasRef.current?.measureContent() ?? null;
+  /** Shows the page settings: the side panel on desktop, the sheet on a phone. */
+  const openPage = () => {
+    store.getState().select([]);
+    setPageOpen(true);
+  };
 
   // On a phone the properties sheet takes the lower part of the screen: the canvas shrinks above
   // it and fits the page again, keeping clear of the zoom controls at its bottom edge.
@@ -52,6 +57,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
       onEmptyTap={() => {
         setPageOpen(true);
       }}
+      onOpenPage={openPage}
     />
   );
   const properties = (
@@ -65,7 +71,13 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   if (desktop) {
     return (
       <div style={shellStyle}>
-        <EditorHeader desktop onBack={onBack} onPrint={onPrint} center={<ViewToggle />} />
+        <EditorHeader
+          desktop
+          onBack={onBack}
+          onPrint={onPrint}
+          onPageSettings={openPage}
+          center={<ViewToggle />}
+        />
         <div style={{ display: 'flex', flexGrow: 1, minHeight: 0 }}>
           <Stack
             component="aside"
@@ -114,7 +126,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
 
   return (
     <div style={shellStyle}>
-      <EditorHeader desktop={false} onBack={onBack} onPrint={onPrint} />
+      <EditorHeader desktop={false} onBack={onBack} onPrint={onPrint} onPageSettings={openPage} />
       <div
         style={{
           display: 'flex',

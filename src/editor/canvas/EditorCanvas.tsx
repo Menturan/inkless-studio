@@ -15,6 +15,7 @@ import { useActiveCalibration } from '../hooks/useActiveCalibration';
 import { type Box } from '../state/elementOps';
 import { useEditor, useEditorStoreApi } from '../state/useEditor';
 import { ElementNode, type ElementNodeHandlers } from './ElementNode';
+import { LengthTab, LENGTH_TAB_SPACE } from './LengthTab';
 import { LineHandles } from './LineHandles';
 import { PageBackdrop } from './PageBackdrop';
 import { PageGuides } from './PageGuides';
@@ -41,6 +42,7 @@ export interface CanvasHandle {
 export function EditorCanvas({
   ref,
   onEmptyTap,
+  onOpenPage,
   bottomInset = 0,
   refitKey,
 }: {
@@ -51,6 +53,8 @@ export function EditorCanvas({
   refitKey?: unknown;
   /** The user tapped empty canvas (the editor shows the page panel). */
   onEmptyTap?: () => void;
+  /** The user tapped the length tab of a strip or banner (the editor shows the page panel). */
+  onOpenPage?: () => void;
 }) {
   const store = useEditorStoreApi();
   const content = useEditor((state) => state.content);
@@ -88,9 +92,12 @@ export function EditorCanvas({
   const setChosen = (next: Viewport | null) => {
     setChosenWithKey(next === null ? null : { viewport: next, key: refitKey });
   };
+  // A strip or banner keeps room below the page for its length tab.
+  const lengthKind = content.format.kind === 'label' ? null : content.format.kind;
+  const fitInset = bottomInset + (lengthKind === null ? 0 : LENGTH_TAB_SPACE);
   const fitted = useMemo(
-    () => fitViewport({ width, height }, page, bottomInset),
-    [width, height, page, bottomInset],
+    () => fitViewport({ width, height }, page, fitInset),
+    [width, height, page, fitInset],
   );
   const viewport = chosen ?? fitted;
   const viewportRef = useRef(viewport);
@@ -315,71 +322,93 @@ export function EditorCanvas({
     viewMode === 'design' && selected !== undefined && !selected.locked && !selected.hidden;
 
   return (
+    // The length tab sits outside the gesture area, so tapping it is not a tap on the canvas.
     <div
-      ref={containerRef}
-      data-testid="editor-canvas"
       style={{
         position: 'relative',
         flexGrow: 1,
         minHeight: 0,
+        display: 'flex',
         overflow: 'hidden',
-        touchAction: 'none',
       }}
     >
-      {width > 0 && height > 0 && (
-        <Stage ref={stageRef} width={width} height={height}>
-          <Layer listening={viewMode === 'design'} imageSmoothingEnabled={viewport.scale < 1}>
-            <Group
-              ref={worldRef}
-              x={viewport.x}
-              y={viewport.y}
-              scaleX={viewport.scale}
-              scaleY={viewport.scale}
-            >
-              <PageBackdrop
-                format={content.format}
-                width={page.width}
-                height={page.height}
-                dotsPerMm={DEFAULT_DOTS_PER_MM}
-              />
-              {content.elements
-                .filter((element) => !element.hidden)
-                .map((element) => (
-                  <ElementNode
-                    key={
-                      element.type === 'text' ? `${element.id}:${String(fontEpoch)}` : element.id
-                    }
-                    element={element}
-                    handlers={handlers}
-                  />
+      <div
+        ref={containerRef}
+        data-testid="editor-canvas"
+        style={{
+          position: 'relative',
+          flexGrow: 1,
+          minHeight: 0,
+          overflow: 'hidden',
+          touchAction: 'none',
+        }}
+      >
+        {width > 0 && height > 0 && (
+          <Stage ref={stageRef} width={width} height={height}>
+            <Layer listening={viewMode === 'design'} imageSmoothingEnabled={viewport.scale < 1}>
+              <Group
+                ref={worldRef}
+                x={viewport.x}
+                y={viewport.y}
+                scaleX={viewport.scale}
+                scaleY={viewport.scale}
+              >
+                <PageBackdrop
+                  format={content.format}
+                  width={page.width}
+                  height={page.height}
+                  dotsPerMm={DEFAULT_DOTS_PER_MM}
+                />
+                {content.elements
+                  .filter((element) => !element.hidden)
+                  .map((element) => (
+                    <ElementNode
+                      key={
+                        element.type === 'text' ? `${element.id}:${String(fontEpoch)}` : element.id
+                      }
+                      element={element}
+                      handlers={handlers}
+                    />
+                  ))}
+                {viewMode === 'paper' && <PaperImage content={content} calibration={calibration} />}
+              </Group>
+            </Layer>
+            <Ruler viewport={viewport} pageWidthDots={page.width} dotsPerMm={DEFAULT_DOTS_PER_MM} />
+            <PageGuides viewport={viewport} page={page} band={bandForSnap} guides={guides} />
+            <Layer ref={overlayRef}>
+              {showHandles &&
+                (selected.type === 'line' ? (
+                  <LineHandles element={selected} viewport={viewport} />
+                ) : (
+                  <SelectionTransformer element={selected} dotsPerMm={DEFAULT_DOTS_PER_MM} />
                 ))}
-              {viewMode === 'paper' && <PaperImage content={content} calibration={calibration} />}
-            </Group>
-          </Layer>
-          <Ruler viewport={viewport} pageWidthDots={page.width} dotsPerMm={DEFAULT_DOTS_PER_MM} />
-          <PageGuides viewport={viewport} page={page} band={bandForSnap} guides={guides} />
-          <Layer ref={overlayRef}>
-            {showHandles &&
-              (selected.type === 'line' ? (
-                <LineHandles element={selected} viewport={viewport} />
-              ) : (
-                <SelectionTransformer element={selected} dotsPerMm={DEFAULT_DOTS_PER_MM} />
-              ))}
-          </Layer>
-        </Stage>
+            </Layer>
+          </Stage>
+        )}
+        <ZoomControls
+          zoom={viewport.scale}
+          onZoomIn={() => {
+            zoomBy(ZOOM_STEP);
+          }}
+          onZoomOut={() => {
+            zoomBy(1 / ZOOM_STEP);
+          }}
+          onFit={() => {
+            setChosen(null);
+          }}
+        />
+      </div>
+      {lengthKind !== null && width > 0 && (
+        <LengthTab
+          kind={lengthKind}
+          page={page}
+          viewport={viewport}
+          onOpen={() => {
+            store.getState().select([]);
+            onOpenPage?.();
+          }}
+        />
       )}
-      <ZoomControls
-        zoom={viewport.scale}
-        onZoomIn={() => {
-          zoomBy(ZOOM_STEP);
-        }}
-        onZoomOut={() => {
-          zoomBy(1 / ZOOM_STEP);
-        }}
-        onFit={() => {
-          setChosen(null);
-        }}
-      />
     </div>
   );
 }

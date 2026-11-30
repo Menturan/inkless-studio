@@ -134,3 +134,14 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 
 - **Decision:** jsdom has no canvas, so logic lives in pure modules tested with Vitest (pinned clock `TEST_NOW`, Mantine `env="test"`, fake-indexeddb). Everything that needs a real canvas, the worker, the service worker or the print path is covered by Playwright against the production build (`vite preview`): template edit + persistence, undo/redo, QR, printing to the demo printer with a check of the exact job sent (`window.__inklessDemoPrinter`, exposed only while the simulated printer is connected), photo import, offline start, roll calibration.
 - **Consequences:** e2e tests use a fixed clock and fail on any console error. The demo-printer hook exposes only a simulated device, never a real one.
+
+### ADR-12 Bluetooth device chooser matches a name prefix or a service (2026-11-30)
+
+- **Decision:** Each driver declares `bluetoothNamePrefixes` beside `bluetoothServices`, and the chooser filters are "name starts with a known prefix" or "advertises a known service" (`bluetoothScanFilters` in `src/printer/registry.ts`). The MXW01 uses the prefix `MXW`.
+- **Why:** The MXW01 advertises its name but not its service UUID, so a service-only filter showed an empty list on a real printer. thermo's original transport has the same name filters.
+
+### ADR-13 Page settings reachable from the header and from the end of the page (2026-11-30)
+
+- **Decision:** The format line under the design name is a button (the size chip) that opens the page settings in every format; on a phone it shows only the size ("60 mm", "57×25 mm"), on desktop the full summary. Strips and banners also get a length tab just past the end of the page (below a strip, below the right end of a banner) that opens the same settings. Tapping empty canvas still works. Mockup approved by the user: options A and C in `docs/design/mockup/page-button/`.
+- **Why:** The only way to the page length was tapping empty canvas, which users did not find.
+- **Consequences:** The fitted page leaves `LENGTH_TAB_SPACE` below it for the tab. The tab is a sibling of the gesture area, so tapping it is not a canvas tap. Labels have no tab (their size comes from the roll).

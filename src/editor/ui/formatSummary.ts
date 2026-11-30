@@ -22,6 +22,13 @@ export function formatSummary(format: DocFormat, profiles: readonly MediaProfile
   }
 }
 
+/** Just the size that can change, for tight spaces: "65 mm" (strip/banner length), "57×25 mm". */
+export function formatSize(format: DocFormat): string {
+  return format.kind === 'label'
+    ? `${mm(format.widthMm)}×${mm(format.heightMm)} mm`
+    : `${mm(dotsToMm(format.lengthDots))} mm`;
+}
+
 const STATUS_WORDS: Record<SaveStatus, string> = {
   saved: 'saved',
   saving: 'saving…',

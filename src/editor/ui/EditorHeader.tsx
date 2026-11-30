@@ -1,7 +1,8 @@
-import { ActionIcon, Button, Group, Text, TextInput } from '@mantine/core';
+import { ActionIcon, Button, Group, Text, TextInput, UnstyledButton } from '@mantine/core';
 import {
   IconArrowBackUp,
   IconArrowForwardUp,
+  IconChevronDown,
   IconChevronLeft,
   IconPrinter,
 } from '@tabler/icons-react';
@@ -9,23 +10,32 @@ import { useState, type ReactNode } from 'react';
 import { SURFACES } from '../../theme';
 import { useMediaProfileList } from '../hooks/useActiveCalibration';
 import { useEditor, useEditorStoreApi, useHistoryAvailability } from '../state/useEditor';
-import { formatSummary, saveStatusText } from './formatSummary';
+import { formatSize, formatSummary, saveStatusText } from './formatSummary';
 
 interface EditorHeaderProps {
   desktop: boolean;
   onBack: () => void;
   onPrint: () => void;
+  /** Opens the page settings (size, length, roll). */
+  onPageSettings: () => void;
   /** Shown between the title and the undo buttons on desktop (the view toggle). */
   center?: ReactNode;
 }
 
-export function EditorHeader({ desktop, onBack, onPrint, center }: EditorHeaderProps) {
+export function EditorHeader({
+  desktop,
+  onBack,
+  onPrint,
+  onPageSettings,
+  center,
+}: EditorHeaderProps) {
   const store = useEditorStoreApi();
   const name = useEditor((state) => state.content.name);
   const format = useEditor((state) => state.content.format);
   const status = useEditor((state) => state.saveStatus);
   const profiles = useMediaProfileList();
   const { canUndo, canRedo } = useHistoryAvailability();
+  const summary = formatSummary(format, profiles);
   const [renaming, setRenaming] = useState<string | null>(null);
 
   const commitRename = () => {
@@ -92,15 +102,40 @@ export function EditorHeader({ desktop, onBack, onPrint, center }: EditorHeaderP
             }}
           />
         )}
-        <Text
-          ff="monospace"
-          fz={11}
-          c={status === 'error' ? 'red.8' : SURFACES.muted}
-          truncate="end"
-          aria-live="polite"
-        >
-          {`${formatSummary(format, profiles)} · ${saveStatusText(status)}`}
-        </Text>
+        <Group gap={8} wrap="nowrap" mt={3} style={{ minWidth: 0 }}>
+          <UnstyledButton
+            aria-label={`Page settings: ${summary}`}
+            onClick={onPageSettings}
+            style={{
+              minHeight: 30,
+              minWidth: 0,
+              padding: '0 6px 0 10px',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 4,
+              background: '#EEF1FD',
+              border: `1.5px solid ${SURFACES.selection}`,
+              borderRadius: 8,
+              color: '#1F37B0',
+              fontFamily: 'var(--mantine-font-family-monospace)',
+              fontSize: 12,
+              fontWeight: 500,
+              flexShrink: 0,
+            }}
+          >
+            <span style={{ whiteSpace: 'nowrap' }}>{desktop ? summary : formatSize(format)}</span>
+            <IconChevronDown size={14} stroke={2.2} aria-hidden style={{ flexShrink: 0 }} />
+          </UnstyledButton>
+          <Text
+            ff="monospace"
+            fz={11}
+            c={status === 'error' ? 'red.8' : SURFACES.muted}
+            truncate="end"
+            aria-live="polite"
+          >
+            {saveStatusText(status)}
+          </Text>
+        </Group>
       </div>
       {center}
       <ActionIcon

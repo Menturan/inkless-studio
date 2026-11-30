@@ -44,3 +44,23 @@ test('a QR code gets a scannability verdict and can change its dot style', async
   await expect(roundDots).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('status').filter({ hasText: 'Scans at this size' })).toBeVisible();
 });
+
+test('on a phone the size chip and the length tab open the page settings', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/inkless-studio/');
+  await page.getByRole('button', { name: /^Strip/ }).click();
+  await expect(page.getByRole('button', { name: 'Back' })).toBeVisible();
+
+  await page.getByRole('button', { name: /^Page settings: Strip 48 × 60 mm/ }).click();
+  const length = page.getByRole('textbox', { name: 'Length (mm)' });
+  await length.fill('30');
+  await length.press('Enter');
+  await page.getByRole('button', { name: 'Close panel' }).click();
+  await expect(length).toBeHidden();
+
+  await expect(
+    page.getByRole('button', { name: /^Page settings: Strip 48 × 30 mm/ }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Length 30 mm, change' }).click();
+  await expect(page.getByRole('textbox', { name: 'Length (mm)' })).toHaveValue('30');
+});
