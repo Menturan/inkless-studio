@@ -1,5 +1,5 @@
 import { SimpleGrid, Stack, Text, UnstyledButton } from '@mantine/core';
-import { IconRectangle, IconTag, IconTicket } from '@tabler/icons-react';
+import { IconPhoto, IconRectangle, IconTag, IconTicket } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { SURFACES } from '../../theme';
 import { INK } from '../ui/styles';
@@ -23,6 +23,7 @@ function FormatButton({ icon, label, hint, primary = false, onClick }: FormatBut
         alignItems: 'center',
         gap: 8,
         padding: '14px 6px',
+        textAlign: 'center',
         minHeight: 44,
         borderRadius: 16,
         background: primary ? INK : SURFACES.card,
@@ -45,14 +46,15 @@ interface NewSectionProps {
   onStrip: () => void;
   onLabel: () => void;
   onBanner: () => void;
+  onPhoto: () => void;
 }
 
-/** The three ways to start a design. */
-export function NewSection({ onStrip, onLabel, onBanner }: NewSectionProps) {
+/** The ways to start a design: the three formats, or a strip from a photo. */
+export function NewSection({ onStrip, onLabel, onBanner, onPhoto }: NewSectionProps) {
   return (
     <Stack gap={12} component="section" aria-label="New design">
       <SectionLabel>New</SectionLabel>
-      <SimpleGrid cols={3} spacing={10}>
+      <SimpleGrid cols={4} spacing={8}>
         <FormatButton
           primary
           icon={<IconTicket size={30} aria-hidden />}
@@ -71,6 +73,12 @@ export function NewSection({ onStrip, onLabel, onBanner }: NewSectionProps) {
           label="Banner"
           hint="Text along strip"
           onClick={onBanner}
+        />
+        <FormatButton
+          icon={<IconPhoto size={30} aria-hidden />}
+          label="Photo"
+          hint="From a picture"
+          onClick={onPhoto}
         />
       </SimpleGrid>
     </Stack>

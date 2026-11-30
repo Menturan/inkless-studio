@@ -1,5 +1,6 @@
 import { ActionIcon, Group, Stack, Text } from '@mantine/core';
 import { IconSettings } from '@tabler/icons-react';
+import { fileOpen } from 'browser-fs-access';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import type { Template } from '../../document/schema';
@@ -12,7 +13,8 @@ import {
   createLabel,
   createStrip,
 } from '../designs/createDesign';
-import { friendlyError } from '../errors/friendlyError';
+import { createStripFromImages } from '../designs/stripFromImages';
+import { friendlyError, isUserCancel } from '../errors/friendlyError';
 import { RollPicker } from '../media/RollPicker';
 import { useRolls } from '../media/useRolls';
 import { showError } from '../notify';
@@ -37,7 +39,7 @@ export function HomePage() {
       const created = await create();
       await navigate(editPath(created.id));
     } catch (error) {
-      showError(friendlyError(error));
+      if (!isUserCancel(error)) showError(friendlyError(error));
     }
   };
 
@@ -79,6 +81,12 @@ export function HomePage() {
             setPickingRoll(true);
           }}
           onBanner={() => void open(createBanner)}
+          onPhoto={() =>
+            void open(async () => {
+              const photo = await fileOpen({ description: 'Photo', mimeTypes: ['image/*'] });
+              return createStripFromImages([photo], 'Photo');
+            })
+          }
         />
 
         <TemplatesRow

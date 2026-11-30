@@ -10,7 +10,7 @@ test('a photo becomes a strip with an image layer that renders on paper', async 
   await page.goto(APP_URL);
 
   const chooser = page.waitForEvent('filechooser');
-  await page.getByRole('button', { name: 'From photo' }).click();
+  await page.getByRole('button', { name: /^Photo/ }).click();
   await (
     await chooser
   ).setFiles({ name: 'checkerboard.png', mimeType: 'image/png', buffer: checkerboardPng() });

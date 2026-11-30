@@ -22,12 +22,12 @@ async function seed(name: string, hoursAgo = 0) {
 }
 
 describe('HomePage', () => {
-  it('shows the title, the empty state and the bottom actions', async () => {
+  it('shows the title, the empty state and the start actions', async () => {
     renderScreen(<HomePage />);
     expect(screen.getByRole('heading', { level: 1, name: 'Inkless Studio' })).toBeInTheDocument();
     expect(await screen.findByText(/Nothing here yet/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Import .inkless' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'From photo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^Photo/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
 
