@@ -37,7 +37,9 @@ precacheAndRoute(self.__WB_MANIFEST);
 /**
  * Web Share Target: the OS posts the shared image(s) as multipart form data (`manifest.share_target`).
  * Each file is stored in Cache Storage under `${BASE}__shared__/<timestamp>-<i>`, then the browser is
- * redirected (303, so it follows with GET) to the app's `#/share` route with the keys.
+ * redirected (303, so it follows with GET) to the app's `#/share` route with the keys. Files are
+ * taken from every form field, not only `image`, since the sending app decides how a file is
+ * labelled; a share without any file goes to `#/share?empty=1`.
  */
 async function receiveSharedImages(request: Request): Promise<Response> {
   const form = await request.formData();
@@ -45,8 +47,8 @@ async function receiveSharedImages(request: Request): Promise<Response> {
   const stamp = Date.now();
   const keys: string[] = [];
   let index = 0;
-  for (const value of form.getAll('image')) {
-    if (typeof value === 'string') {
+  for (const [, value] of form.entries()) {
+    if (typeof value === 'string' || value.size === 0) {
       continue;
     }
     const key = `${BASE}__shared__/${String(stamp)}-${String(index)}`;
@@ -58,6 +60,9 @@ async function receiveSharedImages(request: Request): Promise<Response> {
     );
     keys.push(key);
     index += 1;
+  }
+  if (keys.length === 0) {
+    return Response.redirect(`${BASE}#/share?empty=1`, 303);
   }
   const ids = keys.map(encodeURIComponent).join(',');
   return Response.redirect(`${BASE}#/share?ids=${ids}`, 303);

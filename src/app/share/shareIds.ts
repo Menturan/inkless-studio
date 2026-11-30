@@ -9,6 +9,19 @@ export class SharedImagesMissingError extends Error {
   }
 }
 
+/** The other app shared something, but no file came with it. */
+export class NoSharedImageError extends Error {
+  constructor() {
+    super('The share contained no file');
+    this.name = 'NoSharedImageError';
+  }
+}
+
+/** True when the service worker found no file in the share (`?empty=1`). */
+export function isEmptyShare(search: string): boolean {
+  return search.replace(/^\?/, '').split('&').includes('empty=1');
+}
+
 /**
  * The cache keys in a `?ids=a,b,c` query string: split on commas, then each one decoded (the
  * service worker encodes every key before joining them).

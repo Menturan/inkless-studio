@@ -145,3 +145,8 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 - **Decision:** The format line under the design name is a button (the size chip) that opens the page settings in every format; on a phone it shows only the size ("60 mm", "57×25 mm"), on desktop the full summary. Strips and banners also get a length tab just past the end of the page (below a strip, below the right end of a banner) that opens the same settings. Tapping empty canvas still works. Mockup approved by the user: options A and C in `docs/design/mockup/page-button/`.
 - **Why:** The only way to the page length was tapping empty canvas, which users did not find.
 - **Consequences:** The fitted page leaves `LENGTH_TAB_SPACE` below it for the tab. The tab is a sibling of the gesture area, so tapping it is not a canvas tap. Labels have no tab (their size comes from the roll).
+
+### ADR-14 Share import survives a reload and accepts any file field (2026-11-30)
+
+- **Decision:** The share page blocks the silent app update while it imports (`setUpdateBlocker`), and remembers in `sessionStorage` which strip a share became, so running the same `#/share?ids=…` again (after a reload) opens that strip instead of failing. The service worker takes files from every form field of the share, and redirects a share without a file to `#/share?empty=1`, which has its own message.
+- **Why:** On Android the app counts as hidden for a moment while it opens from the share sheet; a waiting update then reloaded the page after the images had already left the share cache, which reported them as gone.

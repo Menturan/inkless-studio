@@ -14,7 +14,7 @@ import {
 import { friendlyPrinterError, toPrinterFailure } from './friendlyPrinterError';
 import { PrinterError } from '../../printer';
 import { StripTooLargeError } from '../designs/stripFromImages';
-import { SharedImagesMissingError } from '../share/shareIds';
+import { NoSharedImageError, SharedImagesMissingError } from '../share/shareIds';
 
 const BUNDLE_COPY: Record<InvalidBundleReason, string> = {
   'too-large': 'This file is too large to import.',
@@ -38,6 +38,9 @@ export function friendlyError(error: unknown): string {
   if (error instanceof InvalidBundleError) return BUNDLE_COPY[error.reason];
   if (error instanceof BundleTooLargeError) return 'This design is too large to export.';
   if (error instanceof StripTooLargeError) return 'These images are too tall to fit on one strip.';
+  if (error instanceof NoSharedImageError) {
+    return 'No picture came with the share. Share it again as an image.';
+  }
   if (error instanceof SharedImagesMissingError) {
     return 'The shared images are gone. Share them again from the other app.';
   }

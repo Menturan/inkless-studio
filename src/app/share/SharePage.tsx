@@ -1,13 +1,17 @@
 import { Alert, Box, Loader, Stack, Text } from '@mantine/core';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { setUpdateBlocker } from '../../lib/appUpdate';
 import { friendlyError } from '../errors/friendlyError';
 import { editPath, ROUTES } from '../routes';
 import { Page } from '../ui/Page';
 import { importSharedImages } from './importShared';
-import { parseShareIds } from './shareIds';
+import { isEmptyShare, NoSharedImageError, parseShareIds } from './shareIds';
 
-/** `/share?ids=…`: makes a strip from the images another app shared, then opens it. */
+/**
+ * `/share?ids=…`: makes a strip from the images another app shared, then opens it. A silent app
+ * update must not reload the page halfway (the images leave the share cache as they are read).
+ */
 export function SharePage() {
   const navigate = useNavigate();
   const { search } = useLocation();
@@ -18,9 +22,17 @@ export function SharePage() {
     // StrictMode runs effects twice; the shared images may only be imported once.
     if (started.current) return;
     started.current = true;
-    importSharedImages(parseShareIds(search)).then(
-      (created) => navigate(editPath(created.id), { replace: true }),
+    setUpdateBlocker(() => true);
+    const run = isEmptyShare(search)
+      ? Promise.reject(new NoSharedImageError())
+      : importSharedImages(parseShareIds(search));
+    run.then(
+      (created) => {
+        setUpdateBlocker(() => false);
+        return navigate(editPath(created.id), { replace: true });
+      },
       (failure: unknown) => {
+        setUpdateBlocker(() => false);
         setError(friendlyError(failure));
       },
     );
