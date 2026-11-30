@@ -1,12 +1,24 @@
 import { create } from 'zustand';
 import {
+  SimulatedTransport,
   connectBluetoothPrinter,
-  connectSimulatedPrinter,
+  mxw01Driver,
   type PrinterConnection,
   type PrinterStatus,
 } from '../../printer';
 import { friendlyPrinterError, toPrinterFailure } from '../errors/friendlyPrinterError';
 import { updateSettings } from '../../storage';
+
+declare global {
+  interface Window {
+    /**
+     * Test hook: the in-memory transport of the demo printer, present only while the demo printer
+     * is the connected printer. It is a simulated device without any hardware access, so exposing
+     * it is harmless; end-to-end tests read `printedJobs` from it to verify what was printed.
+     */
+    __inklessDemoPrinter?: SimulatedTransport;
+  }
+}
 
 export type PrinterLinkState = 'idle' | 'connecting' | 'connected' | 'error';
 
@@ -34,6 +46,17 @@ function isChooserCancelled(error: unknown): boolean {
 
 let releaseListeners: (() => void) | null = null;
 
+/** The demo printer last opened, so its transport can be exposed while it is the current one. */
+let demo: { connection: PrinterConnection; transport: SimulatedTransport } | null = null;
+
+function exposeDemoPrinter(current: PrinterConnection | null): void {
+  if (current !== null && demo?.connection === current) {
+    window.__inklessDemoPrinter = demo.transport;
+  } else {
+    delete window.__inklessDemoPrinter;
+  }
+}
+
 export const usePrinterStore = create<PrinterStore>()((set, get) => {
   async function connectWith(open: () => Promise<PrinterConnection>): Promise<void> {
     if (get().state === 'connecting') return;
@@ -60,7 +83,13 @@ export const usePrinterStore = create<PrinterStore>()((set, get) => {
     error: null,
 
     connectBluetooth: () => connectWith(connectBluetoothPrinter),
-    connectDemo: () => connectWith(() => connectSimulatedPrinter()),
+    connectDemo: () =>
+      connectWith(async () => {
+        const transport = new SimulatedTransport();
+        const connection = await mxw01Driver.connect(transport);
+        demo = { connection, transport };
+        return connection;
+      }),
 
     adopt: async (connection) => {
       const previous = get().connection;
@@ -76,6 +105,7 @@ export const usePrinterStore = create<PrinterStore>()((set, get) => {
         if (get().connection !== connection) return;
         releaseListeners?.();
         releaseListeners = null;
+        exposeDemoPrinter(null);
         set({
           connection: null,
           status: null,
@@ -88,6 +118,7 @@ export const usePrinterStore = create<PrinterStore>()((set, get) => {
         stopDisconnect();
       };
       set({ connection, status: connection.status, state: 'connected', error: null });
+      exposeDemoPrinter(connection);
       try {
         await updateSettings({ printerDriverId: connection.driverId });
       } catch (error) {
@@ -100,6 +131,7 @@ export const usePrinterStore = create<PrinterStore>()((set, get) => {
       const { connection } = get();
       releaseListeners?.();
       releaseListeners = null;
+      exposeDemoPrinter(null);
       set({ connection: null, status: null, state: 'idle', error: null });
       await connection?.disconnect();
     },

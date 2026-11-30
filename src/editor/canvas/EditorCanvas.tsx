@@ -41,8 +41,14 @@ export interface CanvasHandle {
 export function EditorCanvas({
   ref,
   onEmptyTap,
+  bottomInset = 0,
+  refitKey,
 }: {
   ref?: Ref<CanvasHandle>;
+  /** Pixels at the bottom the page must stay clear of (the phone layout's zoom controls). */
+  bottomInset?: number;
+  /** When this changes the canvas drops a zoom the user chose and fits the page again. */
+  refitKey?: unknown;
   /** The user tapped empty canvas (the editor shows the page panel). */
   onEmptyTap?: () => void;
 }) {
@@ -74,8 +80,18 @@ export function EditorCanvas({
   );
 
   // A viewport the user chose; until then the page is fitted to the available space.
-  const [chosen, setChosen] = useState<Viewport | null>(null);
-  const fitted = useMemo(() => fitViewport({ width, height }, page), [width, height, page]);
+  const [chosenWithKey, setChosenWithKey] = useState<{ viewport: Viewport; key: unknown } | null>(
+    null,
+  );
+  const chosen =
+    chosenWithKey !== null && chosenWithKey.key === refitKey ? chosenWithKey.viewport : null;
+  const setChosen = (next: Viewport | null) => {
+    setChosenWithKey(next === null ? null : { viewport: next, key: refitKey });
+  };
+  const fitted = useMemo(
+    () => fitViewport({ width, height }, page, bottomInset),
+    [width, height, page, bottomInset],
+  );
   const viewport = chosen ?? fitted;
   const viewportRef = useRef(viewport);
   const [guides, setGuides] = useState<SnapGuide[]>([]);

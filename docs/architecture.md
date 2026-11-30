@@ -73,6 +73,10 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 ## 7. Known limitations
 
 - Web Bluetooth is not available on iOS or in Firefox: those browsers can design but not print.
+- Real printing is verified only against the simulated printer. Open protocol questions (which way up the strip feeds, whether the 90-line minimum is real, label mode `01`, the battery scale) are settings or TODOs until tested on hardware.
+- Error-diffusion dithering (image-q) is slow on very long strips (about 3–6 s per metre); it runs in the worker so the UI stays responsive.
+- Only single selection in the editor UI (the store supports several ids).
+- Import/export dialogs (`browser-fs-access`) and the share target are not covered by e2e tests (Playwright can't drive the native pickers or OS sharing).
 
 ## 8. Decision log (ADRs)
 
@@ -125,3 +129,8 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 
 - **Decision:** Copies, sticker gaps and the start offset are composed into one raster (`composeCopies`); a negative start offset retracts paper first. Pitch is accumulated in millimetres and rounded per copy so it never drifts. Because the MXW01 has no gap sensor, each roll can be calibrated with a printed test pattern (start offset, pitch adjust, side offset, 0.1 mm steps). The printer's label mode (A9 mode `01`) is experimental and off by default.
 - **Consequences:** Positioning depends on the printer's feed accuracy; long runs may need a pitch adjustment.
+
+### ADR-11 Test strategy: pure modules in Vitest, the real canvas and printing path in Playwright (2026-11-30)
+
+- **Decision:** jsdom has no canvas, so logic lives in pure modules tested with Vitest (pinned clock `TEST_NOW`, Mantine `env="test"`, fake-indexeddb). Everything that needs a real canvas, the worker, the service worker or the print path is covered by Playwright against the production build (`vite preview`): template edit + persistence, undo/redo, QR, printing to the demo printer with a check of the exact job sent (`window.__inklessDemoPrinter`, exposed only while the simulated printer is connected), photo import, offline start, roll calibration.
+- **Consequences:** e2e tests use a fixed clock and fail on any console error. The demo-printer hook exposes only a simulated device, never a real one.

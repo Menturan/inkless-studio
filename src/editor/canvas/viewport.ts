@@ -23,12 +23,15 @@ export function clampScale(scale: number): number {
   return Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
 }
 
-/** The page as wide as the container allows (centred, vertically centred when it fits). */
-export function fitViewport(container: Size, page: Size): Viewport {
+/**
+ * The page as wide as the container allows (centred, vertically centred when it fits).
+ * `bottomInset` keeps that many pixels at the bottom free (for floating controls).
+ */
+export function fitViewport(container: Size, page: Size, bottomInset = 0): Viewport {
   const width = Math.max(1, container.width - 2 * FIT_PADDING);
   const scale = Math.min(MAX_FIT_SCALE, clampScale(width / page.width));
   const pageHeight = page.height * scale;
-  const free = container.height - RULER_SPACE - pageHeight;
+  const free = container.height - bottomInset - RULER_SPACE - pageHeight;
   return {
     scale,
     x: (container.width - page.width * scale) / 2,

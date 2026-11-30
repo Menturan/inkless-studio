@@ -112,4 +112,16 @@ describe('printer store', () => {
     await usePrinterStore.getState().connectBluetooth();
     expect(usePrinterStore.getState()).toMatchObject({ state: 'idle', error: null });
   });
+
+  it('exposes the demo printer transport for tests, and only while it is connected', async () => {
+    await settle(usePrinterStore.getState().connectDemo());
+    expect(window.__inklessDemoPrinter).toBeInstanceOf(SimulatedTransport);
+    await settle(usePrinterStore.getState().disconnect());
+    expect(window.__inklessDemoPrinter).toBeUndefined();
+  });
+
+  it('does not expose a transport that is not the demo printer', async () => {
+    await connectSimulated();
+    expect(window.__inklessDemoPrinter).toBeUndefined();
+  });
 });

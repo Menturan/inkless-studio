@@ -39,6 +39,10 @@ function LayerRow({
   const selected = useEditor((state) => state.selection.includes(element.id));
   const [renaming, setRenaming] = useState<string | null>(null);
   const { select, toggleHidden, toggleLocked, reorder, updateElement } = store.getState();
+  // The controls take room from the name, so only the selected row shows them, on a line of
+  // their own. They never appear on hover or focus: they would land under the pointer and
+  // swallow the click meant for the name. Keyboard users select a row with Enter first.
+  const showControls = selected && renaming === null;
 
   const commitRename = () => {
     if (renaming !== null && renaming.trim() !== '') {
@@ -48,110 +52,123 @@ function LayerRow({
   };
 
   return (
-    <Group
-      gap={4}
-      wrap="nowrap"
-      pl={10}
+    <Stack
+      gap={0}
       style={{
-        minHeight: 44,
+        position: 'relative',
         borderRadius: 10,
         border: selected ? `1px solid ${SURFACES.selection}` : '1px solid transparent',
         background: selected ? '#EEF1FD' : 'transparent',
-        opacity: element.hidden ? 0.55 : 1,
       }}
     >
-      <Text c={selected ? '#1F37B0' : SURFACES.muted} style={{ display: 'grid' }}>
-        {ICONS[element.type]}
-      </Text>
-      {renaming === null ? (
-        <UnstyledButton
-          aria-label={`Select ${layerLabel(element)}`}
-          aria-pressed={selected}
-          style={{
-            flex: 1,
-            minHeight: 44,
-            minWidth: 0,
-            textAlign: 'left',
-            fontSize: 13,
-            fontWeight: selected ? 600 : 400,
-            color: selected ? '#1F37B0' : '#141414',
-          }}
-          onClick={() => {
-            select([element.id]);
-          }}
-          onDoubleClick={() => {
-            setRenaming(element.name);
-          }}
+      <Group gap={6} wrap="nowrap" px={10} style={{ minHeight: 44 }}>
+        <Text
+          c={selected ? '#1F37B0' : SURFACES.muted}
+          style={{ display: 'grid', opacity: element.hidden ? 0.55 : 1 }}
         >
-          <Text component="span" truncate="end" fz={13} fw="inherit" c="inherit" display="block">
-            {layerLabel(element)}
-          </Text>
-        </UnstyledButton>
-      ) : (
-        <TextInput
-          autoFocus
-          aria-label="Layer name"
-          size="xs"
-          style={{ flex: 1 }}
-          maxLength={60}
-          value={renaming}
-          onChange={(event) => {
-            setRenaming(event.currentTarget.value);
-          }}
-          onBlur={commitRename}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') commitRename();
-            if (event.key === 'Escape') setRenaming(null);
-          }}
-        />
+          {ICONS[element.type]}
+        </Text>
+        {renaming === null ? (
+          <UnstyledButton
+            aria-label={`Select ${layerLabel(element)}`}
+            aria-pressed={selected}
+            style={{
+              flex: 1,
+              minHeight: 44,
+              minWidth: 0,
+              textAlign: 'left',
+              fontSize: 13,
+              fontWeight: selected ? 600 : 400,
+              color: selected ? '#1F37B0' : '#141414',
+              opacity: element.hidden ? 0.55 : 1,
+            }}
+            onClick={() => {
+              select([element.id]);
+            }}
+            onDoubleClick={() => {
+              setRenaming(element.name);
+            }}
+          >
+            <Text component="span" truncate="end" fz={13} fw="inherit" c="inherit" display="block">
+              {layerLabel(element)}
+            </Text>
+          </UnstyledButton>
+        ) : (
+          <TextInput
+            autoFocus
+            aria-label="Layer name"
+            size="xs"
+            style={{ flex: 1 }}
+            maxLength={60}
+            value={renaming}
+            onChange={(event) => {
+              setRenaming(event.currentTarget.value);
+            }}
+            onBlur={commitRename}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') commitRename();
+              if (event.key === 'Escape') setRenaming(null);
+            }}
+          />
+        )}
+        {!selected && (
+          <Group gap={4} wrap="nowrap" c={SURFACES.muted}>
+            {element.hidden && <IconEyeOff size={15} aria-label="Hidden" role="img" />}
+            {element.locked && <IconLock size={15} aria-label="Locked" role="img" />}
+          </Group>
+        )}
+      </Group>
+      {showControls && (
+        <Group gap={2} wrap="nowrap" p={2} style={{ alignSelf: 'flex-end', margin: '0 6px 6px' }}>
+          <ActionIcon
+            variant="subtle"
+            color="ink"
+            size={28}
+            aria-label={element.hidden ? 'Show layer' : 'Hide layer'}
+            onClick={() => {
+              toggleHidden(element.id);
+            }}
+          >
+            {element.hidden ? <IconEyeOff size={15} /> : <IconEye size={15} />}
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="ink"
+            size={28}
+            aria-label={element.locked ? 'Unlock layer' : 'Lock layer'}
+            onClick={() => {
+              toggleLocked(element.id);
+            }}
+          >
+            {element.locked ? <IconLock size={15} /> : <IconLockOpen size={15} />}
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="ink"
+            size={28}
+            aria-label="Move layer up"
+            disabled={index === 0}
+            onClick={() => {
+              reorder(element.id, 'forward');
+            }}
+          >
+            <IconArrowUp size={15} />
+          </ActionIcon>
+          <ActionIcon
+            variant="subtle"
+            color="ink"
+            size={28}
+            aria-label="Move layer down"
+            disabled={index === count - 1}
+            onClick={() => {
+              reorder(element.id, 'backward');
+            }}
+          >
+            <IconArrowDown size={15} />
+          </ActionIcon>
+        </Group>
       )}
-      <ActionIcon
-        variant="subtle"
-        color="ink"
-        size={36}
-        aria-label={element.hidden ? 'Show layer' : 'Hide layer'}
-        onClick={() => {
-          toggleHidden(element.id);
-        }}
-      >
-        {element.hidden ? <IconEyeOff size={16} /> : <IconEye size={16} />}
-      </ActionIcon>
-      <ActionIcon
-        variant="subtle"
-        color="ink"
-        size={36}
-        aria-label={element.locked ? 'Unlock layer' : 'Lock layer'}
-        onClick={() => {
-          toggleLocked(element.id);
-        }}
-      >
-        {element.locked ? <IconLock size={16} /> : <IconLockOpen size={16} />}
-      </ActionIcon>
-      <ActionIcon
-        variant="subtle"
-        color="ink"
-        size={36}
-        aria-label="Move layer up"
-        disabled={index === 0}
-        onClick={() => {
-          reorder(element.id, 'forward');
-        }}
-      >
-        <IconArrowUp size={16} />
-      </ActionIcon>
-      <ActionIcon
-        variant="subtle"
-        color="ink"
-        size={36}
-        aria-label="Move layer down"
-        disabled={index === count - 1}
-        onClick={() => {
-          reorder(element.id, 'backward');
-        }}
-      >
-        <IconArrowDown size={16} />
-      </ActionIcon>
-    </Group>
+    </Stack>
   );
 }
 

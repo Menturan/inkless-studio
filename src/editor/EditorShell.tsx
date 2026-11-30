@@ -15,6 +15,9 @@ import { useToolActions } from './ui/useToolActions';
 import { ViewToggle } from './ui/ViewToggle';
 
 /** Width from which the desktop layout (side panels) is used. */
+/** Room the zoom controls take at the canvas' bottom edge on a phone (group height plus margin). */
+const ZOOM_CONTROLS_SPACE = 68;
+
 export const DESKTOP_QUERY = '(min-width: 62em)';
 
 const SIDE_PANEL_BORDER = `1px solid ${SURFACES.line}`;
@@ -38,9 +41,14 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   const measureElement = (id: string) => canvasRef.current?.measureElement(id) ?? null;
   const measureContent = () => canvasRef.current?.measureContent() ?? null;
 
+  // On a phone the properties sheet takes the lower part of the screen: the canvas shrinks above
+  // it and fits the page again, keeping clear of the zoom controls at its bottom edge.
+  const sheetOpen = !desktop && (selected !== undefined || pageOpen);
   const canvas = (
     <EditorCanvas
       ref={canvasRef}
+      bottomInset={desktop ? 0 : ZOOM_CONTROLS_SPACE}
+      refitKey={sheetOpen}
       onEmptyTap={() => {
         setPageOpen(true);
       }}
@@ -104,7 +112,6 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
     );
   }
 
-  const sheetOpen = selected !== undefined || pageOpen;
   return (
     <div style={shellStyle}>
       <EditorHeader desktop={false} onBack={onBack} onPrint={onPrint} />
