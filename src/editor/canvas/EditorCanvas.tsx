@@ -1,0 +1,369 @@
+import { useGesture } from '@use-gesture/react';
+import type Konva from 'konva';
+import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import { Group, Layer, Stage } from 'react-konva';
+import { ensureFontsLoaded } from '../../fonts/load';
+import {
+  DEFAULT_DOTS_PER_MM,
+  DEFAULT_PRINTABLE_WIDTH_DOTS,
+  pageSizeDots,
+  printableBand,
+} from '../../media/geometry';
+import { useSettings } from '../../storage';
+import { useContainerSize } from '../hooks/useContainerSize';
+import { useActiveCalibration } from '../hooks/useActiveCalibration';
+import { type Box } from '../state/elementOps';
+import { useEditor, useEditorStoreApi } from '../state/useEditor';
+import { ElementNode, type ElementNodeHandlers } from './ElementNode';
+import { LineHandles } from './LineHandles';
+import { PageBackdrop } from './PageBackdrop';
+import { PageGuides } from './PageGuides';
+import { PaperImage } from './PaperImage';
+import { Ruler } from './Ruler';
+import { SelectionTransformer } from './SelectionTransformer';
+import { snapBox, SNAP_THRESHOLD_PX, type SnapGuide } from './snapping';
+import { fitViewport, screenToPage, zoomAt, type Viewport } from './viewport';
+import { ZoomControls } from './ZoomControls';
+
+const THUMBNAIL_LONG_SIDE = 256;
+/** Zoom per click on the + / − buttons. */
+const ZOOM_STEP = 1.25;
+
+export interface CanvasHandle {
+  /** A small PNG of the page as drawn (design or paper view), or `null` if it cannot be made. */
+  captureThumbnail: () => Promise<Blob | null>;
+  /** Right and bottom extent of the visible elements in page dots, or `null` when none. */
+  measureContent: () => { right: number; bottom: number } | null;
+  /** Real bounds of an element on the page in dots (text height is not stored). */
+  measureElement: (id: string) => Box | null;
+}
+
+export function EditorCanvas({
+  ref,
+  onEmptyTap,
+}: {
+  ref?: Ref<CanvasHandle>;
+  /** The user tapped empty canvas (the editor shows the page panel). */
+  onEmptyTap?: () => void;
+}) {
+  const store = useEditorStoreApi();
+  const content = useEditor((state) => state.content);
+  const selection = useEditor((state) => state.selection);
+  const viewMode = useEditor((state) => state.viewMode);
+  const settings = useSettings();
+  const calibration = useActiveCalibration(content);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const { width, height } = useContainerSize(containerRef);
+
+  const page = useMemo(() => pageSizeDots(content.format), [content.format]);
+  const band = useMemo(
+    () =>
+      content.format.kind === 'label'
+        ? printableBand(
+            content.format.widthMm,
+            calibration,
+            DEFAULT_DOTS_PER_MM,
+            DEFAULT_PRINTABLE_WIDTH_DOTS,
+          )
+        : null,
+    [content.format, calibration],
+  );
+  const bandForSnap = useMemo(
+    () => (band === null ? null : { left: band.leftDots, width: band.widthDots }),
+    [band],
+  );
+
+  // A viewport the user chose; until then the page is fitted to the available space.
+  const [chosen, setChosen] = useState<Viewport | null>(null);
+  const fitted = useMemo(() => fitViewport({ width, height }, page), [width, height, page]);
+  const viewport = chosen ?? fitted;
+  const viewportRef = useRef(viewport);
+  const [guides, setGuides] = useState<SnapGuide[]>([]);
+  const stageRef = useRef<Konva.Stage>(null);
+  const worldRef = useRef<Konva.Group>(null);
+  const overlayRef = useRef<Konva.Layer>(null);
+  const dragOthers = useRef<Box[]>([]);
+  const panning = useRef(false);
+  const pinchAnchor = useRef({ x: 0, y: 0 });
+  const snapRef = useRef({ enabled: true, scale: 1, band: bandForSnap, page });
+
+  useEffect(() => {
+    viewportRef.current = viewport;
+    snapRef.current = {
+      enabled: settings?.snapToGuides ?? true,
+      scale: viewport.scale,
+      band: bandForSnap,
+      page,
+    };
+    store.getState().setZoom(viewport.scale);
+  }, [viewport, settings?.snapToGuides, bandForSnap, page, store]);
+
+  // Canvas text does not wait for web fonts: draw it again once they are loaded.
+  const [fontEpoch, setFontEpoch] = useState(0);
+  const fontsKey = useMemo(() => {
+    const used = new Set<string>(['IBM Plex Mono']);
+    for (const element of content.elements) {
+      if (element.type === 'text') used.add(`${element.fontStyle}|${element.fontFamily}`);
+    }
+    return [...used].sort().join(';');
+  }, [content.elements]);
+  useEffect(() => {
+    const families: string[] = [];
+    const styles = new Set<'normal' | 'bold' | 'italic' | 'bold italic'>(['normal']);
+    for (const element of store.getState().content.elements) {
+      if (element.type !== 'text') continue;
+      families.push(element.fontFamily);
+      styles.add(element.fontStyle);
+    }
+    ensureFontsLoaded([...families, 'IBM Plex Mono'], [...styles])
+      .then(() => {
+        setFontEpoch((epoch) => epoch + 1);
+      })
+      .catch((error: unknown) => {
+        console.error(error);
+      });
+  }, [fontsKey, store]);
+
+  useImperativeHandle(
+    ref,
+    (): CanvasHandle => ({
+      captureThumbnail: async () => {
+        const stage = stageRef.current;
+        if (stage === null) return null;
+        const current = viewportRef.current;
+        const longest = Math.max(page.width, page.height) * current.scale;
+        // Handles and guides live in other layers; hide them for the picture.
+        const overlay = overlayRef.current;
+        overlay?.hide();
+        try {
+          return await stage.toBlob({
+            x: current.x,
+            y: current.y,
+            width: page.width * current.scale,
+            height: page.height * current.scale,
+            pixelRatio: THUMBNAIL_LONG_SIDE / longest,
+            mimeType: 'image/png',
+          });
+        } finally {
+          overlay?.show();
+        }
+      },
+      measureContent: () => {
+        const world = worldRef.current;
+        if (world === null) return null;
+        let right = 0;
+        let bottom = 0;
+        let any = false;
+        for (const element of store.getState().content.elements) {
+          if (element.hidden) continue;
+          const node = world.findOne((candidate: Konva.Node) => candidate.id() === element.id);
+          if (!node) continue;
+          const box = node.getClientRect({ relativeTo: world, skipShadow: true });
+          right = Math.max(right, box.x + box.width);
+          bottom = Math.max(bottom, box.y + box.height);
+          any = true;
+        }
+        return any ? { right, bottom } : null;
+      },
+      measureElement: (id) => {
+        const world = worldRef.current;
+        const node = world?.findOne((candidate: Konva.Node) => candidate.id() === id);
+        if (!world || !node) return null;
+        const box = node.getClientRect({ relativeTo: world, skipShadow: true });
+        return { x: box.x, y: box.y, width: box.width, height: box.height };
+      },
+    }),
+    [page, store],
+  );
+
+  const handlers = useMemo<ElementNodeHandlers>(
+    () => ({
+      onSelect: (id) => {
+        const { selection: current, select } = store.getState();
+        if (current.length !== 1 || current[0] !== id) select([id]);
+      },
+      onDragStart: (id) => {
+        const world = worldRef.current;
+        if (world === null) return;
+        const others: Box[] = [];
+        for (const element of store.getState().content.elements) {
+          if (element.id === id || element.hidden) continue;
+          const node = world.findOne((candidate: Konva.Node) => candidate.id() === element.id);
+          if (!node) continue;
+          const box = node.getClientRect({ relativeTo: world, skipShadow: true });
+          others.push({ x: box.x, y: box.y, width: box.width, height: box.height });
+        }
+        dragOthers.current = others;
+      },
+      onDragMove: (_id, node) => {
+        const world = worldRef.current;
+        if (world === null) return;
+        const box = node.getClientRect({ relativeTo: world, skipShadow: true });
+        const snap = snapRef.current;
+        const result = snapBox(box, {
+          enabled: snap.enabled,
+          thresholdDots: SNAP_THRESHOLD_PX / snap.scale,
+          page: snap.page,
+          band: snap.band,
+          others: dragOthers.current,
+        });
+        if (result.dx !== 0 || result.dy !== 0) {
+          node.position({ x: node.x() + result.dx, y: node.y() + result.dy });
+        }
+        setGuides(result.guides);
+      },
+      onDragEnd: (id, node) => {
+        setGuides([]);
+        const live = store.getState().content.elements.find((element) => element.id === id);
+        const x = Math.round(node.x());
+        const y = Math.round(node.y());
+        if (live && (live.x !== x || live.y !== y)) store.getState().updateElement(id, { x, y });
+      },
+      onActivate: (id) => {
+        const live = store.getState().content.elements.find((element) => element.id === id);
+        if (live?.type === 'text') store.getState().requestTextFocus();
+      },
+    }),
+    [store],
+  );
+
+  const choose = (next: Viewport) => {
+    setChosen(next);
+  };
+  const zoomBy = (factor: number) => {
+    choose(zoomAt(viewportRef.current, factor, { x: width / 2, y: height / 2 }));
+  };
+
+  useGesture(
+    {
+      onDrag: ({ first, last, tap, pinching, xy, delta }) => {
+        if (pinching) return;
+        if (first) {
+          const bounds = containerRef.current?.getBoundingClientRect();
+          if (bounds === undefined) return;
+          const hit = stageRef.current?.getIntersection({
+            x: xy[0] - bounds.left,
+            y: xy[1] - bounds.top,
+          });
+          panning.current = !hit;
+        }
+        if (!panning.current) return;
+        if (last && tap) {
+          store.getState().select([]);
+          onEmptyTap?.();
+          return;
+        }
+        if (delta[0] === 0 && delta[1] === 0) return;
+        const current = viewportRef.current;
+        choose({ ...current, x: current.x + delta[0], y: current.y + delta[1] });
+      },
+      onPinch: ({ first, offset: [scale], origin }) => {
+        const bounds = containerRef.current?.getBoundingClientRect();
+        if (bounds === undefined) return;
+        const anchor = { x: origin[0] - bounds.left, y: origin[1] - bounds.top };
+        // The page point under the fingers when the pinch began stays under them.
+        if (first) pinchAnchor.current = screenToPage(viewportRef.current, anchor);
+        const start = pinchAnchor.current;
+        choose({ scale, x: anchor.x - start.x * scale, y: anchor.y - start.y * scale });
+      },
+      onWheel: ({ event, delta: [, dy], ctrlKey, metaKey }) => {
+        // Ctrl + wheel and trackpad pinch arrive through onPinch.
+        if (ctrlKey) return;
+        const bounds = containerRef.current?.getBoundingClientRect();
+        if (bounds === undefined) return;
+        const current = viewportRef.current;
+        if (metaKey) {
+          event.preventDefault();
+          const anchor = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+          choose(zoomAt(current, Math.exp(-dy * 0.0025), anchor));
+          return;
+        }
+        choose({ ...current, y: current.y - dy });
+      },
+    },
+    {
+      target: containerRef,
+      eventOptions: { passive: false },
+      drag: { filterTaps: true, pointer: { touch: true } },
+      pinch: {
+        from: () => [viewportRef.current.scale, 0],
+        scaleBounds: { min: 0.1, max: 8 },
+        rubberband: false,
+      },
+    },
+  );
+
+  const selected =
+    selection.length === 1 ? content.elements.find((e) => e.id === selection[0]) : undefined;
+  const showHandles =
+    viewMode === 'design' && selected !== undefined && !selected.locked && !selected.hidden;
+
+  return (
+    <div
+      ref={containerRef}
+      data-testid="editor-canvas"
+      style={{
+        position: 'relative',
+        flexGrow: 1,
+        minHeight: 0,
+        overflow: 'hidden',
+        touchAction: 'none',
+      }}
+    >
+      {width > 0 && height > 0 && (
+        <Stage ref={stageRef} width={width} height={height}>
+          <Layer listening={viewMode === 'design'} imageSmoothingEnabled={viewport.scale < 1}>
+            <Group
+              ref={worldRef}
+              x={viewport.x}
+              y={viewport.y}
+              scaleX={viewport.scale}
+              scaleY={viewport.scale}
+            >
+              <PageBackdrop
+                format={content.format}
+                width={page.width}
+                height={page.height}
+                dotsPerMm={DEFAULT_DOTS_PER_MM}
+              />
+              {content.elements
+                .filter((element) => !element.hidden)
+                .map((element) => (
+                  <ElementNode
+                    key={
+                      element.type === 'text' ? `${element.id}:${String(fontEpoch)}` : element.id
+                    }
+                    element={element}
+                    handlers={handlers}
+                  />
+                ))}
+              {viewMode === 'paper' && <PaperImage content={content} calibration={calibration} />}
+            </Group>
+          </Layer>
+          <Ruler viewport={viewport} pageWidthDots={page.width} dotsPerMm={DEFAULT_DOTS_PER_MM} />
+          <PageGuides viewport={viewport} page={page} band={bandForSnap} guides={guides} />
+          <Layer ref={overlayRef}>
+            {showHandles &&
+              (selected.type === 'line' ? (
+                <LineHandles element={selected} viewport={viewport} />
+              ) : (
+                <SelectionTransformer element={selected} dotsPerMm={DEFAULT_DOTS_PER_MM} />
+              ))}
+          </Layer>
+        </Stage>
+      )}
+      <ZoomControls
+        zoom={viewport.scale}
+        onZoomIn={() => {
+          zoomBy(ZOOM_STEP);
+        }}
+        onZoomOut={() => {
+          zoomBy(1 / ZOOM_STEP);
+        }}
+        onFit={() => {
+          setChosen(null);
+        }}
+      />
+    </div>
+  );
+}
