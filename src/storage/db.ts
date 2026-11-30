@@ -1,0 +1,50 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { InklessDocument } from '../document/schema';
+import type { MediaProfile } from '../media/types';
+
+export interface ProjectRow {
+  id: string;
+  name: string;
+  /** ISO 8601, mirrors `document.updatedAt` so it can be indexed. */
+  updatedAt: string;
+  document: InklessDocument;
+  thumbnail: Blob | null;
+}
+
+export interface ImageRow {
+  /** Lowercase hex SHA-256 of the bytes. */
+  id: string;
+  blob: Blob;
+  mimeType: string;
+  width: number;
+  height: number;
+  byteLength: number;
+  /** ISO 8601. */
+  createdAt: string;
+}
+
+export interface SettingRow {
+  key: string;
+  value: unknown;
+}
+
+export const DATABASE_NAME = 'inkless-studio';
+
+export class InklessDatabase extends Dexie {
+  projects!: EntityTable<ProjectRow, 'id'>;
+  images!: EntityTable<ImageRow, 'id'>;
+  mediaProfiles!: EntityTable<MediaProfile, 'id'>;
+  settings!: EntityTable<SettingRow, 'key'>;
+
+  constructor(name: string = DATABASE_NAME) {
+    super(name);
+    this.version(1).stores({
+      projects: 'id, updatedAt, name',
+      images: 'id',
+      mediaProfiles: 'id',
+      settings: 'key',
+    });
+  }
+}
+
+export const db = new InklessDatabase();
