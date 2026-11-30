@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#141414"/>
+  <!-- everything inside the central 80% safe zone -->
+  <path fill="#F6F4EF" d="M196 120h120v200l-15 14-15-14-15 14-15-14-15 14-15-14-15 14-15-14z"/>
+  <rect x="218" y="152" width="76" height="11" rx="5.5" fill="#141414"/>
+  <rect x="218" y="180" width="52" height="11" rx="5.5" fill="#141414"/>
+  <rect x="218" y="208" width="64" height="11" rx="5.5" fill="#141414"/>
+  <rect x="166" y="364" width="180" height="26" rx="13" fill="#F6F4EF"/>
+</svg>

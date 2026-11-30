@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  # main on push; other branches through their pull request, so a branch is not built twice.
+  push:
+    branches: [main]
+    # Documentation changes skip this workflow (docs.yml checks their formatting).
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  pull_request:
+    paths-ignore:
+      - 'docs/**'
+      - '**/*.md'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      # Level critical on purpose: the moderate findings sit in build tooling (workbox-build's
+      # glob) that never reaches the browser bundle. Dependabot keeps dependencies up to date.
+      - run: npm audit --omit=dev --audit-level=critical

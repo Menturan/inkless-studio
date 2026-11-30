@@ -1,0 +1,23 @@
+logs
+*.log
+npm-debug.log*
+
+node_modules
+dist
+dist-ssr
+coverage
+test-results
+playwright-report
+*.local
+.env*.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.sw?
+
+# Claude Code agent worktrees and local scratch files
+.claude/worktrees/
+.tmp/
