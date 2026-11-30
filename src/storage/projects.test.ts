@@ -70,7 +70,7 @@ describe('projects', () => {
       name: 'First',
       updatedAt: new Date(TEST_NOW.getTime() + 2000).toISOString(),
       thumbnail: null,
-      formatKind: 'strip',
+      format: first.format,
     });
   });
 

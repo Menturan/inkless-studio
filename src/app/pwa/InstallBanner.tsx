@@ -3,6 +3,7 @@ import { IconDeviceMobile } from '@tabler/icons-react';
 import { useState } from 'react';
 import { dismissInstallBanner, isInstallBannerDismissed } from '../../lib/installBannerDismissal';
 import { useInstallPrompt } from '../../lib/installPrompt';
+import { SURFACES } from '../../theme';
 
 const ICON_SIZE = 20;
 
@@ -27,7 +28,7 @@ export function InstallBanner() {
   );
 
   return (
-    <Paper p="md" withBorder>
+    <Paper p="md" radius="lg" withBorder style={{ borderColor: SURFACES.line }}>
       <Stack gap="xs">
         <Group gap="xs" wrap="nowrap">
           <IconDeviceMobile size={ICON_SIZE} aria-hidden />

@@ -9,7 +9,8 @@ export interface ProjectSummary {
   name: string;
   updatedAt: string;
   thumbnail: Blob | null;
-  formatKind: DocFormat['kind'];
+  /** Page format, so lists can describe a design without loading it. */
+  format: DocFormat;
 }
 
 /**
@@ -48,7 +49,7 @@ export async function listProjects(): Promise<ProjectListing> {
         name: document.name,
         updatedAt: document.updatedAt,
         thumbnail,
-        formatKind: document.format.kind,
+        format: document.format,
       });
     } catch (error) {
       if (!(error instanceof CorruptProjectError)) throw error;

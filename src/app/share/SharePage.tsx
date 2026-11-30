@@ -1,0 +1,48 @@
+import { Alert, Box, Loader, Stack, Text } from '@mantine/core';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
+import { friendlyError } from '../errors/friendlyError';
+import { editPath, ROUTES } from '../routes';
+import { Page } from '../ui/Page';
+import { importSharedImages } from './importShared';
+import { parseShareIds } from './shareIds';
+
+/** `/share?ids=…`: makes a strip from the images another app shared, then opens it. */
+export function SharePage() {
+  const navigate = useNavigate();
+  const { search } = useLocation();
+  const [error, setError] = useState<string | null>(null);
+  const started = useRef(false);
+
+  useEffect(() => {
+    // StrictMode runs effects twice; the shared images may only be imported once.
+    if (started.current) return;
+    started.current = true;
+    importSharedImages(parseShareIds(search)).then(
+      (created) => navigate(editPath(created.id), { replace: true }),
+      (failure: unknown) => {
+        setError(friendlyError(failure));
+      },
+    );
+  }, [search, navigate]);
+
+  return (
+    <Page>
+      <Stack align="center" gap="md" py={80}>
+        {error === null ? (
+          <>
+            <Loader color="ink.9" />
+            <Text>Preparing your shared images…</Text>
+          </>
+        ) : (
+          <Alert color="red" role="alert" title="The shared images couldn't be opened">
+            <Box>{error}</Box>
+            <Text component={Link} to={ROUTES.home} c="cobalt.6" mt="xs" display="block">
+              Back to Home
+            </Text>
+          </Alert>
+        )}
+      </Stack>
+    </Page>
+  );
+}
