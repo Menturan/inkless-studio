@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inkless Studio: Image editing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D4BE0}a:hover{color:#1F37B0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #141414; font-family: Inter, system-ui, sans-serif; color: #F6F4EF; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 12px">
+    <button style="min-height: 44px; padding: 0 12px; border: 0; background: transparent; color: #F6F4EF; font: inherit; font-size: 15px; cursor: pointer">Cancel</button>
+    <span style="font-weight: 600; font-size: 16px">Edit image</span>
+    <button style="min-height: 40px; padding: 0 16px; border: 0; background: #F6F4EF; color: #141414; border-radius: 12px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Done</button>
+  </header>
+
+  <div style="position: relative; margin: 4px 16px 0; height: 330px; border-radius: 16px; overflow: hidden; background: #FFFFFF">
+    <svg width="358" height="330" viewBox="0 0 358 330" role="img" aria-label="Dithered preview of a dog photo">
+      <defs>
+        <pattern id="d1" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#FFFFFF"></rect><rect width="1.2" height="1.2" fill="#141414"></rect></pattern>
+        <pattern id="d2" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#FFFFFF"></rect><rect width="2" height="2" fill="#141414"></rect></pattern>
+        <pattern id="d3" width="3" height="3" patternUnits="userSpaceOnUse"><rect width="3" height="3" fill="#141414"></rect><rect x="1.8" y="1.8" width="1.2" height="1.2" fill="#FFFFFF"></rect></pattern>
+      </defs>
+      <rect width="358" height="330" fill="url(#d1)"></rect>
+      <ellipse cx="180" cy="200" rx="120" ry="140" fill="url(#d2)"></ellipse>
+      <ellipse cx="180" cy="180" rx="78" ry="92" fill="url(#d1)"></ellipse>
+      <ellipse cx="96" cy="120" rx="34" ry="70" fill="url(#d3)" transform="rotate(-18 96 120)"></ellipse>
+      <ellipse cx="264" cy="120" rx="34" ry="70" fill="url(#d3)" transform="rotate(18 264 120)"></ellipse>
+      <circle cx="152" cy="168" r="11" fill="#141414"></circle>
+      <circle cx="208" cy="168" r="11" fill="#141414"></circle>
+      <ellipse cx="180" cy="214" rx="20" ry="14" fill="#141414"></ellipse>
+      <rect y="300" width="358" height="30" fill="url(#d3)"></rect>
+    </svg>
+    <div style="position: absolute; inset: 28px 34px; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 999px rgba(20,20,20,0.45)"></div>
+    <span style="position: absolute; left: 28px; top: 22px; width: 14px; height: 14px; border-left: 3px solid #FFFFFF; border-top: 3px solid #FFFFFF"></span>
+    <span style="position: absolute; right: 28px; top: 22px; width: 14px; height: 14px; border-right: 3px solid #FFFFFF; border-top: 3px solid #FFFFFF"></span>
+    <span style="position: absolute; left: 28px; bottom: 22px; width: 14px; height: 14px; border-left: 3px solid #FFFFFF; border-bottom: 3px solid #FFFFFF"></span>
+    <span style="position: absolute; right: 28px; bottom: 22px; width: 14px; height: 14px; border-right: 3px solid #FFFFFF; border-bottom: 3px solid #FFFFFF"></span>
+    <span style="position: absolute; right: 10px; top: 10px; background: rgba(20,20,20,0.75); color: #F6F4EF; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 3px 7px; border-radius: 6px">exact print · 1-bit</span>
+  </div>
+
+  <div role="tablist" aria-label="Tools" style="display: flex; gap: 6px; padding: 14px 16px 8px">
+    <button role="tab" aria-selected="false" style="flex-grow: 1; min-height: 40px; border: 0; border-radius: 10px; background: #262624; color: #D9D5CC; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Crop</button>
+    <button role="tab" aria-selected="true" style="flex-grow: 1; min-height: 40px; border: 0; border-radius: 10px; background: #F6F4EF; color: #141414; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Adjust</button>
+    <button role="tab" aria-selected="false" style="flex-grow: 1; min-height: 40px; border: 0; border-radius: 10px; background: #262624; color: #D9D5CC; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Dither</button>
+    <button role="tab" aria-selected="false" style="flex-grow: 1; min-height: 40px; border: 0; border-radius: 10px; background: #262624; color: #D9D5CC; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer">Flip</button>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 14px; padding: 8px 20px 0">
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500">
+      <span style="display: flex; justify-content: space-between"><span>Brightness</span><span style="font-family: 'IBM Plex Mono', monospace; color: #D9D5CC">+12</span></span>
+      <span style="position: relative; height: 24px; display: flex; align-items: center"><span style="height: 4px; width: 100%; border-radius: 2px; background: #3A3936"></span><span style="position: absolute; left: 50%; width: 6%; height: 4px; background: #F6F4EF"></span><span style="position: absolute; left: 56%; width: 22px; height: 22px; margin-left: -11px; border-radius: 11px; background: #F6F4EF"></span></span>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500">
+      <span style="display: flex; justify-content: space-between"><span>Contrast</span><span style="font-family: 'IBM Plex Mono', monospace; color: #D9D5CC">+30</span></span>
+      <span style="position: relative; height: 24px; display: flex; align-items: center"><span style="height: 4px; width: 100%; border-radius: 2px; background: #3A3936"></span><span style="position: absolute; left: 50%; width: 15%; height: 4px; background: #F6F4EF"></span><span style="position: absolute; left: 65%; width: 22px; height: 22px; margin-left: -11px; border-radius: 11px; background: #F6F4EF"></span></span>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500">
+      <span style="display: flex; justify-content: space-between"><span>Gamma</span><span style="font-family: 'IBM Plex Mono', monospace; color: #D9D5CC">1.40</span></span>
+      <span style="position: relative; height: 24px; display: flex; align-items: center"><span style="height: 4px; width: 100%; border-radius: 2px; background: #3A3936"></span><span style="position: absolute; left: 50%; width: 9%; height: 4px; background: #F6F4EF"></span><span style="position: absolute; left: 59%; width: 22px; height: 22px; margin-left: -11px; border-radius: 11px; background: #F6F4EF"></span></span>
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500">
+      <span style="display: flex; justify-content: space-between"><span>Sharpen</span><span style="font-family: 'IBM Plex Mono', monospace; color: #D9D5CC">40%</span></span>
+      <span style="position: relative; height: 24px; display: flex; align-items: center"><span style="height: 4px; width: 100%; border-radius: 2px; background: #3A3936"></span><span style="position: absolute; left: 0; width: 40%; height: 4px; background: #F6F4EF"></span><span style="position: absolute; left: 40%; width: 22px; height: 22px; margin-left: -11px; border-radius: 11px; background: #F6F4EF"></span></span>
+    </label>
+  </div>
+
+  <div style="padding: 18px 16px 0">
+    <span style="display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #BDB9B0; margin-bottom: 8px">DITHER</span>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+      <button aria-pressed="true" style="display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: #F6F4EF; font: inherit; font-size: 11px; cursor: pointer"><span style="height: 52px; border-radius: 10px; border: 2px solid #F6F4EF; background-color: #FFFFFF; background-image: radial-gradient(#141414 0.8px, transparent 1px); background-size: 3px 3px"></span>Atkinson</button>
+      <button aria-pressed="false" style="display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: #D9D5CC; font: inherit; font-size: 11px; cursor: pointer"><span style="height: 52px; border-radius: 10px; border: 2px solid transparent; background-color: #FFFFFF; background-image: radial-gradient(#141414 1.1px, transparent 1.3px); background-size: 3px 3px"></span>Floyd–St.</button>
+      <button aria-pressed="false" style="display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: #D9D5CC; font: inherit; font-size: 11px; cursor: pointer"><span style="height: 52px; border-radius: 10px; border: 2px solid transparent; background-color: #FFFFFF; background-image: repeating-linear-gradient(45deg, #141414 0 1px, transparent 1px 4px), repeating-linear-gradient(-45deg, #141414 0 1px, transparent 1px 4px)"></span>Bayer</button>
+      <button aria-pressed="false" style="display: flex; flex-direction: column; gap: 5px; padding: 0; border: 0; background: transparent; color: #D9D5CC; font: inherit; font-size: 11px; cursor: pointer"><span style="height: 52px; border-radius: 10px; border: 2px solid transparent; background-color: #FFFFFF; background-image: radial-gradient(#141414 1.8px, transparent 2px); background-size: 6px 6px"></span>Halftone</button>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

@@ -29,29 +29,42 @@ flowchart LR
   SW["service worker (precache, share target)"] -.-> App
 ```
 
-| Module         | Responsibility                                                         |
-| -------------- | ---------------------------------------------------------------------- |
-| `src/app`      | shell, routes (hash router), PWA banners (update, install)             |
-| `src/lib`      | cross-cutting helpers: zod, update flow, install prompt, storage hints |
-| `src/printer`  | MXW01 protocol and Bluetooth transport (_TBD_)                         |
-| `src/raster`   | rendering a document to a 384-wide 1-bit bitmap, dithering (_TBD_)     |
-| `src/document` | document schema and migrations (_TBD_)                                 |
-| `src/media`    | image import, fonts, QR codes (_TBD_)                                  |
-| `src/editor`   | canvas editor, tools, undo/redo (_TBD_)                                |
-| `src/storage`  | IndexedDB persistence, export and import (_TBD_)                       |
-| `sw/`          | service worker: app shell precache, update handshake, share target     |
+| Module          | Responsibility                                                                                                                   |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app`       | shell, routes (hash router), PWA banners (update, install)                                                                       |
+| `src/lib`       | cross-cutting helpers: zod, update flow, install prompt, storage hints                                                           |
+| `src/printer`   | `PrinterDriver`/`Transport` contract, MXW01 driver (ported from thermo), Web Bluetooth and simulated transports, driver registry |
+| `src/raster`    | pure pipeline in a Web Worker: grey, adjustments, dithering, 16-level grey, rotation, 1bpp/4bpp packing                          |
+| `src/document`  | document schema (zod) and migrations                                                                                             |
+| `src/media`     | paper and sticker-roll profiles, mm↔dots geometry, copy layout, calibration print                                                |
+| `src/fonts`     | bundled font catalogue (latin subsets) and font loading before canvas rendering                                                  |
+| `src/features`  | QR payloads, rendering (qr-code-styling) and scannability; image editing                                                         |
+| `src/templates` | built-in templates (schema-validated documents)                                                                                  |
+| `src/editor`    | canvas editor, tools, undo/redo; renders documents for printing (contract `src/editor/api.ts`)                                   |
+| `src/storage`   | IndexedDB (Dexie): projects, content-addressed images, media profiles, settings, `.inkless` bundles                              |
+| `sw/`           | service worker: app shell precache, update handshake, share target                                                               |
 
 ## 3. Document model
 
-_TBD._
+`src/document/schema.ts` is the single source of truth: a document has a `format` (strip, banner or label), an ordered list of elements (text, image, QR, shape, line; later = on top) and print settings. Coordinates are **printer dots** (8 per mm), origin top-left. Strip pages are 384 wide; banners are designed landscape (384 tall) and rotated 90° to print; labels are as large as the label (which may be wider than the 48 mm printable band). Images are referenced by the SHA-256 of their bytes (`assetId`), never embedded. Every boundary (storage reads, import, templates) parses with zod; `src/document/migrate.ts` dispatches on `schemaVersion`.
 
 ## 4. Rendering and printing pipeline
 
-_TBD._
+```mermaid
+flowchart LR
+  Doc["document"] --> R["renderDocumentToLayers (editor, off-screen Konva, 1 px = 1 dot)"]
+  R --> L["PageLayers: one layer per image + one vector layer + label mask"]
+  L --> W["raster worker: images adjusted + dithered, vectors thresholded at 50 %, white ink clears, mask, rotate, pack"]
+  W --> P["Raster (1bpp or 4bpp) + preview RGBA"]
+  P --> C["composeCopies (media geometry: start offset, pitch = height + gap + adjust)"]
+  C --> D["PrinterConnection.print (MXW01: A9, rows on AE03, flow control, AA/standby)"]
+```
+
+The preview shown before printing is made from the same `Raster` that is sent, so what you see is what prints. Copies, sticker gaps and the calibration offset are composed into a single job as blank rows; the driver never sees documents or labels.
 
 ## 5. Storage and backup
 
-_TBD._
+Dexie database `inkless-studio`: `projects` (document + thumbnail), `images` (content-addressed blobs, garbage-collected when no project references them), `mediaProfiles` (custom rolls and calibrated copies of built-ins), `settings`. Rows are parsed on read; an unreadable project is skipped and reported (`corruptIds`) instead of breaking the list. Backup is the `.inkless` bundle: JSON with the document and the referenced images (base64), size-limited, and every image's hash is verified on import. The app asks for persistent storage (`navigator.storage.persist()`), since IndexedDB is the only copy.
 
 ## 6. PWA, updates and sharing
 
@@ -97,3 +110,18 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 
 - **Decision:** Use maintained packages for solved problems instead of writing our own. The stack: Mantine (UI), Tabler icons, react-router (hash router), Konva and react-konva (canvas), @use-gesture/react (gestures), zustand and zundo (state and undo), react-easy-crop (cropping), image-q (palette and dithering helpers), comlink (workers), qr-code-styling (QR codes), Dexie and dexie-react-hooks (IndexedDB), browser-fs-access (file open and save), zod (schemas, JIT off), @fontsource packages (self-hosted fonts: Inter, Space Grotesk, IBM Plex Mono, Playfair Display, Caveat, Bebas Neue, VT323, Roboto Slab, Permanent Marker, Pacifico), vite-plugin-pwa with Workbox.
 - **Consequences:** Less code to maintain, more dependencies to keep current (Dependabot, weekly). Fonts are bundled, so the CSP needs no external font host.
+
+### ADR-08 Approved design: "paper and ink", light scheme only in v1 (2026-11-30)
+
+- **Decision:** The UI follows the mockup the user approved (sources in `docs/design/mockup/`): warm paper ground `#F6F4EF`, ink black `#141414` as the primary colour, cobalt `#2D4BE0` only for selection and links, Space Grotesk headings, Inter text, IBM Plex Mono for measurements. Mobile first (bottom sheets, bottom tool bar), side panels on desktop. Tokens in `src/theme.ts`.
+- **Consequences:** No dark scheme in v1 (the stored `colorScheme` setting is unused until a dark design is approved).
+
+### ADR-09 Editor ↔ app contract and page coordinates (2026-11-30)
+
+- **Decision:** `src/editor/api.ts` fixes what the app may use from the editor: `createDocumentContent`, `createImageElement`, `renderDocumentToLayers` and `EditorPage`. The editor saves to storage itself; printing is its own route (`/print/:id`) that reads the saved document. Labels are rendered at full label size and cropped to the printable band before rasterising.
+- **Why:** Lets the editor and the app shell be built in parallel, and keeps printing independent of editor state.
+
+### ADR-10 One composed job per print; calibration instead of gap sensing (2026-11-30)
+
+- **Decision:** Copies, sticker gaps and the start offset are composed into one raster (`composeCopies`); a negative start offset retracts paper first. Pitch is accumulated in millimetres and rounded per copy so it never drifts. Because the MXW01 has no gap sensor, each roll can be calibrated with a printed test pattern (start offset, pitch adjust, side offset, 0.1 mm steps). The printer's label mode (A9 mode `01`) is experimental and off by default.
+- **Consequences:** Positioning depends on the printer's feed accuracy; long runs may need a pitch adjustment.

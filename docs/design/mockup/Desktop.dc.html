@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Inkless Studio: Desktop editor</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D4BE0}a:hover{color:#1F37B0}
+</style>
+</helmet>
+<div style="width: 1440px; height: 900px; box-sizing: border-box; background: #ECE9E2; font-family: Inter, system-ui, sans-serif; color: #141414; display: flex; flex-direction: column; overflow: hidden">
+
+  <header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 14px; padding: 0 16px; background: #F6F4EF; border-bottom: 1px solid #E3DFD6">
+    <svg width="28" height="28" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#141414"></rect><path d="M9 7h12v14l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" fill="#F6F4EF"></path><path d="M12 11h6M12 14h4" stroke="#141414" stroke-width="1.6" stroke-linecap="round"></path></svg>
+    <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 17px">Inkless Studio</span>
+    <span style="width: 1px; height: 24px; background: #DCD8CF"></span>
+    <span style="font-weight: 600; font-size: 14px">Guest Wi-Fi card</span>
+    <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: #5E5B55">Strip 384 × 520 dots · 65 mm · saved</span>
+    <span style="flex-grow: 1"></span>
+    <div role="group" aria-label="View" style="display: flex; background: #DCD8CF; border-radius: 10px; padding: 3px">
+      <button style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 13px; font-weight: 600; color: #141414; cursor: pointer">Design</button>
+      <button style="min-height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; font: inherit; font-size: 13px; font-weight: 500; color: #3F3C37; cursor: pointer">Paper view</button>
+    </div>
+    <button aria-label="Undo" style="width: 40px; height: 40px; border: 0; background: transparent; border-radius: 10px; display: grid; place-items: center; cursor: pointer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg></button>
+    <button aria-label="Redo" style="width: 40px; height: 40px; border: 0; background: transparent; border-radius: 10px; display: grid; place-items: center; cursor: pointer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A8A49B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5-5-5"></path><path d="M20 9H10a6 6 0 0 0 0 12h3"></path></svg></button>
+    <button style="min-height: 40px; padding: 0 14px; border: 1px solid #E3DFD6; background: #FFFFFF; color: #141414; border-radius: 10px; font: inherit; font-weight: 500; font-size: 13px; display: flex; align-items: center; gap: 8px; cursor: pointer"><span style="width: 8px; height: 8px; border-radius: 4px; background: #1F8A4C"></span>MXW01 · 82%</button>
+    <button style="min-height: 40px; padding: 0 18px; border: 0; background: #141414; color: #F6F4EF; border-radius: 10px; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Print</button>
+  </header>
+
+  <div style="flex-grow: 1; display: flex; min-height: 0">
+    <aside aria-label="Tools and layers" style="width: 248px; flex-shrink: 0; background: #F6F4EF; border-right: 1px solid #E3DFD6; display: flex; flex-direction: column; padding: 14px 12px; gap: 18px">
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <button style="min-height: 60px; border: 1px solid #E3DFD6; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; color: #141414; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"></path></svg>Text</button>
+        <button style="min-height: 60px; border: 1px solid #E3DFD6; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; color: #141414; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-8 8"></path></svg>Image</button>
+        <button style="min-height: 60px; border: 1px solid #2D4BE0; background: #EEF1FD; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 600; color: #2D4BE0; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2D4BE0" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM18 18h3v3h-3z"></path></svg>QR</button>
+        <button style="min-height: 60px; border: 1px solid #E3DFD6; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; color: #141414; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="10" height="10" rx="2"></rect><circle cx="15.5" cy="15.5" r="5.5"></circle></svg>Shape</button>
+        <button style="min-height: 60px; border: 1px solid #E3DFD6; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; color: #141414; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20L20 4"></path></svg>Line</button>
+        <button style="min-height: 60px; border: 1px solid #E3DFD6; background: #FFFFFF; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font: inherit; font-size: 12px; font-weight: 500; color: #141414; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>Template</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #5E5B55; padding: 0 4px 6px">LAYERS</span>
+        <button style="min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 13px; color: #141414; text-align: left; cursor: pointer"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5E5B55; width: 18px">Aa</span>Guest-5G</button>
+        <button style="min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 1px solid #2D4BE0; border-radius: 10px; background: #EEF1FD; font: inherit; font-size: 13px; font-weight: 600; color: #1F37B0; text-align: left; cursor: pointer"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; width: 18px">QR</span>Wi-Fi code</button>
+        <button style="min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 13px; color: #141414; text-align: left; cursor: pointer"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5E5B55; width: 18px">Aa</span>Scan to join</button>
+        <button style="min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 13px; color: #141414; text-align: left; cursor: pointer"><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5E5B55; width: 18px">▭</span>Frame</button>
+      </div>
+    </aside>
+
+    <main style="flex-grow: 1; position: relative; display: flex; justify-content: center; align-items: flex-start; padding-top: 44px; overflow: hidden">
+      <div style="position: relative; width: 384px; height: 560px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(20,20,20,0.1), 0 14px 40px rgba(20,20,20,0.10)">
+        <div style="position: absolute; inset: 18px; border: 3px solid #141414; border-radius: 18px"></div>
+        <span style="position: absolute; left: 0; right: 0; top: 50px; text-align: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -0.02em">Scan to join</span>
+        <svg style="position: absolute; left: 87px; top: 128px" width="210" height="210" viewBox="0 0 21 21" role="img" aria-label="Wi-Fi QR code with rounded dots">
+          <g fill="#141414">
+            <rect x="0" y="0" width="7" height="7" rx="2.2"></rect><rect x="14" y="0" width="7" height="7" rx="2.2"></rect><rect x="0" y="14" width="7" height="7" rx="2.2"></rect>
+          </g>
+          <g fill="#FFFFFF"><rect x="1" y="1" width="5" height="5" rx="1.5"></rect><rect x="15" y="1" width="5" height="5" rx="1.5"></rect><rect x="1" y="15" width="5" height="5" rx="1.5"></rect></g>
+          <g fill="#141414">
+            <circle cx="3.5" cy="3.5" r="1.6"></circle><circle cx="17.5" cy="3.5" r="1.6"></circle><circle cx="3.5" cy="17.5" r="1.6"></circle>
+            <circle cx="8.5" cy="0.5" r="0.45"></circle><circle cx="10.5" cy="1.5" r="0.45"></circle><circle cx="11.5" cy="1.5" r="0.45"></circle><circle cx="8.5" cy="3.5" r="0.45"></circle><circle cx="9.5" cy="3.5" r="0.45"></circle><circle cx="8.5" cy="4.5" r="0.45"></circle><circle cx="11.5" cy="4.5" r="0.45"></circle><circle cx="11.5" cy="5.5" r="0.45"></circle><circle cx="9.5" cy="7.5" r="0.45"></circle><circle cx="10.5" cy="7.5" r="0.45"></circle><circle cx="11.5" cy="7.5" r="0.45"></circle><circle cx="0.5" cy="8.5" r="0.45"></circle><circle cx="1.5" cy="8.5" r="0.45"></circle><circle cx="4.5" cy="8.5" r="0.45"></circle><circle cx="5.5" cy="9.5" r="0.45"></circle><circle cx="13.5" cy="8.5" r="0.45"></circle><circle cx="14.5" cy="8.5" r="0.45"></circle><circle cx="17.5" cy="8.5" r="0.45"></circle><circle cx="18.5" cy="8.5" r="0.45"></circle><circle cx="19.5" cy="8.5" r="0.45"></circle><circle cx="20.5" cy="8.5" r="0.45"></circle><circle cx="8.5" cy="9.5" r="0.45"></circle><circle cx="9.5" cy="10.5" r="0.45"></circle><circle cx="12.5" cy="10.5" r="0.45"></circle><circle cx="13.5" cy="10.5" r="0.45"></circle><circle cx="14.5" cy="10.5" r="0.45"></circle><circle cx="1.5" cy="11.5" r="0.45"></circle><circle cx="2.5" cy="11.5" r="0.45"></circle><circle cx="3.5" cy="11.5" r="0.45"></circle><circle cx="16.5" cy="10.5" r="0.45"></circle><circle cx="16.5" cy="11.5" r="0.45"></circle><circle cx="17.5" cy="12.5" r="0.45"></circle><circle cx="19.5" cy="11.5" r="0.45"></circle><circle cx="20.5" cy="11.5" r="0.45"></circle><circle cx="6.5" cy="12.5" r="0.45"></circle><circle cx="7.5" cy="12.5" r="0.45"></circle><circle cx="8.5" cy="12.5" r="0.45"></circle><circle cx="10.5" cy="12.5" r="0.45"></circle><circle cx="10.5" cy="13.5" r="0.45"></circle><circle cx="10.5" cy="14.5" r="0.45"></circle><circle cx="13.5" cy="13.5" r="0.45"></circle><circle cx="14.5" cy="14.5" r="0.45"></circle><circle cx="8.5" cy="14.5" r="0.45"></circle><circle cx="8.5" cy="15.5" r="0.45"></circle><circle cx="17.5" cy="14.5" r="0.45"></circle><circle cx="18.5" cy="14.5" r="0.45"></circle><circle cx="19.5" cy="14.5" r="0.45"></circle><circle cx="12.5" cy="16.5" r="0.45"></circle><circle cx="13.5" cy="17.5" r="0.45"></circle><circle cx="15.5" cy="16.5" r="0.45"></circle><circle cx="15.5" cy="17.5" r="0.45"></circle><circle cx="15.5" cy="18.5" r="0.45"></circle><circle cx="18.5" cy="16.5" r="0.45"></circle><circle cx="19.5" cy="17.5" r="0.45"></circle><circle cx="9.5" cy="17.5" r="0.45"></circle><circle cx="10.5" cy="17.5" r="0.45"></circle><circle cx="8.5" cy="19.5" r="0.45"></circle><circle cx="9.5" cy="20.5" r="0.45"></circle><circle cx="10.5" cy="19.5" r="0.45"></circle><circle cx="13.5" cy="19.5" r="0.45"></circle><circle cx="13.5" cy="20.5" r="0.45"></circle><circle cx="17.5" cy="19.5" r="0.45"></circle><circle cx="18.5" cy="19.5" r="0.45"></circle><circle cx="19.5" cy="19.5" r="0.45"></circle><circle cx="20.5" cy="20.5" r="0.45"></circle>
+          </g>
+        </svg>
+        <div style="position: absolute; left: 81px; top: 122px; width: 222px; height: 222px; border: 1.5px solid #2D4BE0; box-sizing: border-box"></div>
+        <span style="position: absolute; left: 76px; top: 117px; width: 10px; height: 10px; background: #FFFFFF; border: 1.5px solid #2D4BE0; border-radius: 3px"></span>
+        <span style="position: absolute; left: 298px; top: 117px; width: 10px; height: 10px; background: #FFFFFF; border: 1.5px solid #2D4BE0; border-radius: 3px"></span>
+        <span style="position: absolute; left: 76px; top: 339px; width: 10px; height: 10px; background: #FFFFFF; border: 1.5px solid #2D4BE0; border-radius: 3px"></span>
+        <span style="position: absolute; left: 298px; top: 339px; width: 10px; height: 10px; background: #FFFFFF; border: 1.5px solid #2D4BE0; border-radius: 3px"></span>
+        <span style="position: absolute; left: 0; right: 0; top: 372px; text-align: center; font-family: 'IBM Plex Mono', monospace; font-size: 26px; font-weight: 500">Guest-5G</span>
+        <span style="position: absolute; left: 0; right: 0; top: 412px; text-align: center; font-size: 15px; color: #141414">Password is in the code</span>
+        <div style="position: absolute; left: 0; right: 0; bottom: -14px; height: 14px; background: linear-gradient(135deg, #FFFFFF 50%, transparent 50%) 0 0 / 14px 14px repeat-x, linear-gradient(225deg, #FFFFFF 50%, transparent 50%) 0 0 / 14px 14px repeat-x"></div>
+      </div>
+      <div style="position: absolute; right: 18px; bottom: 16px; display: flex; align-items: center; gap: 6px; background: #FFFFFF; border: 1px solid #E3DFD6; border-radius: 10px; padding: 4px">
+        <button aria-label="Zoom out" style="width: 32px; height: 32px; border: 0; background: transparent; border-radius: 8px; font: inherit; font-size: 18px; cursor: pointer">−</button>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; width: 44px; text-align: center">100%</span>
+        <button aria-label="Zoom in" style="width: 32px; height: 32px; border: 0; background: transparent; border-radius: 8px; font: inherit; font-size: 18px; cursor: pointer">+</button>
+      </div>
+    </main>
+
+    <aside aria-label="QR properties" style="width: 340px; flex-shrink: 0; background: #FFFFFF; border-left: 1px solid #E3DFD6; padding: 18px; display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">QR code</h2>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #5E5B55">CONTENT</span>
+        <div role="tablist" aria-label="Content type" style="display: flex; flex-wrap: wrap; gap: 6px">
+          <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 10px; border: 1px solid #E3DFD6; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 12px; color: #141414; cursor: pointer">Link</button>
+          <button role="tab" aria-selected="true" style="min-height: 32px; padding: 0 10px; border: 0; border-radius: 8px; background: #141414; font: inherit; font-size: 12px; font-weight: 600; color: #FFFFFF; cursor: pointer">Wi-Fi</button>
+          <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 10px; border: 1px solid #E3DFD6; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 12px; color: #141414; cursor: pointer">Contact</button>
+          <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 10px; border: 1px solid #E3DFD6; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 12px; color: #141414; cursor: pointer">Text</button>
+          <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 10px; border: 1px solid #E3DFD6; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 12px; color: #141414; cursor: pointer">Email</button>
+          <button role="tab" aria-selected="false" style="min-height: 32px; padding: 0 10px; border: 1px solid #E3DFD6; border-radius: 8px; background: #FFFFFF; font: inherit; font-size: 12px; color: #141414; cursor: pointer">SMS</button>
+        </div>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #3F3C37">Network name
+          <input value="Guest-5G" style="min-height: 38px; border: 1px solid #E3DFD6; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; color: #141414">
+        </label>
+        <label style="display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 500; color: #3F3C37">Password
+          <input value="••••••••••" type="password" style="min-height: 38px; border: 1px solid #E3DFD6; border-radius: 10px; padding: 0 10px; font: inherit; font-size: 14px; color: #141414">
+        </label>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #5E5B55">DOTS</span>
+        <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+          <button aria-label="Square dots" style="height: 44px; border: 1px solid #E3DFD6; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><path fill="#141414" d="M0 0h1v1H0zM2 0h1v1H2zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 3h1v1H2z"></path></svg></button>
+          <button aria-label="Round dots" aria-pressed="true" style="height: 44px; border: 2px solid #141414; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><g fill="#141414"><circle cx="0.5" cy="0.5" r="0.42"></circle><circle cx="2.5" cy="0.5" r="0.42"></circle><circle cx="1.5" cy="1.5" r="0.42"></circle><circle cx="3.5" cy="1.5" r="0.42"></circle><circle cx="0.5" cy="2.5" r="0.42"></circle><circle cx="2.5" cy="3.5" r="0.42"></circle></g></svg></button>
+          <button aria-label="Rounded" style="height: 44px; border: 1px solid #E3DFD6; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><g fill="#141414"><rect x="0" y="0" width="1" height="1" rx="0.3"></rect><rect x="2" y="0" width="1" height="1" rx="0.3"></rect><rect x="1" y="1" width="1" height="1" rx="0.3"></rect><rect x="3" y="1" width="1" height="1" rx="0.3"></rect><rect x="0" y="2" width="1" height="1" rx="0.3"></rect><rect x="2" y="3" width="1" height="1" rx="0.3"></rect></g></svg></button>
+          <button aria-label="Classy" style="height: 44px; border: 1px solid #E3DFD6; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><path fill="#141414" d="M0 0h1v0.6A0.4 0.4 0 0 1 0.6 1H0zM2 0h1v1H2.4A0.4 0.4 0 0 1 2 0.6zM1 1h1v1H1zM3 1h1v1H3zM0 2h1v1H0zM2 3h1v1H2z"></path></svg></button>
+          <button aria-label="Extra rounded" style="height: 44px; border: 1px solid #E3DFD6; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><path d="M0.5 0.5h2M1.5 1.5h2M0.5 2.5v0M2.5 3.5v0" stroke="#141414" stroke-width="0.85" stroke-linecap="round"></path></svg></button>
+          <button aria-label="Classy rounded" style="height: 44px; border: 1px solid #E3DFD6; border-radius: 10px; background: #FFFFFF; display: grid; place-items: center; cursor: pointer"><svg width="20" height="20" viewBox="0 0 4 4" aria-hidden="true"><g fill="#141414"><rect x="0" y="0" width="1" height="1" rx="0.5"></rect><rect x="2" y="0" width="1" height="1" rx="0.15"></rect><rect x="1" y="1" width="1" height="1" rx="0.5"></rect><rect x="3" y="1" width="1" height="1" rx="0.15"></rect><rect x="0" y="2" width="1" height="1" rx="0.5"></rect><rect x="2" y="3" width="1" height="1" rx="0.15"></rect></g></svg></button>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 10px">
+        <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #5E5B55">CORNERS
+          <select style="min-height: 38px; border: 1px solid #E3DFD6; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; color: #141414; background: #FFFFFF"><option>Rounded</option></select>
+        </label>
+        <label style="flex-grow: 1; display: flex; flex-direction: column; gap: 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; color: #5E5B55">CENTRE
+          <select style="min-height: 38px; border: 1px solid #E3DFD6; border-radius: 10px; padding: 0 8px; font: inherit; font-size: 13px; font-weight: 400; letter-spacing: 0; color: #141414; background: #FFFFFF"><option>Dot</option></select>
+        </label>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px; padding: 10px; border: 1px dashed #C9C5BC; border-radius: 12px">
+        <span style="width: 40px; height: 40px; border-radius: 8px; background: #F6F4EF; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5E5B55" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+        <span style="display: flex; flex-direction: column"><span style="font-size: 13px; font-weight: 600">Logo in the middle</span><span style="font-size: 12px; color: #5E5B55">Raises error correction to H</span></span>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #EEF7F1; border-radius: 12px; font-size: 12px; color: #1B5E36">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1B5E36" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"></path></svg>
+        Scans at this size: 2.6 dots per module
+      </div>
+    </aside>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
