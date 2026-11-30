@@ -1,0 +1,13 @@
+/*
+ * Inter (variable, weight axis), Latin subset only. The package's own wght.css also declares
+ * Cyrillic, Greek and Vietnamese faces; the service worker precaches every font file the build
+ * emits, so only the one file we need is referenced here.
+ */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')
+    format('woff2-variations');
+}

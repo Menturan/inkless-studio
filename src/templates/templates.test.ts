@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { templateSchema, type DocElement, type Template } from '../document/schema';
+import { buildQrPayload } from '../features/qr/payload';
+import { dotsPerModule, estimateModuleCount, scanVerdict } from '../features/qr/scannability';
+import { FONT_CATALOGUE, type FontCategory } from '../fonts/catalogue';
+import { formatForProfile, pageSizeDots } from '../media/geometry';
+import { TEMPLATES } from './index';
+import { profileById } from './profiles';
+
+const BY_ID = TEMPLATES.map((template) => [template.id, template] as const);
+
+/** Average glyph width per em, deliberately generous, to catch text that would wrap. */
+const GLYPH_WIDTH: Record<FontCategory, number> = {
+  sans: 0.58,
+  serif: 0.58,
+  mono: 0.6,
+  handwriting: 0.45,
+  display: 0.43,
+  pixel: 0.4,
+};
+
+function fontCategory(family: string): FontCategory {
+  const font = FONT_CATALOGUE.find((entry) => entry.family === family);
+  if (!font) throw new Error(`Unknown font ${family}`);
+  return font.category;
+}
+
+/** Bounding box of an element in dots; text height assumes one line per line break. */
+function extent(element: DocElement): { left: number; top: number; right: number; bottom: number } {
+  const { x, y } = element;
+  switch (element.type) {
+    case 'text': {
+      const lines = element.text.split('\n');
+      const height = lines.length * element.fontSize * element.lineHeight + 2 * element.padding;
+      return { left: x, top: y, right: x + element.width, bottom: y + height };
+    }
+    case 'qr':
+      return { left: x, top: y, right: x + element.size, bottom: y + element.size };
+    case 'shape':
+    case 'image':
+      return { left: x, top: y, right: x + element.width, bottom: y + element.height };
+    case 'line':
+      return {
+        left: Math.min(x, x + element.dx),
+        top: Math.min(y, y + element.dy),
+        right: Math.max(x, x + element.dx),
+        bottom: Math.max(y, y + element.dy),
+      };
+  }
+}
+
+describe('TEMPLATES', () => {
+  it('has ten templates with unique ids covering every category', () => {
+    expect(TEMPLATES).toHaveLength(10);
+    expect(new Set(TEMPLATES.map((template) => template.id)).size).toBe(10);
+    expect(new Set(TEMPLATES.map((template) => template.category))).toEqual(
+      new Set(['lists', 'labels', 'stickers', 'cards', 'banners', 'photos']),
+    );
+  });
+
+  it('covers the three label papers, strips and a banner', () => {
+    const kinds = TEMPLATES.map((template) => template.content.format.kind);
+    expect(kinds.filter((kind) => kind === 'label')).toHaveLength(4);
+    expect(kinds.filter((kind) => kind === 'banner')).toHaveLength(1);
+    expect(kinds.filter((kind) => kind === 'strip')).toHaveLength(5);
+  });
+
+  describe.each(BY_ID)('%s', (_id, template: Template) => {
+    it('parses with the template schema', () => {
+      expect(templateSchema.parse(template)).toEqual(template);
+    });
+
+    it('has unique element ids and a name for every element', () => {
+      const ids = template.content.elements.map((element) => element.id);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const element of template.content.elements) expect(element.name.trim()).not.toBe('');
+    });
+
+    it('only uses bundled fonts, at least body size', () => {
+      for (const element of template.content.elements) {
+        if (element.type !== 'text') continue;
+        expect(FONT_CATALOGUE.map((font) => font.family)).toContain(element.fontFamily);
+        expect(element.fontSize).toBeGreaterThanOrEqual(22);
+      }
+    });
+
+    it('keeps every element inside the page', () => {
+      const page = pageSizeDots(template.content.format);
+      for (const element of template.content.elements) {
+        const box = extent(element);
+        const where = `${template.id}/${element.id}`;
+        expect(box.left, where).toBeGreaterThanOrEqual(0);
+        expect(box.top, where).toBeGreaterThanOrEqual(0);
+        expect(box.right, where).toBeLessThanOrEqual(page.width);
+        expect(box.bottom, where).toBeLessThanOrEqual(page.height);
+      }
+    });
+
+    it('keeps text on its line instead of wrapping', () => {
+      for (const element of template.content.elements) {
+        if (element.type !== 'text') continue;
+        const longest = Math.max(...element.text.split('\n').map((text) => text.length));
+        const estimate =
+          longest * element.fontSize * GLYPH_WIDTH[fontCategory(element.fontFamily)] +
+          2 * element.padding;
+        expect(estimate, `${template.id}/${element.id}`).toBeLessThanOrEqual(element.width);
+      }
+    });
+
+    it('keeps labels inside the printable band', () => {
+      const { format } = template.content;
+      if (format.kind !== 'label') return;
+      const labelWidth = pageSizeDots(format).width;
+      const left = Math.max(0, (labelWidth - 384) / 2);
+      const right = Math.min(labelWidth, left + 384);
+      for (const element of template.content.elements) {
+        const box = extent(element);
+        expect(box.left, element.id).toBeGreaterThanOrEqual(left);
+        expect(box.right, element.id).toBeLessThanOrEqual(right);
+      }
+    });
+
+    it('uses a QR code that scans at its size', () => {
+      for (const element of template.content.elements) {
+        if (element.type !== 'qr') continue;
+        const payload = buildQrPayload(element.content);
+        const modules = estimateModuleCount(payload, element.style.errorCorrection);
+        const verdict = scanVerdict(dotsPerModule(element.size, modules, element.style.margin));
+        expect(verdict).not.toBe('too-small');
+      }
+    });
+  });
+
+  it('snapshots the media profile in every label template', () => {
+    for (const template of TEMPLATES) {
+      const { format } = template.content;
+      if (format.kind !== 'label') continue;
+      expect(format).toEqual(formatForProfile(profileById(format.mediaProfileId)));
+    }
+  });
+
+  it('puts the intended paper under each label template', () => {
+    const papers = Object.fromEntries(
+      TEMPLATES.flatMap((template) =>
+        template.content.format.kind === 'label'
+          ? [[template.id, template.content.format.mediaProfileId]]
+          : [],
+      ),
+    );
+    expect(papers).toEqual({
+      'freezer-label': 'sticker-57x25',
+      'address-label': 'sticker-57x30',
+      'name-tag': 'sticker-50x30',
+      'jam-sticker': 'sticker-round-40',
+    });
+  });
+
+  it('has a QR code in the Wi-Fi card that encodes its network', () => {
+    const wifi = TEMPLATES.find((template) => template.id === 'wifi-card');
+    const qr = wifi?.content.elements.find((element) => element.type === 'qr');
+    expect(qr?.type === 'qr' && buildQrPayload(qr.content)).toBe(
+      'WIFI:T:WPA;S:MyNetwork;P:change-me-123;H:false;;',
+    );
+  });
+});
