@@ -3,6 +3,7 @@ import { settle, useFullFakeTimers } from './mxw01/testTimers';
 import {
   PRINTER_DRIVERS,
   allBluetoothServices,
+  bluetoothScanFilters,
   connectSimulatedPrinter,
   detectDriver,
 } from './registry';
@@ -27,6 +28,15 @@ describe('registry', () => {
     expect(allBluetoothServices()).toEqual([
       '0000ae30-0000-1000-8000-00805f9b34fb',
       '0000af30-0000-1000-8000-00805f9b34fb',
+    ]);
+  });
+
+  it('finds printers by name as well as by service', () => {
+    // The MXW01 advertises its name but not its service, so a name filter must be present.
+    expect(bluetoothScanFilters()).toEqual([
+      { namePrefix: 'MXW' },
+      { services: ['0000ae30-0000-1000-8000-00805f9b34fb'] },
+      { services: ['0000af30-0000-1000-8000-00805f9b34fb'] },
     ]);
   });
 

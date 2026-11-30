@@ -41,15 +41,18 @@ export class WebBluetoothTransport implements Transport {
   }
 
   /**
-   * Opens the browser's device chooser for printers offering one of `services`.
-   * Must be called from a user gesture.
+   * Opens the browser's device chooser for devices matching any of `filters`, with access to
+   * `services`. Must be called from a user gesture.
    */
-  static async request(services: readonly string[]): Promise<WebBluetoothTransport> {
+  static async request(
+    filters: readonly BluetoothLEScanFilter[],
+    services: readonly string[],
+  ): Promise<WebBluetoothTransport> {
     if (!navigator.bluetooth) {
       throw new PrinterError('Web Bluetooth is not available', 'unsupported');
     }
     const device = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [...services] }],
+      filters: [...filters],
       optionalServices: [...new Set([SERVICE_UUID, SERVICE_UUID_ALT, ...services])],
     });
     return new WebBluetoothTransport(device);

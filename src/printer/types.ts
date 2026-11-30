@@ -120,6 +120,12 @@ export interface PrinterDriver {
   readonly capabilities: PrinterCapabilities;
   /** GATT service UUIDs to request access to (Web Bluetooth `optionalServices`/`filters`). */
   readonly bluetoothServices: readonly string[];
+  /**
+   * Advertised name prefixes for the browser's device chooser. Needed because some printers
+   * (the MXW01 among them) don't advertise their service UUID, so a service filter alone finds
+   * nothing.
+   */
+  readonly bluetoothNamePrefixes: readonly string[];
   /** True if a connected device's characteristics identify this model. */
   matches(characteristics: readonly string[]): boolean;
   connect(transport: Transport): Promise<PrinterConnection>;

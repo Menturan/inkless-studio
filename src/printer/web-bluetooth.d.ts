@@ -36,6 +36,8 @@ interface BluetoothDevice extends EventTarget {
 }
 
 interface BluetoothLEScanFilter {
+  name?: string;
+  namePrefix?: string;
   services?: string[];
 }
 
