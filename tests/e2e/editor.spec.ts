@@ -91,3 +91,49 @@ test('dragging the length tab makes a strip longer in one undo step', async ({ p
   await expect(page.getByRole('button', { name: /^Length 60 mm\. Drag to change/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled();
 });
+
+test('a text follows a quick drag and the view does not pan with it', async ({ page }) => {
+  await page.goto('/inkless-studio/');
+  await page.getByRole('button', { name: /^Strip/ }).click();
+  await page.getByRole('button', { name: 'Text', exact: true }).click();
+  const yField = page.getByRole('textbox', { name: 'Y', exact: true });
+  const startY = Number(await yField.inputValue());
+
+  // The text's box on screen and the canvas scale, from Konva's stage.
+  const geometry = await page.evaluate(() => {
+    const konva = (
+      window as unknown as { Konva?: { stages: { find: (s: string) => unknown[] }[] } }
+    ).Konva;
+    const stage = konva?.stages[0];
+    const text = stage
+      ?.find('Text')
+      .find((node) => (node as { text: () => string }).text() === 'Text') as
+      | {
+          getClientRect: () => { x: number; y: number; width: number; height: number };
+          getAbsoluteScale: () => { y: number };
+        }
+      | undefined;
+    if (text === undefined) return null;
+    return { rect: text.getClientRect(), scale: text.getAbsoluteScale().y };
+  });
+  if (geometry === null) throw new Error('The text node was not found');
+  const canvas = await page.getByTestId('editor-canvas').boundingBox();
+  if (canvas === null) throw new Error('The canvas is not visible');
+  const tabBefore = await page.getByRole('button', { name: /^Length 60 mm/ }).boundingBox();
+
+  // One big move: larger than the text is tall, as a quick finger does.
+  const x = canvas.x + geometry.rect.x + geometry.rect.width / 2;
+  const y = canvas.y + geometry.rect.y + geometry.rect.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y + 100);
+  await page.mouse.up();
+
+  expect(await page.getByRole('button', { name: /^Length 60 mm/ }).boundingBox()).toEqual(
+    tabBefore,
+  );
+  const expectedMm = 100 / geometry.scale / 8;
+  await expect
+    .poll(async () => Number(await yField.inputValue()) - startY)
+    .toBeCloseTo(expectedMm, 0);
+});

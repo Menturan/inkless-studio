@@ -292,18 +292,8 @@ export function EditorCanvas({
 
   useGesture(
     {
-      onDrag: ({ first, last, tap, pinching, xy, delta }) => {
-        if (pinching) return;
-        if (first) {
-          const bounds = containerRef.current?.getBoundingClientRect();
-          if (bounds === undefined) return;
-          const hit = stageRef.current?.getIntersection({
-            x: xy[0] - bounds.left,
-            y: xy[1] - bounds.top,
-          });
-          panning.current = !hit;
-        }
-        if (!panning.current) return;
+      onDrag: ({ last, tap, pinching, delta }) => {
+        if (pinching || !panning.current) return;
         if (last && tap) {
           store.getState().select([]);
           onEmptyTap?.();
@@ -368,6 +358,17 @@ export function EditorCanvas({
       <div
         ref={containerRef}
         data-testid="editor-canvas"
+        // Whether a drag pans is decided where the pointer goes down, before Konva moves anything:
+        // the hit canvas is redrawn a frame later, so testing at the first drag position missed
+        // a node that was already following the pointer, and the view panned along with it.
+        onPointerDownCapture={(event) => {
+          const bounds = event.currentTarget.getBoundingClientRect();
+          const hit = stageRef.current?.getIntersection({
+            x: event.clientX - bounds.left,
+            y: event.clientY - bounds.top,
+          });
+          panning.current = !hit;
+        }}
         style={{
           position: 'relative',
           flexGrow: 1,
