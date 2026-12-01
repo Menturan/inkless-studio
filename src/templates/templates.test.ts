@@ -54,7 +54,7 @@ describe('TEMPLATES', () => {
     expect(TEMPLATES).toHaveLength(10);
     expect(new Set(TEMPLATES.map((template) => template.id)).size).toBe(10);
     expect(new Set(TEMPLATES.map((template) => template.category))).toEqual(
-      new Set(['lists', 'labels', 'stickers', 'cards', 'banners', 'photos']),
+      new Set(['kitchen', 'names', 'shop', 'cozy', 'lists', 'banners', 'photos']),
     );
   });
 

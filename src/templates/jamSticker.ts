@@ -9,7 +9,7 @@ export const jamSticker: Template = {
   id: 'jam-sticker',
   name: 'Homemade jam sticker',
   description: 'A round jar sticker in handwriting.',
-  category: 'stickers',
+  category: 'cozy',
   content: content('Homemade jam sticker', formatForProfile(profileById('sticker-round-40')), [
     shape({
       id: 'outer-ring',

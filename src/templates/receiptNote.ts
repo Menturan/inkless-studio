@@ -15,7 +15,7 @@ export const receiptNote: Template = {
   id: 'receipt-note',
   name: 'Receipt note',
   description: 'A note in the style of a till receipt, in a monospace font.',
-  category: 'cards',
+  category: 'lists',
   content: content('Receipt note', { kind: 'strip', lengthDots: 440 }, [
     text({
       id: 'title',

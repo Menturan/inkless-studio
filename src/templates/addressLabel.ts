@@ -9,7 +9,7 @@ export const addressLabel: Template = {
   id: 'address-label',
   name: 'Address label',
   description: 'Sender line on top, recipient name and address below.',
-  category: 'labels',
+  category: 'names',
   content: content('Address label', formatForProfile(profileById('sticker-57x30')), [
     text({
       id: 'from-caption',

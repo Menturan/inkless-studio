@@ -8,7 +8,7 @@ export const wifiCard: Template = {
   id: 'wifi-card',
   name: 'Wi-Fi card',
   description: 'A QR code that joins the network, with the name and password below.',
-  category: 'cards',
+  category: 'shop',
   content: content('Wi-Fi card', { kind: 'strip', lengthDots: 620 }, [
     text({
       id: 'title',

@@ -12,7 +12,8 @@ import type {
   ShapeElement,
   TextElement,
 } from '../../../document/schema';
-import { cssFontParts, fontFamilyOrFallback } from '../../../fonts/catalogue';
+import { cssFontParts } from '../../../fonts/catalogue';
+import { canvasFontFamily } from '../../../fonts/stack';
 import { SURFACES } from '../../../theme';
 import {
   HEART_PATH,
@@ -67,7 +68,7 @@ function textConfig(element: TextElement): Konva.TextConfig {
   const { weight, slant } = cssFontParts(element.fontStyle);
   return {
     text: element.text,
-    fontFamily: fontFamilyOrFallback(element.fontFamily),
+    fontFamily: canvasFontFamily(element.fontFamily),
     fontSize: element.fontSize,
     fontStyle: konvaFontStyle(slant, weight),
     textDecoration: element.underline ? 'underline' : '',

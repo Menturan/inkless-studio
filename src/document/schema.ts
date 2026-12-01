@@ -229,11 +229,14 @@ export const documentSchema = documentContentSchema.extend({
 });
 export type InklessDocument = z.infer<typeof documentSchema>;
 
+/** Gallery filters, in the order they are shown. */
 export const TEMPLATE_CATEGORIES = [
+  'kitchen',
+  'storage',
+  'names',
+  'shop',
+  'cozy',
   'lists',
-  'labels',
-  'stickers',
-  'cards',
   'banners',
   'photos',
 ] as const;

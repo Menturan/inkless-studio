@@ -9,7 +9,7 @@ export const freezerLabel: Template = {
   id: 'freezer-label',
   name: 'Freezer label',
   description: 'Product name with a best-before date and a quantity box.',
-  category: 'labels',
+  category: 'kitchen',
   content: content('Freezer label', formatForProfile(profileById('sticker-57x25')), [
     text({
       id: 'product',

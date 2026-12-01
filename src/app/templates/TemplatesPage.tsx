@@ -13,8 +13,20 @@ import { ScreenHeader } from '../ui/ScreenHeader';
 
 type Filter = 'all' | (typeof TEMPLATE_CATEGORIES)[number];
 
+const FILTER_LABELS: Record<Filter, string> = {
+  all: 'All',
+  kitchen: 'Kitchen',
+  storage: 'Storage',
+  names: 'Name & address',
+  shop: 'Price & QR',
+  cozy: 'Cozy',
+  lists: 'Lists',
+  banners: 'Banners',
+  photos: 'Photos',
+};
+
 function label(filter: Filter): string {
-  return filter === 'all' ? 'All' : `${filter.charAt(0).toUpperCase()}${filter.slice(1)}`;
+  return FILTER_LABELS[filter];
 }
 
 /** Every template, filterable by category; picking one creates a design and opens it. */

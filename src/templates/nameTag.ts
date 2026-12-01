@@ -9,7 +9,7 @@ export const nameTag: Template = {
   id: 'name-tag',
   name: 'Name tag',
   description: 'A "Hello, my name is" badge with a big marker name.',
-  category: 'cards',
+  category: 'names',
   content: content('Name tag', formatForProfile(profileById('sticker-50x30')), [
     text({
       id: 'greeting',
