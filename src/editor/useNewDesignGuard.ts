@@ -30,6 +30,8 @@ export function useNewDesignGuard({
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [suggestedName, setSuggestedName] = useState('');
+  // A different name when leaving means the user renamed the design; the dialog keeps it.
+  const [openedName] = useState(() => store.getState().content.name);
   const handling = useRef(false);
 
   useEffect(() => {
@@ -72,7 +74,7 @@ export function useNewDesignGuard({
         blocker.proceed();
         return;
       }
-      setSuggestedName(suggestedDesignName(store.getState().content));
+      setSuggestedName(suggestedDesignName(store.getState().content, openedName));
       setAsking(true);
     };
     decide()
@@ -84,7 +86,7 @@ export function useNewDesignGuard({
       .finally(() => {
         handling.current = false;
       });
-  }, [blocker, documentId, store, autosaverRef, discard]);
+  }, [blocker, documentId, store, autosaverRef, discard, openedName]);
 
   const finish = (action: () => Promise<void>, failure: string) => {
     if (blocker.state !== 'blocked') return;

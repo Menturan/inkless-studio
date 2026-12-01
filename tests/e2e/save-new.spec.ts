@@ -33,6 +33,16 @@ test('leaving a new design asks to save it, with its first text as the name', as
   await expect(dialog(page)).toBeHidden();
 });
 
+test('a name given in the editor is suggested instead of the first text', async ({ page }) => {
+  await newStripWithText(page, 'Janne');
+  await page.getByRole('button', { name: 'Rename design' }).click();
+  await page.getByRole('textbox', { name: 'Design name' }).fill('Name tags');
+  await page.keyboard.press('Enter');
+  await waitForSaved(page);
+  await page.getByRole('button', { name: 'Back', exact: true }).click();
+  await expect(dialog(page).getByRole('textbox', { name: 'Name' })).toHaveValue('Name tags');
+});
+
 test('"Don\'t save" deletes the new design', async ({ page }) => {
   await newStripWithText(page, 'Throwaway');
   await page.getByRole('button', { name: 'Back', exact: true }).click();
