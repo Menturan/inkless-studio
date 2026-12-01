@@ -7,6 +7,8 @@ import {
   deleteProject,
   duplicateProject,
   getProject,
+  getDraftState,
+  keepProject,
   listProjects,
   renameProject,
   saveProject,
@@ -136,6 +138,40 @@ describe('projects', () => {
       await expect(getProject('broken')).rejects.toBeInstanceOf(CorruptProjectError);
       await deleteProject('broken');
       expect(await db.projects.count()).toBe(0);
+    });
+  });
+
+  describe('drafts', () => {
+    it('stores a new design as an untouched draft only when asked', async () => {
+      const plain = await createProject(makeContent());
+      const draft = await createProject(makeContent(), { draft: true });
+      expect(await getDraftState(plain.id)).toBe('kept');
+      expect(await getDraftState(draft.id)).toBe('untouched');
+    });
+
+    it('becomes edited when saved or renamed, and stays a draft until kept', async () => {
+      const saved = await createProject(makeContent(), { draft: true });
+      await saveProject({ ...saved, name: 'Changed' });
+      expect(await getDraftState(saved.id)).toBe('edited');
+      const renamed = await createProject(makeContent(), { draft: true });
+      await renameProject(renamed.id, 'Janne');
+      expect(await getDraftState(renamed.id)).toBe('edited');
+      await keepProject(renamed.id);
+      expect(await getDraftState(renamed.id)).toBe('kept');
+      expect((await getProject(renamed.id)).name).toBe('Janne');
+      await saveProject(await getProject(renamed.id));
+      expect(await getDraftState(renamed.id)).toBe('kept');
+    });
+
+    it('makes copies kept', async () => {
+      const draft = await createProject(makeContent(), { draft: true });
+      const copy = await duplicateProject(draft.id);
+      expect(await getDraftState(copy.id)).toBe('kept');
+    });
+
+    it('reports a missing design', async () => {
+      await expect(getDraftState('nope')).rejects.toBeInstanceOf(ProjectNotFoundError);
+      await expect(keepProject('nope')).rejects.toBeInstanceOf(ProjectNotFoundError);
     });
   });
 });

@@ -1,0 +1,145 @@
+<title>Save on Leave</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: three boards in a wrapping row (phone dialog, desktop dialog, home afterwards), notes below. Single light theme on purpose: it matches the app. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --sel:#2D4BE0; --sel-ink:#1F37B0; --sel-wash:#EEF1FD; --paper:#FFFFFF; --page:#DAD6CD; --danger:#C92A2A;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:66ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.board{display:flex;flex-direction:column;gap:10px}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.phone{width:360px;max-width:100%;height:720px;background:var(--desk);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;position:relative;box-sizing:border-box}
+.desktop{width:640px;max-width:100%;height:420px;background:var(--desk);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:1px solid #c9c5bc;position:relative}
+header.bar{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.back{width:36px;height:40px;display:grid;place-items:center}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-size:14px;font-weight:600}
+.chip{align-self:flex-start;font-family:var(--mono);font-size:11px;color:var(--sel-ink);background:var(--sel-wash);border-radius:6px;padding:1px 6px;margin-top:2px}
+.print{background:var(--ink);color:var(--chrome);border-radius:12px;padding:9px 13px;font-weight:600;font-size:13px}
+.stage{flex:1;display:flex;justify-content:center;padding-top:30px}
+.paper{width:240px;height:300px;background:#fff;box-shadow:0 10px 30px rgba(20,20,20,.1);display:flex;justify-content:center;padding-top:60px;box-sizing:border-box;font-size:32px}
+.dim{position:absolute;inset:0;background:rgba(20,20,20,.38)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:22px 22px 0 0;padding:10px 16px 20px;display:flex;flex-direction:column;gap:14px}
+.modal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:400px;max-width:calc(100% - 32px);background:#fff;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 20px 50px rgba(20,20,20,.25)}
+.handle{width:40px;height:4px;border-radius:2px;background:#C9C5BC;align-self:center}
+.dlg h3{font-family:var(--display);font-size:19px;margin:0}
+.dlg p{margin:0;font-size:13px;color:#3F3C37;line-height:1.45}
+.dlg label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.dlg input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:15px;font-weight:400}
+.dlg input:focus{outline:2px solid var(--sel);outline-offset:-1px}
+.btns{display:flex;flex-direction:column;gap:8px}
+.btns.row{flex-direction:row-reverse;justify-content:flex-start}
+.btn{min-height:46px;border-radius:12px;border:0;font:inherit;font-weight:600;font-size:14px;padding:0 16px;cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--chrome)}
+.btn.danger{background:#fff;border:1px solid var(--line);color:var(--danger)}
+.btn.quiet{background:transparent;color:var(--ink)}
+.home{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px}
+.home h3{font-family:var(--display);font-size:20px;margin:0}
+.lab{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.recent{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card{background:#fff;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line)}
+.card .thumb{height:90px;background:var(--desk);border-radius:8px;display:grid;place-items:center;font-size:16px}
+.card b{font-size:13px}
+.card small{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.card.new{outline:2px solid var(--sel)}
+.toast{position:absolute;left:12px;right:12px;bottom:16px;background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:13px}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:0;max-width:360px}
+.notes{background:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-width:72ch;margin:0 auto}
+.notes h3{font-family:var(--display);font-size:17px;margin:0}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.5}
+</style>
+
+<div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h1>Save a new design when leaving</h1>
+    <p class="lede">The first time you leave a new design, the app asks whether to keep it and lets you name it. The first text in the design is filled in as the name. After that it saves automatically, as today.</p>
+  </div>
+
+  <div class="boards">
+    <div class="board">
+      <h2>1 · Phone: back from a new design</h2>
+      <div class="phone">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>Strip 3</b><span class="chip">60 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage"><div class="paper">Janne</div></div>
+        <div class="dim"></div>
+        <div class="sheet dlg" role="dialog" aria-labelledby="t1">
+          <span class="handle"></span>
+          <h3 id="t1">Save this design?</h3>
+          <label for="name1">Name<input id="name1" value="Janne"></label>
+          <div class="btns">
+            <button class="btn primary">Save</button>
+            <button class="btn danger">Don't save</button>
+            <button class="btn quiet">Keep editing</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">The name comes from the first text ("Janne"). Without any text it is "Strip 3", "Banner 2" or the template's name, as today. The name is selected so typing replaces it.</p>
+    </div>
+
+    <div class="board">
+      <h2>2 · Desktop: the same as a dialog</h2>
+      <div class="desktop">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>Freezer label</b><span class="chip">Label 57 × 30 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage"><div class="paper" style="width:300px;height:160px;padding-top:40px;font-size:26px">Meatballs</div></div>
+        <div class="dim"></div>
+        <div class="modal dlg" role="dialog" aria-labelledby="t2">
+          <h3 id="t2">Save this design?</h3>
+          <label for="name2">Name<input id="name2" value="Meatballs"></label>
+          <div class="btns row">
+            <button class="btn primary">Save</button>
+            <button class="btn quiet">Keep editing</button>
+            <button class="btn danger" style="margin-right:auto">Don't save</button>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Made from the template "Freezer label" and changed: the first text, "Meatballs", becomes the name.</p>
+    </div>
+
+    <div class="board">
+      <h2>3 · Home after Save</h2>
+      <div class="phone">
+        <header class="bar"><div class="ttl" style="padding-left:6px"><b style="font-family:var(--display);font-size:18px">Inkless Studio</b></div></header>
+        <div class="home">
+          <span class="lab">Recent</span>
+          <div class="recent">
+            <div class="card new"><div class="thumb">Janne</div><b>Janne</b><small>Strip 60 mm · just now</small></div>
+            <div class="card"><div class="thumb">TO-DO</div><b>To-do list</b><small>Strip 90 mm · 2 h ago</small></div>
+            <div class="card"><div class="thumb">Jam</div><b>Strawberry jam</b><small>57 × 30 mm · yesterday</small></div>
+            <div class="card"><div class="thumb">HAPPY</div><b>Banner</b><small>Banner 300 mm · 12 h ago</small></div>
+          </div>
+        </div>
+        <div class="toast">Deleted "Strip 4". It had nothing in it.</div>
+      </div>
+      <p class="hint">The saved design is under Recent. The toast shows the other case: a new design left without any change is deleted without asking, and the app says so.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>How it behaves</h3>
+    <ul>
+      <li><b>When it asks.</b> Only the first time you leave a design that was just made: blank strip, label or banner, a template, a photo or a shared image. Once saved, leaving it later saves silently as today.</li>
+      <li><b>Every way back.</b> The app's back arrow, Android's back gesture and the browser's back button all show the question.</li>
+      <li><b>Save.</b> Renames the design to what is in the field (an empty field keeps the suggested name), saves, and goes back.</li>
+      <li><b>Don't save.</b> Deletes the new design and goes back. It can not be undone, so the button is red.</li>
+      <li><b>Keep editing.</b> Closes the question and stays in the editor (also tapping outside or swiping the sheet down).</li>
+      <li><b>Nothing changed.</b> A new design you leave without changing anything is deleted without asking, with a short message.</li>
+      <li><b>Print.</b> Going to Print does not ask; the question comes when you leave for Home.</li>
+      <li><b>Safety.</b> While you edit, the design is still saved in the background as today, so closing the app or a crash loses nothing; it just stays marked as new until you answer the question.</li>
+    </ul>
+  </div>
+</div>

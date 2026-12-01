@@ -1,7 +1,7 @@
 import { MantineProvider } from '@mantine/core';
 import { configure, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { createMemoryRouter, Route, RouterProvider, Routes } from 'react-router';
 import { LocationProbe } from './LocationProbe';
 import { BUILT_IN_MEDIA_PROFILES } from '../media/presets';
 import type { MediaProfile } from '../media/types';
@@ -11,7 +11,7 @@ import { beforeEach, vi, type Mock } from 'vitest';
 import { setUpEmptyDatabase } from '../storage/testFixtures';
 
 /**
- * Renders a screen inside the Mantine theme and a memory router. `path` is the route pattern
+ * Renders a screen inside the Mantine theme and a memory (data) router. `path` is the route pattern
  * the screen is mounted at, `route` the URL to start on. A `location` output shows where the
  * app navigated to.
  */
@@ -19,13 +19,25 @@ export function renderScreen(ui: ReactElement, options: { path?: string; route?:
   const { path = '/', route = path } = options;
   return render(
     <MantineProvider theme={theme} env="test">
-      <MemoryRouter initialEntries={[route]}>
-        <Routes>
-          <Route path={path} element={ui} />
-          <Route path="*" element={null} />
-        </Routes>
-        <LocationProbe />
-      </MemoryRouter>
+      <RouterProvider
+        router={createMemoryRouter(
+          [
+            {
+              path: '*',
+              element: (
+                <>
+                  <Routes>
+                    <Route path={path} element={ui} />
+                    <Route path="*" element={null} />
+                  </Routes>
+                  <LocationProbe />
+                </>
+              ),
+            },
+          ],
+          { initialEntries: [route] },
+        )}
+      />
     </MantineProvider>,
   );
 }

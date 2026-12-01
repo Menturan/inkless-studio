@@ -64,7 +64,7 @@ export function ScreenMatchSheet({ opened, onClose, ...body }: ScreenMatchSheetP
       radius="22px 22px 0 0"
       closeButtonProps={{ 'aria-label': 'Close' }}
       // A bottom sheet as tall as its content, not the whole screen.
-      styles={{ content: { height: 'auto', flex: 'none' } }}
+      styles={{ content: { height: 'auto', flex: 'none', width: '100%' } }}
     >
       <MatchBody {...body} />
     </Drawer>

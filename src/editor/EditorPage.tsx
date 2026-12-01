@@ -11,6 +11,8 @@ import { EditorShell } from './EditorShell';
 import { createAutosaver, type Autosaver } from './state/autosave';
 import { createEditorStore } from './state/editorStore';
 import { EditorStoreProvider } from './state/EditorStoreProvider';
+import { SaveDraftDialog } from './ui/SaveDraftDialog';
+import { useNewDesignGuard } from './useNewDesignGuard';
 
 type LoadState =
   | { status: 'loading' }
@@ -75,8 +77,11 @@ function LoadedEditor({ document: stored }: { document: InklessDocument }) {
     void navigate(path);
   };
 
+  const saveDialog = useNewDesignGuard({ documentId: stored.id, store, autosaverRef });
+
   return (
     <EditorStoreProvider store={store}>
+      <SaveDraftDialog {...saveDialog} />
       <EditorShell
         canvasRef={canvasRef}
         onBack={() => {

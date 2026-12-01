@@ -1,6 +1,6 @@
 import { migrateDocument, migrateDocumentContent } from '../document/migrate';
 import type { DocFormat, DocumentContent, InklessDocument } from '../document/schema';
-import { db, type ProjectRow } from './db';
+import { db, type DraftState, type ProjectRow } from './db';
 import { CorruptProjectError, ProjectNotFoundError } from './errors';
 import { parseProjectRow } from './projectRow';
 
@@ -27,14 +27,25 @@ function now(): string {
   return new Date().toISOString();
 }
 
-function toRow(document: InklessDocument, thumbnail: Blob | null): ProjectRow {
-  return {
+function toRow(
+  document: InklessDocument,
+  thumbnail: Blob | null,
+  draft: DraftState | null,
+): ProjectRow {
+  const row: ProjectRow = {
     id: document.id,
     name: document.name,
     updatedAt: document.updatedAt,
     document,
     thumbnail,
   };
+  if (draft !== null) row.draft = draft;
+  return row;
+}
+
+/** A draft that is saved or renamed has been changed. */
+function afterChange(draft: DraftState | null): DraftState | null {
+  return draft === null ? null : 'edited';
 }
 
 export async function listProjects(): Promise<ProjectListing> {
@@ -72,7 +83,14 @@ export async function getProject(id: string): Promise<InklessDocument> {
   return document;
 }
 
-export async function createProject(content: DocumentContent): Promise<InklessDocument> {
+/**
+ * Stores a new design. `draft`: a design the user just made and has not chosen to keep yet; the
+ * editor asks the first time it is left (`isDraftProject`, `keepProject`).
+ */
+export async function createProject(
+  content: DocumentContent,
+  options: { draft?: boolean } = {},
+): Promise<InklessDocument> {
   const timestamp = now();
   const document = migrateDocument({
     ...migrateDocumentContent(content),
@@ -80,7 +98,7 @@ export async function createProject(content: DocumentContent): Promise<InklessDo
     createdAt: timestamp,
     updatedAt: timestamp,
   });
-  await db.projects.add(toRow(document, null));
+  await db.projects.add(toRow(document, null, options.draft === true ? 'untouched' : null));
   return document;
 }
 
@@ -96,9 +114,9 @@ export async function saveProject(
   await db.transaction('rw', db.projects, async () => {
     const existing = await db.projects.get(saved.id);
     if (existing === undefined) throw new ProjectNotFoundError(saved.id);
-    const kept =
-      thumbnail === undefined ? parseProjectRow(existing, saved.id).thumbnail : thumbnail;
-    await db.projects.put(toRow(saved, kept));
+    const parsed = parseProjectRow(existing, saved.id);
+    const kept = thumbnail === undefined ? parsed.thumbnail : thumbnail;
+    await db.projects.put(toRow(saved, kept, afterChange(parsed.draft)));
   });
   return saved;
 }
@@ -107,9 +125,9 @@ export async function renameProject(id: string, name: string): Promise<InklessDo
   return db.transaction('rw', db.projects, async () => {
     const row = await db.projects.get(id);
     if (row === undefined) throw new ProjectNotFoundError(id);
-    const { document, thumbnail } = parseProjectRow(row, id);
+    const { document, thumbnail, draft } = parseProjectRow(row, id);
     const renamed = migrateDocument({ ...document, name, updatedAt: now() });
-    await db.projects.put(toRow(renamed, thumbnail));
+    await db.projects.put(toRow(renamed, thumbnail, afterChange(draft)));
     return renamed;
   });
 }
@@ -128,8 +146,28 @@ export async function duplicateProject(id: string): Promise<InklessDocument> {
       createdAt: timestamp,
       updatedAt: timestamp,
     });
-    await db.projects.add(toRow(copy, thumbnail));
+    await db.projects.add(toRow(copy, thumbnail, null));
     return copy;
+  });
+}
+
+/**
+ * `kept` for an ordinary design; for a new one the user has not chosen to keep yet, whether it
+ * was changed since it was made.
+ */
+export async function getDraftState(id: string): Promise<DraftState | 'kept'> {
+  const row = await db.projects.get(id);
+  if (row === undefined) throw new ProjectNotFoundError(id);
+  return parseProjectRow(row, id).draft ?? 'kept';
+}
+
+/** The user chose to keep a new design: it is an ordinary design from now on. */
+export async function keepProject(id: string): Promise<void> {
+  await db.transaction('rw', db.projects, async () => {
+    const row = await db.projects.get(id);
+    if (row === undefined) throw new ProjectNotFoundError(id);
+    const { document, thumbnail } = parseProjectRow(row, id);
+    await db.projects.put(toRow(document, thumbnail, null));
   });
 }
 

@@ -1,5 +1,6 @@
 export * from './errors';
 export { db } from './db';
+export type { DraftState } from './db';
 export {
   listProjects,
   getProject,
@@ -9,6 +10,8 @@ export {
   renameProject,
   duplicateProject,
   deleteProject,
+  getDraftState,
+  keepProject,
 } from './projects';
 export type { ProjectSummary, ProjectListing } from './projects';
 export { putImage, getImage, getImageUrl, deleteUnusedImages, MAX_IMAGE_BYTES } from './images';

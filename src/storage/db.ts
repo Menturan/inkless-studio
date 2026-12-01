@@ -2,6 +2,9 @@ import Dexie, { type EntityTable } from 'dexie';
 import type { InklessDocument } from '../document/schema';
 import type { MediaProfile } from '../media/types';
 
+/** Whether a new design was changed since it was made; see `ProjectRow.draft`. */
+export type DraftState = 'untouched' | 'edited';
+
 export interface ProjectRow {
   id: string;
   name: string;
@@ -9,6 +12,11 @@ export interface ProjectRow {
   updatedAt: string;
   document: InklessDocument;
   thumbnail: Blob | null;
+  /**
+   * A new design the user has not chosen to keep yet (asked when leaving it the first time):
+   * `untouched` until it is first saved or renamed, then `edited`. Missing means kept.
+   */
+  draft?: DraftState;
 }
 
 export interface ImageRow {

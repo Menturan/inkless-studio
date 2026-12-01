@@ -64,5 +64,8 @@ export async function createStripFromImages(
     top += image.fitHeight + IMAGE_GAP_DOTS;
     return shifted;
   });
-  return createProject({ ...content, elements: [...content.elements, ...elements] });
+  return createProject(
+    { ...content, elements: [...content.elements, ...elements] },
+    { draft: true },
+  );
 }
