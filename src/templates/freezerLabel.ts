@@ -1,11 +1,11 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { formatForProfile } from '../media/geometry';
 import { content, shape, text } from './builders';
 import { profileById } from './profiles';
+import { pick, type TemplateFactory } from './locale';
 
 // The label is 456 dots wide but only x = 36 … 420 is printed: keep inside x = 44 … 412.
-export const freezerLabel: Template = {
+export const freezerLabel: TemplateFactory = (locale) => ({
   id: 'freezer-label',
   name: 'Freezer label',
   description: 'Product name with a best-before date and a quantity box.',
@@ -17,7 +17,7 @@ export const freezerLabel: Template = {
       x: 44,
       y: 8,
       width: 368,
-      text: 'Lasagna',
+      text: pick(locale, 'Lasagne', 'Lasagna'),
       fontFamily: FONT_FAMILIES.spaceGrotesk,
       fontStyle: 'bold',
       fontSize: 60,
@@ -39,7 +39,7 @@ export const freezerLabel: Template = {
       x: 56,
       y: 100,
       width: 190,
-      text: 'BEST BEFORE',
+      text: pick(locale, 'BÄST FÖRE', 'BEST BEFORE'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -51,7 +51,7 @@ export const freezerLabel: Template = {
       x: 56,
       y: 132,
       width: 190,
-      text: 'DD.MM.YY',
+      text: pick(locale, 'DD.MM.ÅÅ', 'DD.MM.YY'),
       fontFamily: FONT_FAMILIES.ibmPlexMono,
       fontStyle: 'bold',
       fontSize: 36,
@@ -73,7 +73,7 @@ export const freezerLabel: Template = {
       x: 282,
       y: 100,
       width: 118,
-      text: 'QTY',
+      text: pick(locale, 'ANT', 'QTY'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -92,4 +92,4 @@ export const freezerLabel: Template = {
       lineHeight: 1,
     }),
   ]),
-};
+});

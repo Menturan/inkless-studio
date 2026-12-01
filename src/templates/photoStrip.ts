@@ -1,8 +1,8 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, line, shape, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
-export const photoStrip: Template = {
+export const photoStrip: TemplateFactory = (locale) => ({
   id: 'photo-strip',
   name: 'Photo strip',
   description: 'A frame for a photo with a caption and a date stamp.',
@@ -34,7 +34,7 @@ export const photoStrip: Template = {
       x: 96,
       y: 168,
       width: 192,
-      text: 'Photo here',
+      text: pick(locale, 'Foto här', 'Photo here'),
       fontSize: 28,
       lineHeight: 1,
       align: 'center',
@@ -58,7 +58,7 @@ export const photoStrip: Template = {
       x: 16,
       y: 390,
       width: 352,
-      text: 'Best day ever',
+      text: pick(locale, 'Bästa dagen', 'Best day ever'),
       fontFamily: FONT_FAMILIES.pacifico,
       fontSize: 50,
       lineHeight: 1.1,
@@ -77,4 +77,4 @@ export const photoStrip: Template = {
       align: 'center',
     }),
   ]),
-};
+});

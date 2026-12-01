@@ -1,10 +1,10 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, qr, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
 export const WIFI_CARD_QR_SIZE = 320;
 
-export const wifiCard: Template = {
+export const wifiCard: TemplateFactory = (locale) => ({
   id: 'wifi-card',
   name: 'Wi-Fi card',
   description: 'A QR code that joins the network, with the name and password below.',
@@ -29,8 +29,8 @@ export const wifiCard: Template = {
       x: 0,
       y: 84,
       width: 384,
-      text: 'Scan to join',
-      fontSize: 30,
+      text: pick(locale, 'Skanna för att ansluta', 'Scan to join'),
+      fontSize: 28,
       lineHeight: 1,
       align: 'center',
     }),
@@ -54,7 +54,7 @@ export const wifiCard: Template = {
       x: 24,
       y: 466,
       width: 336,
-      text: 'NETWORK',
+      text: pick(locale, 'NÄTVERK', 'NETWORK'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -78,7 +78,7 @@ export const wifiCard: Template = {
       x: 24,
       y: 546,
       width: 336,
-      text: 'PASSWORD',
+      text: pick(locale, 'LÖSENORD', 'PASSWORD'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -96,4 +96,4 @@ export const wifiCard: Template = {
       lineHeight: 1,
     }),
   ]),
-};
+});

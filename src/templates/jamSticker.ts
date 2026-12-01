@@ -1,11 +1,11 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { formatForProfile } from '../media/geometry';
 import { content, shape, text } from './builders';
 import { profileById } from './profiles';
+import { pick, type TemplateFactory } from './locale';
 
 // 320 × 320 dots, a circle: text is placed where the circle is wide enough for it.
-export const jamSticker: Template = {
+export const jamSticker: TemplateFactory = (locale) => ({
   id: 'jam-sticker',
   name: 'Homemade jam sticker',
   description: 'A round jar sticker in handwriting.',
@@ -38,10 +38,10 @@ export const jamSticker: Template = {
       x: 40,
       y: 92,
       width: 240,
-      text: 'Homemade',
+      text: pick(locale, 'Hemmagjord', 'Homemade'),
       fontFamily: FONT_FAMILIES.caveat,
       fontStyle: 'bold',
-      fontSize: 60,
+      fontSize: 52,
       lineHeight: 1,
       align: 'center',
     }),
@@ -51,7 +51,7 @@ export const jamSticker: Template = {
       x: 30,
       y: 160,
       width: 260,
-      text: 'Strawberry Jam',
+      text: pick(locale, 'Jordgubbssylt', 'Strawberry Jam'),
       fontFamily: FONT_FAMILIES.caveat,
       fontSize: 40,
       lineHeight: 1,
@@ -63,7 +63,7 @@ export const jamSticker: Template = {
       x: 60,
       y: 218,
       width: 200,
-      text: 'made with love',
+      text: pick(locale, 'gjord med kärlek', 'made with love'),
       fontFamily: FONT_FAMILIES.caveat,
       fontSize: 26,
       lineHeight: 1,
@@ -81,4 +81,4 @@ export const jamSticker: Template = {
       strokeWidth: 0,
     }),
   ]),
-};
+});

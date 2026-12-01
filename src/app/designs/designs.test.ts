@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEMPLATES } from '../../templates';
+import { templatesFor } from '../../templates';
 import { listProjects, getProject, getImage } from '../../storage';
 import { setUpEmptyDatabase, pngBlob } from '../../storage/testFixtures';
 import { builtInRoll } from '../testUtils';
@@ -41,7 +41,7 @@ describe('creating designs', () => {
   });
 
   it('creates a design from a template under a unique name', async () => {
-    const template = TEMPLATES[0];
+    const template = templatesFor('en')[0];
     if (template === undefined) throw new Error('No templates');
     const one = await createFromTemplate(template);
     const two = await createFromTemplate(template);

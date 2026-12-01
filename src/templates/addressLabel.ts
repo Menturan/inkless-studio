@@ -1,11 +1,11 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { formatForProfile } from '../media/geometry';
 import { content, line, text } from './builders';
 import { profileById } from './profiles';
+import { pick, type TemplateFactory } from './locale';
 
 // 456 dots wide, printed x = 36 … 420.
-export const addressLabel: Template = {
+export const addressLabel: TemplateFactory = (locale) => ({
   id: 'address-label',
   name: 'Address label',
   description: 'Sender line on top, recipient name and address below.',
@@ -17,7 +17,7 @@ export const addressLabel: Template = {
       x: 48,
       y: 12,
       width: 360,
-      text: 'FROM',
+      text: pick(locale, 'FRÅN', 'FROM'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -29,7 +29,7 @@ export const addressLabel: Template = {
       x: 48,
       y: 38,
       width: 360,
-      text: 'Jane Doe, 1 Main St, Town',
+      text: pick(locale, 'Anna Berg, Torget 1, Ort', 'Jane Doe, 1 Main St, Town'),
       fontSize: 24,
       lineHeight: 1,
     }),
@@ -49,7 +49,7 @@ export const addressLabel: Template = {
       x: 48,
       y: 86,
       width: 360,
-      text: 'TO',
+      text: pick(locale, 'TILL', 'TO'),
       fontSize: 22,
       fontStyle: 'bold',
       lineHeight: 1,
@@ -61,7 +61,7 @@ export const addressLabel: Template = {
       x: 48,
       y: 108,
       width: 360,
-      text: 'John Smith',
+      text: pick(locale, 'Erik Holm', 'John Smith'),
       fontFamily: FONT_FAMILIES.playfairDisplay,
       fontStyle: 'bold',
       fontSize: 38,
@@ -73,9 +73,9 @@ export const addressLabel: Template = {
       x: 48,
       y: 154,
       width: 360,
-      text: '22 Long Road\n54321 City',
+      text: pick(locale, 'Långvägen 22\n543 21 Staden', '22 Long Road\n54321 City'),
       fontSize: 28,
       lineHeight: 1.15,
     }),
   ]),
-};
+});

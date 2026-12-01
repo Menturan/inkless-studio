@@ -1,11 +1,11 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { formatForProfile } from '../media/geometry';
 import { content, line, text } from './builders';
 import { profileById } from './profiles';
+import { pick, type TemplateFactory } from './locale';
 
 // 400 dots wide, printed x = 8 … 392.
-export const nameTag: Template = {
+export const nameTag: TemplateFactory = (locale) => ({
   id: 'name-tag',
   name: 'Name tag',
   description: 'A "Hello, my name is" badge with a big marker name.',
@@ -17,7 +17,7 @@ export const nameTag: Template = {
       x: 14,
       y: 6,
       width: 372,
-      text: 'HELLO, my name is',
+      text: pick(locale, 'HEJ, jag heter', 'HELLO, my name is'),
       fontFamily: FONT_FAMILIES.spaceGrotesk,
       fontStyle: 'bold',
       fontSize: 30,
@@ -33,7 +33,7 @@ export const nameTag: Template = {
       x: 14,
       y: 84,
       width: 372,
-      text: 'Alex',
+      text: pick(locale, 'Alva', 'Alex'),
       fontFamily: FONT_FAMILIES.permanentMarker,
       fontSize: 84,
       lineHeight: 1,
@@ -55,10 +55,10 @@ export const nameTag: Template = {
       x: 14,
       y: 198,
       width: 372,
-      text: 'Ask me about bikes',
+      text: pick(locale, 'Fråga mig om cyklar', 'Ask me about bikes'),
       fontSize: 26,
       lineHeight: 1,
       align: 'center',
     }),
   ]),
-};
+});

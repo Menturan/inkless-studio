@@ -1,12 +1,15 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, line, shape, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
-const ITEMS = ['Milk', 'Eggs', 'Bread', 'Apples', 'Coffee', '', '', ''];
+const ITEMS = {
+  sv: ['Mjölk', 'Ägg', 'Bröd', 'Äpplen', 'Kaffe', '', '', ''],
+  en: ['Milk', 'Eggs', 'Bread', 'Apples', 'Coffee', '', '', ''],
+} as const;
 const FIRST_ROW_Y = 104;
 const ROW_PITCH = 52;
 
-export const shoppingList: Template = {
+export const shoppingList: TemplateFactory = (locale) => ({
   id: 'shopping-list',
   name: 'Shopping list',
   description: 'A bulleted list under a black header, with blank lines to fill in.',
@@ -18,7 +21,7 @@ export const shoppingList: Template = {
       x: 0,
       y: 0,
       width: 384,
-      text: 'SHOPPING',
+      text: pick(locale, 'HANDLA', 'SHOPPING'),
       fontFamily: FONT_FAMILIES.robotoSlab,
       fontStyle: 'bold',
       fontSize: 48,
@@ -28,7 +31,7 @@ export const shoppingList: Template = {
       background: 'black',
       padding: 14,
     }),
-    ...ITEMS.flatMap((item, index) => {
+    ...ITEMS[locale].flatMap((item, index) => {
       const y = FIRST_ROW_Y + index * ROW_PITCH;
       const n = String(index + 1);
       return [
@@ -68,4 +71,4 @@ export const shoppingList: Template = {
       ];
     }),
   ]),
-};
+});

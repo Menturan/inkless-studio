@@ -9,11 +9,13 @@ import {
   type LineElement,
   type QrElement,
   type ShapeElement,
+  type SymbolElement,
   type TextElement,
 } from '../document/schema';
 import { SCHEMA_VERSION } from '../document/schema';
 import { DEFAULT_FONT_FAMILY } from '../fonts/catalogue';
 import { DEFAULT_QR_STYLE } from '../features/qr/defaults';
+import { ICONS, type IconKey } from './icons';
 
 type Base = 'id' | 'name' | 'x' | 'y';
 type Defaulted = 'type' | 'rotation' | 'locked' | 'hidden';
@@ -68,6 +70,25 @@ export function line(
     endArrow: false,
     ...spec,
     type: 'line',
+  };
+}
+
+export function symbol(
+  spec: Pick<SymbolElement, Base | 'size'> & { icon: IconKey } & Partial<
+      Omit<SymbolElement, Defaulted | 'source' | 'paths' | 'size'>
+    >,
+): SymbolElement {
+  const { icon, ...rest } = spec;
+  return {
+    ...BASE_DEFAULTS,
+    viewBox: 24,
+    mode: 'stroke',
+    strokeWidth: 2,
+    ink: 'black',
+    ...rest,
+    source: `tabler:${ICONS[icon].name}`,
+    paths: [...ICONS[icon].paths],
+    type: 'symbol',
   };
 }
 

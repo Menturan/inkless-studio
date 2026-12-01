@@ -1,9 +1,9 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, shape, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
 // A banner is designed landscape: 1400 dots long (175 mm) and 384 dots high.
-export const birthdayBanner: Template = {
+export const birthdayBanner: TemplateFactory = (locale) => ({
   id: 'birthday-banner',
   name: 'Birthday banner',
   description: 'Big letters that print along the roll.',
@@ -25,11 +25,12 @@ export const birthdayBanner: Template = {
       id: 'headline',
       name: 'Headline',
       x: 40,
-      y: 30,
+      // The Swedish headline is longer, so it is set smaller and centred on the same line.
+      y: pick(locale, 75, 30),
       width: 1320,
-      text: 'HAPPY BIRTHDAY',
+      text: pick(locale, 'GRATTIS PÅ FÖDELSEDAGEN', 'HAPPY BIRTHDAY'),
       fontFamily: FONT_FAMILIES.bebasNeue,
-      fontSize: 210,
+      fontSize: pick(locale, 120, 210),
       lineHeight: 1,
       align: 'center',
     }),
@@ -50,7 +51,7 @@ export const birthdayBanner: Template = {
       x: 520,
       y: 272,
       width: 360,
-      text: 'Make a wish!',
+      text: pick(locale, 'Önska något!', 'Make a wish!'),
       fontFamily: FONT_FAMILIES.bebasNeue,
       fontSize: 66,
       lineHeight: 1,
@@ -68,4 +69,4 @@ export const birthdayBanner: Template = {
       strokeWidth: 0,
     }),
   ]),
-};
+});

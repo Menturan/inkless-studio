@@ -1,12 +1,15 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, line, shape, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
-const ROWS = ['Call the dentist', 'Pick up parcel', 'Water the plants', '', '', ''];
+const ROWS = {
+  sv: ['Ring tandläkaren', 'Hämta paketet', 'Vattna blommorna', '', '', ''],
+  en: ['Call the dentist', 'Pick up parcel', 'Water the plants', '', '', ''],
+} as const;
 const FIRST_ROW_Y = 124;
 const ROW_PITCH = 62;
 
-export const todoList: Template = {
+export const todoList: TemplateFactory = (locale) => ({
   id: 'todo-list',
   name: 'To-do list',
   description: 'A checklist strip with room for six tasks.',
@@ -18,14 +21,14 @@ export const todoList: Template = {
       x: 24,
       y: 24,
       width: 336,
-      text: 'TO-DO',
+      text: pick(locale, 'ATT GÖRA', 'TO-DO'),
       fontFamily: FONT_FAMILIES.spaceGrotesk,
       fontStyle: 'bold',
       fontSize: 64,
       lineHeight: 1,
     }),
     line({ id: 'divider', name: 'Divider', x: 24, y: 104, dx: 336, dy: 0, strokeWidth: 4 }),
-    ...ROWS.flatMap((item, index) => {
+    ...ROWS[locale].flatMap((item, index) => {
       const y = FIRST_ROW_Y + index * ROW_PITCH;
       const n = String(index + 1);
       return [
@@ -67,4 +70,4 @@ export const todoList: Template = {
       ];
     }),
   ]),
-};
+});

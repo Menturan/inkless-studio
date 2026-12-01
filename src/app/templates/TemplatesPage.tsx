@@ -2,10 +2,12 @@ import { Chip, Group, SimpleGrid, Stack } from '@mantine/core';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { TEMPLATE_CATEGORIES, type Template } from '../../document/schema';
-import { TEMPLATES } from '../../templates';
+import { templatesFor } from '../../templates';
+import { currentTemplateLocale } from '../../templates/locale';
 import { createFromTemplate } from '../designs/createDesign';
 import { friendlyError } from '../errors/friendlyError';
 import { TemplateCard } from '../home/TemplateCard';
+import { useTemplateFonts } from '../home/useTemplateFonts';
 import { showError } from '../notify';
 import { editPath, ROUTES } from '../routes';
 import { Page } from '../ui/Page';
@@ -34,7 +36,9 @@ export function TemplatesPage() {
   const navigate = useNavigate();
   const [filter, setFilter] = useState<Filter>('all');
   const filters: Filter[] = ['all', ...TEMPLATE_CATEGORIES];
-  const shown = TEMPLATES.filter((template) => filter === 'all' || template.category === filter);
+  const templates = templatesFor(currentTemplateLocale());
+  useTemplateFonts(templates);
+  const shown = templates.filter((template) => filter === 'all' || template.category === filter);
 
   const pick = async (template: Template) => {
     try {

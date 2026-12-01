@@ -1,6 +1,6 @@
-import type { Template } from '../document/schema';
 import { FONT_FAMILIES } from '../fonts/catalogue';
 import { content, line, text } from './builders';
+import { pick, type TemplateFactory } from './locale';
 
 /** Monospace characters that fit the 352-dot text column at 24 dots (14.4 dots each). */
 const COLUMNS = 24;
@@ -11,7 +11,7 @@ function row(left: string, right: string): string {
 
 const mono = { fontFamily: FONT_FAMILIES.ibmPlexMono, lineHeight: 1.4 } as const;
 
-export const receiptNote: Template = {
+export const receiptNote: TemplateFactory = (locale) => ({
   id: 'receipt-note',
   name: 'Receipt note',
   description: 'A note in the style of a till receipt, in a monospace font.',
@@ -23,7 +23,7 @@ export const receiptNote: Template = {
       x: 16,
       y: 20,
       width: 352,
-      text: 'NOTE',
+      text: pick(locale, 'ANTECKNING', 'NOTE'),
       ...mono,
       fontStyle: 'bold',
       fontSize: 40,
@@ -37,7 +37,7 @@ export const receiptNote: Template = {
       x: 16,
       y: 92,
       width: 352,
-      text: `${row('DATE', '____________')}\n${row('FOR', '____________')}`,
+      text: `${row(pick(locale, 'DATUM', 'DATE'), '____________')}\n${row(pick(locale, 'TILL', 'FOR'), '____________')}`,
       ...mono,
       fontSize: 24,
     }),
@@ -48,9 +48,11 @@ export const receiptNote: Template = {
       x: 16,
       y: 192,
       width: 352,
-      text: [row('1x Coffee', '3.50'), row('2x Cookie', '4.00'), row('1x Good vibes', '0.00')].join(
-        '\n',
-      ),
+      text: pick(
+        locale,
+        [row('1x Kaffe', '3,50'), row('2x Kaka', '4,00'), row('1x Gott humör', '0,00')],
+        [row('1x Coffee', '3.50'), row('2x Cookie', '4.00'), row('1x Good vibes', '0.00')],
+      ).join('\n'),
       ...mono,
       fontSize: 24,
     }),
@@ -61,7 +63,7 @@ export const receiptNote: Template = {
       x: 16,
       y: 322,
       width: 352,
-      text: row('TOTAL', '7.50'),
+      text: pick(locale, row('SUMMA', '7,50'), row('TOTAL', '7.50')),
       ...mono,
       fontStyle: 'bold',
       fontSize: 24,
@@ -74,7 +76,7 @@ export const receiptNote: Template = {
       x: 16,
       y: 384,
       width: 352,
-      text: 'THANK YOU',
+      text: pick(locale, 'TACK SÅ MYCKET', 'THANK YOU'),
       ...mono,
       fontStyle: 'bold',
       fontSize: 26,
@@ -82,4 +84,4 @@ export const receiptNote: Template = {
       align: 'center',
     }),
   ]),
-};
+});
