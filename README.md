@@ -1,14 +1,74 @@
 # Inkless Studio
 
-An offline-first web app (PWA) for designing and printing on an **MXW01 Bluetooth thermal "cat printer"** (384 dots wide, 8 dots/mm). Everything stays on your device: documents are stored locally in the browser, and nothing is sent to a server.
+**Make labels, stickers and notes on your phone, and print them on your little Bluetooth thermal printer.**
 
-Hosted on GitHub Pages under `/inkless-studio/`.
+Inkless Studio is a free app for the pocket-sized "cat printers" that print on receipt-style paper without ink. Pick a template or start from a blank strip, add text, photos, icons or a QR code, and see exactly what will come out before you press Print.
 
-## Browser support
+**[Open Inkless Studio](https://menturan.github.io/inkless-studio/)**
 
-Printing uses Web Bluetooth, so it needs **Chrome or Edge on Android or desktop**. Web Bluetooth is **not available on iOS or in Firefox**: the app can still be used there to design, but not to print.
+<p align="center">
+  <img src="docs/images/screenshot-home.png" alt="The home screen: new strip, label, banner or photo, a row of templates and recent designs" width="240">
+  &nbsp;
+  <img src="docs/images/screenshot-templates.png" alt="The template library with a freezer label, a to-do list, a jam sticker and a Wi-Fi card" width="240">
+  &nbsp;
+  <img src="docs/images/screenshot-editor.png" alt="The editor with a Wi-Fi card: a QR code with the network name and password below" width="240">
+</p>
 
-## Development
+There is nothing to sign up for and nothing to pay. Your designs are saved on your own phone or computer and never leave it.
+
+## What you can make
+
+- **Kitchen labels.** Freezer bags, jam jars, spice jars, lunch boxes and leftovers, with a line for the date.
+- **Around the house.** Moving boxes, storage boxes, shelves, cables and plant pots.
+- **Little extras.** Gift tags, name tags, a birthday banner, a to-do list or a shopping list.
+- **A Wi-Fi card for guests.** They scan the QR code and they are online, without typing the password.
+- **Photos.** Print a photo strip, or share a picture straight from your gallery to the app.
+
+The app comes with 29 ready-made templates to start from.
+
+## Why use it
+
+**You see what you get.** Thermal printers print in black dots only, so a photo can come out as a grey smudge. Inkless Studio shows you the printed result before you print, and you can choose how photos are turned into dots until it looks right.
+
+**It fits your stickers.** Tell the app the size of your sticker roll, round or square, and it lines your design up with each sticker. A one-time test print fine-tunes the position, and you can print as many copies as you like in one go.
+
+**Seventy fonts, plus icons and emoji.** The fonts that hold up best on thermal paper are listed first. Thousands of icons and emoji are a search away.
+
+**Banners print sideways.** Write a long message, and the app turns it so it runs along the paper.
+
+**See it at real size.** Hold a bank card against your screen once, and the app can show your strip exactly as big as it will print.
+
+**Works without internet.** Add the app to your home screen and it opens like any other app, even in flight mode.
+
+**It saves for you.** Every change is saved as you go. When you leave a new design, the app asks what to call it.
+
+## What you need
+
+- **A thermal printer of the MXW01 type.** These are sold under many brand names, for example the AgoDeo Instant PrintPod. If your printer shows up with a name starting with **MXW** in your phone's Bluetooth list, it is the right kind.
+- **Chrome or Edge**, on an Android phone or on a computer.
+
+On an iPhone, an iPad or in Firefox you can design, but not print. Those browsers do not let websites talk to Bluetooth printers.
+
+## Get started
+
+1. Open **[menturan.github.io/inkless-studio](https://menturan.github.io/inkless-studio/)** in Chrome on your phone.
+2. Tap **Install** when the app offers it, so it lands on your home screen.
+3. Pick a template, change the text, and tap **Print**.
+4. The first time, turn the printer on and choose it in the list that pops up.
+
+## Keep your designs safe
+
+Your designs live only on the device you made them on. To move one to another device or keep a copy, export it as a file from the app and import it on the other side.
+
+## Free and open
+
+Inkless Studio is open source under the [GNU AGPL-3.0](LICENSE) license. Anyone can read the code, and it costs nothing to use. It has no ads, no tracking and no account. Found a bug or have an idea? [Open an issue](https://github.com/Menturan/inkless-studio/issues).
+
+---
+
+## For developers
+
+Inkless Studio is a React and TypeScript PWA hosted on GitHub Pages under `/inkless-studio/`. It prints over Web Bluetooth and stores everything in IndexedDB.
 
 Needs Node 24 (`.nvmrc`). If node comes from nvm: `export PATH=~/.nvm/versions/node/v24.16.0/bin:$PATH`.
 
@@ -24,8 +84,6 @@ Needs Node 24 (`.nvmrc`). If node comes from nvm: `export PATH=~/.nvm/versions/n
 | `npm run format`   | format with Prettier                                        |
 | `npm run icons`    | render the PNG icons in `public/` from `icons/*.svg`        |
 
-Read `docs/architecture.md` for the design and the decision log, and `CLAUDE.md` for how we work.
+Read [`docs/architecture.md`](docs/architecture.md) for the design and the decision log, and [`CLAUDE.md`](CLAUDE.md) for how we work.
 
-## License
-
-[GNU AGPL-3.0](LICENSE). The MXW01 driver is ported from [mrinalghosh/thermo](https://github.com/mrinalghosh/thermo) (MIT); its copyright header is kept in the ported files.
+The MXW01 driver is ported from [mrinalghosh/thermo](https://github.com/mrinalghosh/thermo) (MIT); its copyright header is kept in the ported files.
