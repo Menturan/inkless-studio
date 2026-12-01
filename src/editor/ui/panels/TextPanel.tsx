@@ -1,20 +1,20 @@
-import { ActionIcon, Group, SegmentedControl, Select, Stack, Textarea } from '@mantine/core';
+import { ActionIcon, Button, Group, Input, SegmentedControl, Stack, Textarea } from '@mantine/core';
 import {
   IconAlignCenter,
   IconAlignLeft,
   IconAlignRight,
   IconBold,
+  IconChevronDown,
   IconItalic,
   IconUnderline,
 } from '@tabler/icons-react';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Ink, TextElement } from '../../../document/schema';
 import { FONT_CATALOGUE, fontFamilyOrFallback } from '../../../fonts/catalogue';
 import { useEditor, useEditorStoreApi } from '../../state/useEditor';
 import { useGestureGroup } from '../useGestureGroup';
+import { FontPicker } from './FontPicker';
 import { NumberField, SectionLabel } from './fields';
-
-const FONT_OPTIONS = FONT_CATALOGUE.map((font) => ({ value: font.family, label: font.label }));
 
 type FontStyle = TextElement['fontStyle'];
 
@@ -61,6 +61,7 @@ export function TextPanel({ element }: { element: TextElement }) {
   const focusRequest = useEditor((state) => state.textFocusRequest);
   const textarea = useRef<HTMLTextAreaElement>(null);
   const seenRequest = useRef(focusRequest);
+  const [pickerOpen, setPickerOpen] = useState(false);
   useEffect(() => {
     if (focusRequest === seenRequest.current) return;
     seenRequest.current = focusRequest;
@@ -73,6 +74,8 @@ export function TextPanel({ element }: { element: TextElement }) {
   };
   const bold = element.fontStyle === 'bold' || element.fontStyle === 'bold italic';
   const italic = element.fontStyle === 'italic' || element.fontStyle === 'bold italic';
+  const fontFamily = fontFamilyOrFallback(element.fontFamily);
+  const fontLabel = FONT_CATALOGUE.find((font) => font.family === fontFamily)?.label ?? fontFamily;
 
   return (
     <Stack gap="sm">
@@ -90,20 +93,22 @@ export function TextPanel({ element }: { element: TextElement }) {
         }}
       />
       <Group gap="xs" align="flex-end" wrap="nowrap">
-        <Select
-          label="Font"
-          style={{ flexGrow: 1 }}
-          allowDeselect={false}
-          data={FONT_OPTIONS}
-          value={fontFamilyOrFallback(element.fontFamily)}
-          renderOption={({ option }) => (
-            <span style={{ fontFamily: `"${option.value}"`, fontSize: 16 }}>{option.label}</span>
-          )}
-          styles={{ input: { fontFamily: `"${fontFamilyOrFallback(element.fontFamily)}"` } }}
-          onChange={(family) => {
-            if (family !== null) update({ fontFamily: family });
-          }}
-        />
+        <Input.Wrapper label="Font" style={{ flexGrow: 1, minWidth: 0 }}>
+          <Button
+            variant="default"
+            fullWidth
+            justify="space-between"
+            rightSection={<IconChevronDown size={16} />}
+            aria-haspopup="dialog"
+            aria-label={`Font: ${fontLabel}`}
+            style={{ fontFamily: `"${fontFamily}"`, fontWeight: 400 }}
+            onClick={() => {
+              setPickerOpen(true);
+            }}
+          >
+            {fontLabel}
+          </Button>
+        </Input.Wrapper>
         <NumberField
           label="Size"
           w={92}
@@ -228,6 +233,17 @@ export function TextPanel({ element }: { element: TextElement }) {
           />
         )}
       </Group>
+      <FontPicker
+        opened={pickerOpen}
+        current={fontFamily}
+        onPick={(family) => {
+          update({ fontFamily: family });
+          setPickerOpen(false);
+        }}
+        onClose={() => {
+          setPickerOpen(false);
+        }}
+      />
     </Stack>
   );
 }

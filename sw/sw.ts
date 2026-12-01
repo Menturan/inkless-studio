@@ -6,7 +6,9 @@ import {
   precacheAndRoute,
   type PrecacheEntry,
 } from 'workbox-precaching';
+import { ExpirationPlugin } from 'workbox-expiration';
 import { NavigationRoute, registerRoute } from 'workbox-routing';
+import { CacheFirst } from 'workbox-strategies';
 
 declare const self: ServiceWorkerGlobalScope & {
   /** Filled in at build time by vite-plugin-pwa with the app shell's files. */
@@ -18,10 +20,14 @@ const BASE = '/inkless-studio/';
 const SHARE_TARGET = `${BASE}share-target`;
 /** Images received through the Web Share Target wait here until the page picks them up. */
 const SHARE_CACHE = 'inkless-share';
+/** Font files that are not precached are kept here after their first use. */
+const FONT_CACHE = 'inkless-fonts';
+/** Room for every font the catalogue offers (about 70 fonts, one or two files each). */
+const MAX_CACHED_FONT_FILES = 200;
 
 /**
- * Service worker: precaches the app shell so the app opens offline, and receives shared images.
- * Nothing else is intercepted.
+ * Service worker: precaches the app shell so the app opens offline, caches font files the first time
+ * they are used, and receives shared images. Nothing else is intercepted.
  */
 
 // A new version waits until the page asks it to take over (`src/lib/appUpdate.ts`).
@@ -74,6 +80,16 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(receiveSharedImages(event.request));
   }
 });
+
+// Fonts that are not precached (see `vite.config.ts`) are fetched once, then served from the cache,
+// so a font that was used once also works offline. Precached fonts match the precache route first.
+registerRoute(
+  ({ url }) => url.origin === self.location.origin && url.pathname.endsWith('.woff2'),
+  new CacheFirst({
+    cacheName: FONT_CACHE,
+    plugins: [new ExpirationPlugin({ maxEntries: MAX_CACHED_FONT_FILES })],
+  }),
+);
 
 // Every other page is the app.
 registerRoute(new NavigationRoute(createHandlerBoundToURL(`${BASE}index.html`)));
