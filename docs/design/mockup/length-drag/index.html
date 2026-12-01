@@ -1,0 +1,212 @@
+<title>Length Drag</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: two phone boards side by side (strip you can try, banner mid-drag), notes below. Single light theme on purpose: it matches the app. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --sel:#2D4BE0; --sel-ink:#1F37B0; --sel-wash:#EEF1FD; --paper:#FFFFFF; --page:#DAD6CD;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:62ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.board{display:flex;flex-direction:column;gap:10px;align-items:center}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.phone{width:360px;max-width:100%;height:700px;background:var(--desk);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;user-select:none;-webkit-user-select:none}
+header.bar{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.back{width:36px;height:40px;display:grid;place-items:center}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-size:14px;font-weight:600}
+.chip{align-self:flex-start;font-family:var(--mono);font-size:11px;color:var(--sel-ink);background:var(--sel-wash);border-radius:6px;padding:1px 6px;margin-top:2px}
+.print{background:var(--ink);color:var(--chrome);border-radius:12px;padding:9px 13px;font-weight:600;font-size:13px}
+.stage{flex:1;position:relative;overflow:hidden;touch-action:none}
+.edge{position:absolute;background:repeating-linear-gradient(135deg,#E0DCD3 0 6px,#E8E4DC 6px 12px)}
+.paper{position:absolute;background:var(--paper);box-shadow:0 1px 2px rgba(20,20,20,.1),0 10px 30px rgba(20,20,20,.10);transform-origin:top left}
+.content{position:absolute;inset:0;padding:8% 9%;display:flex;flex-direction:column;gap:6%}
+.content .h{font-family:var(--display);font-weight:700;letter-spacing:-.01em}
+.contentEnd{position:absolute;left:-14px;right:-14px;border-top:1.5px dashed #C2410C;opacity:0;transition:opacity .15s}
+.contentEnd span{position:absolute;right:0;top:-18px;font-family:var(--mono);font-size:10px;color:#C2410C;background:var(--desk);padding:0 4px;border-radius:3px}
+.dragging .contentEnd{opacity:1}
+.endline{position:absolute;border-top:1.5px dashed var(--sel)}
+.tab{position:absolute;transform:translateX(-50%);min-height:40px;padding:0 14px 0 8px;display:flex;align-items:center;gap:6px;background:var(--paper);border:1.5px solid var(--sel);border-radius:20px;box-shadow:0 2px 8px rgba(45,75,224,.15);color:var(--sel-ink);font-family:var(--mono);font-size:13px;font-weight:500;white-space:nowrap;cursor:ns-resize;touch-action:none}
+.tab:focus-visible{outline:3px solid #9AA9F2;outline-offset:2px}
+.grip{display:grid;grid-template-columns:repeat(2,3px);gap:3px;padding:0 2px}
+.grip i{width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55}
+.tab.active{background:var(--sel);color:#fff;box-shadow:0 6px 18px rgba(45,75,224,.35);transform:translateX(-50%) scale(1.06)}
+.tab.limit{animation:bump .18s}
+@keyframes bump{50%{transform:translateX(-50%) translateY(-3px) scale(1.06)}}
+.readout{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .15s}
+.dragging .readout{opacity:1}
+nav.tools{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border-top:1px solid #EEEBE5;padding:8px 4px 14px;font-size:10px;color:#3F3C37;text-align:center}
+nav.tools span{display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tools i{width:20px;height:20px;border-radius:5px;background:#E6E2DA;display:block}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 18px;box-shadow:0 -10px 30px rgba(20,20,20,.15);transform:translateY(105%);transition:transform .22s ease;display:flex;flex-direction:column;gap:12px;z-index:5}
+.sheet.open{transform:none}
+.sheet .handle{width:40px;height:4px;border-radius:2px;background:#C9C5BC;align-self:center}
+.sheet label{font-size:13px;font-weight:600;display:flex;flex-direction:column;gap:6px}
+.sheet .field{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;font-family:var(--mono);font-size:15px;justify-content:space-between}
+.sheet button{min-height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--chrome);font:inherit;font-weight:600}
+.hint{font-size:12px;color:var(--muted);text-align:center;max-width:320px;line-height:1.45;margin:0}
+.notes{background:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-width:70ch;margin:0 auto}
+.notes h3{font-family:var(--display);font-size:17px;margin:0}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.5}
+.notes code{font-family:var(--mono);font-size:12.5px;background:var(--sel-wash);color:var(--sel-ink);padding:1px 5px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){.paper,.sheet,.tab{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h1>Drag the length tab</h1>
+    <p class="lede">The tab under the strip becomes a handle. Drag it down to make the strip longer, up to make it shorter. A quick tap still opens the page settings. Try it in the left phone.</p>
+  </div>
+
+  <div class="boards">
+    <div class="board">
+      <h2>1 · Strip, try dragging</h2>
+      <div class="phone">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>To-do list</b><span class="chip" id="chip">Strip 90 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage" id="stage">
+          <div class="edge" id="edgeL"></div><div class="edge" id="edgeR"></div>
+          <div class="paper" id="paper">
+            <div class="content" id="content">
+              <span class="h" style="font-size:1.55em">TO-DO</span>
+              <span>☐ Call the dentist</span>
+              <span>☐ Pick up parcel</span>
+              <span>☐ Water the plants</span>
+            </div>
+            <div class="contentEnd" id="contentEnd"><span>content ends 41 mm</span></div>
+          </div>
+          <div class="readout" id="readout">1 mm steps · release to fit</div>
+          <button class="tab" id="tab" aria-label="Length 90 mm. Drag to change, or tap for page settings">
+            <span class="grip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg>
+            <span id="tabText">90 mm</span>
+          </button>
+          <div class="sheet" id="sheet" role="dialog" aria-label="Page settings">
+            <span class="handle"></span>
+            <b style="font-family:var(--display)">Page</b>
+            <label>Length<span class="field"><span id="sheetLen">90</span><span style="color:var(--muted)">mm</span></span></label>
+            <button id="closeSheet">Done</button>
+          </div>
+        </div>
+        <nav class="tools"><span><i></i>Text</span><span><i></i>Image</span><span><i></i>QR</span><span><i></i>Shape</span><span><i></i>Line</span><span><i></i>Symbol</span><span><i></i>Layers</span></nav>
+      </div>
+      <p class="hint">Drag the tab. It stops at the end of the content (orange line) and at 1000 mm. When you let go, the view zooms to fit the new length.</p>
+    </div>
+
+    <div class="board">
+      <h2>2 · Banner, mid-drag</h2>
+      <div class="phone">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>Happy birthday</b><span class="chip">Banner 236 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage dragging">
+          <div class="edge" style="left:14px;width:296px;top:150px;height:10px"></div>
+          <div class="paper" style="left:14px;top:160px;width:296px;height:60px;display:flex;align-items:center;padding-left:14px;font-family:var(--display);font-weight:700;font-size:26px;letter-spacing:-.01em">HAPPY BIRTHDAY!</div>
+          <div class="edge" style="left:14px;width:296px;top:220px;height:10px"></div>
+          <div style="position:absolute;left:310px;top:146px;height:96px;border-left:1.5px dashed var(--sel)"></div>
+          <button class="tab active" style="left:auto;right:30px;top:248px;transform:scale(1.06);cursor:ew-resize" aria-label="Length 236 mm">
+            <span class="grip" aria-hidden="true" style="grid-template-columns:repeat(3,3px)"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+            236 mm
+          </button>
+          <div class="readout" style="left:auto;right:30px;transform:none;top:298px">drag sideways</div>
+        </div>
+        <nav class="tools"><span><i></i>Text</span><span><i></i>Image</span><span><i></i>QR</span><span><i></i>Shape</span><span><i></i>Line</span><span><i></i>Symbol</span><span><i></i>Layers</span></nav>
+      </div>
+      <p class="hint">A banner gets the same handle at its right end and is dragged sideways. While a finger is down the tab turns solid blue.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>How it behaves</h3>
+    <ul>
+      <li><b>Tap or drag.</b> If the finger moves less than 6 px the tab acts like today and opens the page settings. If it moves further, it is a drag and no sheet opens.</li>
+      <li><b>Steps.</b> The length snaps to whole millimetres. The tab shows the length live, and so does the size chip in the header.</li>
+      <li><b>Lower limit.</b> The strip cannot get shorter than the lowest object on it, so nothing gets cut off. An orange line shows where that is while you drag. Otherwise the minimum is 12 mm, the shortest the printer feeds.</li>
+      <li><b>Upper limit.</b> 1000 mm, the same as the length field.</li>
+      <li><b>Zoom.</b> The zoom holds still while you drag so the paper follows your finger. When you let go the view refits so the whole strip and the tab are visible again.</li>
+      <li><b>Undo.</b> One whole drag is one undo step.</li>
+      <li><b>Keyboard.</b> With the tab focused, arrow up and down change the length by 1 mm, and by 10 mm with Shift. The name read out becomes <code>Length 90 mm. Drag to change, or tap for page settings</code>.</li>
+      <li><b>Look.</b> Six grip dots on the left of the tab show that it can be dragged.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage'), paper = document.getElementById('paper'), tab = document.getElementById('tab');
+  const tabText = document.getElementById('tabText'), chip = document.getElementById('chip'), contentEnd = document.getElementById('contentEnd');
+  const edgeL = document.getElementById('edgeL'), edgeR = document.getElementById('edgeR'), readout = document.getElementById('readout');
+  const sheet = document.getElementById('sheet'), sheetLen = document.getElementById('sheetLen');
+  const WIDTH_MM = 48, EDGE_MM = 4.5, CONTENT_MM = 41, MAX_MM = 1000, TOP = 16, TAB_SPACE = 64;
+  let len = 90, scale = 4, dragging = null;
+
+  function fitScale() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    return Math.min((w - 40) / (WIDTH_MM + 2 * EDGE_MM), (h - TOP - TAB_SPACE) / len, 4.2);
+  }
+  function render(animate) {
+    const t = animate ? 'all .28s ease' : 'none';
+    const pw = WIDTH_MM * scale, ph = len * scale, e = EDGE_MM * scale;
+    const left = (stage.clientWidth - pw) / 2;
+    for (const el of [paper, edgeL, edgeR, tab, readout]) el.style.transition = animate ? t : (el === tab ? 'background .12s,color .12s,box-shadow .12s,transform .12s' : 'none');
+    Object.assign(paper.style, { left: left + 'px', top: TOP + 'px', width: pw + 'px', height: ph + 'px', fontSize: (scale * 3.2) + 'px' });
+    Object.assign(edgeL.style, { left: (left - e) + 'px', top: TOP + 'px', width: e + 'px', height: ph + 'px' });
+    Object.assign(edgeR.style, { left: (left + pw) + 'px', top: TOP + 'px', width: e + 'px', height: ph + 'px' });
+    contentEnd.style.top = (CONTENT_MM * scale) + 'px';
+    tab.style.left = (stage.clientWidth / 2) + 'px';
+    tab.style.top = (TOP + ph + 10) + 'px';
+    readout.style.top = (TOP + ph + 56) + 'px';
+    tabText.textContent = len + ' mm';
+    chip.textContent = 'Strip ' + len + ' mm';
+    sheetLen.textContent = len;
+    tab.setAttribute('aria-label', 'Length ' + len + ' mm. Drag to change, or tap for page settings');
+  }
+  function setLen(v) {
+    const clamped = Math.max(CONTENT_MM, Math.min(MAX_MM, v));
+    if (clamped !== v && clamped !== len) { tab.classList.remove('limit'); void tab.offsetWidth; tab.classList.add('limit'); }
+    len = clamped;
+  }
+  tab.addEventListener('pointerdown', (ev) => {
+    tab.setPointerCapture(ev.pointerId);
+    dragging = { y: ev.clientY, start: len, moved: false };
+  });
+  tab.addEventListener('pointermove', (ev) => {
+    if (!dragging) return;
+    const dy = ev.clientY - dragging.y;
+    if (!dragging.moved && Math.abs(dy) < 6) return;
+    if (!dragging.moved) { dragging.moved = true; tab.classList.add('active'); stage.classList.add('dragging'); }
+    setLen(Math.round(dragging.start + dy / scale));
+    render(false);
+  });
+  function end() {
+    if (!dragging) return;
+    const wasDrag = dragging.moved; dragging = null;
+    tab.classList.remove('active'); stage.classList.remove('dragging');
+    if (wasDrag) { scale = fitScale(); render(true); } else sheet.classList.add('open');
+  }
+  tab.addEventListener('pointerup', end);
+  tab.addEventListener('pointercancel', end);
+  tab.addEventListener('click', (ev) => { if (ev.detail === 0) sheet.classList.add('open'); });
+  tab.addEventListener('keydown', (ev) => {
+    if (ev.key !== 'ArrowUp' && ev.key !== 'ArrowDown') return;
+    ev.preventDefault();
+    const step = ev.shiftKey ? 10 : 1;
+    setLen(len + (ev.key === 'ArrowDown' ? step : -step));
+    scale = fitScale(); render(true);
+  });
+  document.getElementById('closeSheet').addEventListener('click', () => sheet.classList.remove('open'));
+  scale = fitScale(); render(false);
+  addEventListener('resize', () => { scale = fitScale(); render(false); });
+})();
+</script>

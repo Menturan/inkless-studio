@@ -7,6 +7,7 @@ import { updateSettings } from '../../../storage';
 import { SURFACES } from '../../../theme';
 import { useMediaProfileList } from '../../hooks/useActiveCalibration';
 import { continuousRolls, useStripPaper } from '../../hooks/useStripPaper';
+import { clampLengthDots } from '../../pageLength';
 import { pageOf } from '../../state/editorStore';
 import { useEditor, useEditorStoreApi } from '../../state/useEditor';
 import { useGestureGroup } from '../useGestureGroup';
@@ -15,8 +16,6 @@ import { NumberField, SectionLabel } from './fields';
 
 /** Margin kept after the last element by "Fit to content", in dots. */
 export const FIT_MARGIN_DOTS = 16;
-const MIN_LENGTH_DOTS = 8;
-const MAX_LENGTH_DOTS = 65_535;
 
 /** The page itself: name, size, length of a strip or banner, and the roll a label is for. */
 export function PagePanel({
@@ -40,8 +39,7 @@ export function PagePanel({
 
   const setLength = (dots: number) => {
     if (format.kind === 'label') return;
-    const lengthDots = Math.min(MAX_LENGTH_DOTS, Math.max(MIN_LENGTH_DOTS, Math.round(dots)));
-    store.getState().setFormat({ kind: format.kind, lengthDots });
+    store.getState().setFormat({ kind: format.kind, lengthDots: clampLengthDots(dots) });
   };
 
   return (

@@ -1,6 +1,14 @@
 import { useGesture } from '@use-gesture/react';
 import type Konva from 'konva';
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+  type Ref,
+} from 'react';
 import { Group, Layer, Stage } from 'react-konva';
 import { emojiCandidates } from '../../fonts/emojiText';
 import { ensureFontsLoaded } from '../../fonts/load';
@@ -113,7 +121,9 @@ export function EditorCanvas({
     () => fitViewport({ width, height }, page, fitInset, fitMargin),
     [width, height, page, fitInset, fitMargin],
   );
-  const viewport = chosen ?? fitted;
+  // While the length tab is dragged the view holds still, so the page end follows the finger.
+  const [dragViewport, setDragViewport] = useState<Viewport | null>(null);
+  const viewport = dragViewport ?? chosen ?? fitted;
   const viewportRef = useRef(viewport);
   const [guides, setGuides] = useState<SnapGuide[]>([]);
   const stageRef = useRef<Konva.Stage>(null);
@@ -167,6 +177,25 @@ export function EditorCanvas({
       });
   }, [fontsKey, store]);
 
+  // Right and bottom extent of the visible elements in page dots, or `null` when none.
+  const measureContent = useCallback((): { right: number; bottom: number } | null => {
+    const world = worldRef.current;
+    if (world === null) return null;
+    let right = 0;
+    let bottom = 0;
+    let any = false;
+    for (const element of store.getState().content.elements) {
+      if (element.hidden) continue;
+      const node = world.findOne((candidate: Konva.Node) => candidate.id() === element.id);
+      if (!node) continue;
+      const box = node.getClientRect({ relativeTo: world, skipShadow: true });
+      right = Math.max(right, box.x + box.width);
+      bottom = Math.max(bottom, box.y + box.height);
+      any = true;
+    }
+    return any ? { right, bottom } : null;
+  }, [store]);
+
   useImperativeHandle(
     ref,
     (): CanvasHandle => ({
@@ -191,23 +220,7 @@ export function EditorCanvas({
           overlay?.show();
         }
       },
-      measureContent: () => {
-        const world = worldRef.current;
-        if (world === null) return null;
-        let right = 0;
-        let bottom = 0;
-        let any = false;
-        for (const element of store.getState().content.elements) {
-          if (element.hidden) continue;
-          const node = world.findOne((candidate: Konva.Node) => candidate.id() === element.id);
-          if (!node) continue;
-          const box = node.getClientRect({ relativeTo: world, skipShadow: true });
-          right = Math.max(right, box.x + box.width);
-          bottom = Math.max(bottom, box.y + box.height);
-          any = true;
-        }
-        return any ? { right, bottom } : null;
-      },
+      measureContent,
       measureElement: (id) => {
         const world = worldRef.current;
         const node = world?.findOne((candidate: Konva.Node) => candidate.id() === id);
@@ -216,7 +229,7 @@ export function EditorCanvas({
         return { x: box.x, y: box.y, width: box.width, height: box.height };
       },
     }),
-    [page, store],
+    [page, measureContent],
   );
 
   const handlers = useMemo<ElementNodeHandlers>(
@@ -427,6 +440,22 @@ export function EditorCanvas({
           page={page}
           viewport={viewport}
           belowDots={lengthKind === 'banner' ? edgeDots : 0}
+          measureContentEnd={() => {
+            const extent = measureContent();
+            if (extent === null) return null;
+            return lengthKind === 'strip' ? extent.bottom : extent.right;
+          }}
+          onLengthChange={(lengthDots) => {
+            store.getState().setFormat({ kind: lengthKind, lengthDots });
+          }}
+          onDragStart={() => {
+            setDragViewport(viewport);
+            store.getState().beginGesture();
+          }}
+          onDragEnd={() => {
+            store.getState().endGesture();
+            setDragViewport(null);
+          }}
           onOpen={() => {
             store.getState().select([]);
             onOpenPage?.();
