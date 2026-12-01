@@ -1,3 +1,4 @@
+import { notifications } from '@mantine/notifications';
 import { useGesture } from '@use-gesture/react';
 import type Konva from 'konva';
 import {
@@ -19,7 +20,7 @@ import {
   paperEdgeDots,
   printableBand,
 } from '../../media/geometry';
-import { useSettings } from '../../storage';
+import { updateSettings, useSettings } from '../../storage';
 import { useContainerSize } from '../hooks/useContainerSize';
 import { useActiveCalibration } from '../hooks/useActiveCalibration';
 import { useStripPaper } from '../hooks/useStripPaper';
@@ -37,6 +38,8 @@ import { SelectionTransformer } from './SelectionTransformer';
 import { snapBox, SNAP_THRESHOLD_PX, type SnapGuide } from './snapping';
 import { fitViewport, screenToPage, zoomAt, type Viewport } from './viewport';
 import { ZoomControls } from './ZoomControls';
+import { ScreenMatchSheet } from '../../features/screen/ScreenMatchSheet';
+import { actualSizeScale, isActualSize } from '../../features/screen/screenScale';
 
 const THUMBNAIL_LONG_SIDE = 256;
 /** Zoom per click on the + / − buttons. */
@@ -289,6 +292,12 @@ export function EditorCanvas({
   const zoomBy = (factor: number) => {
     choose(zoomAt(viewportRef.current, factor, { x: width / 2, y: height / 2 }));
   };
+  // Actual size needs this screen's pixels per millimetre ("Match your screen", once per device).
+  const screenPxPerMm = settings?.screenPxPerMm ?? null;
+  const [matchOpen, setMatchOpen] = useState(false);
+  const showActualSize = (pxPerMm: number) => {
+    zoomBy(actualSizeScale(pxPerMm) / viewportRef.current.scale);
+  };
 
   useGesture(
     {
@@ -345,7 +354,8 @@ export function EditorCanvas({
     viewMode === 'design' && selected !== undefined && !selected.locked && !selected.hidden;
 
   return (
-    // The length tab sits outside the gesture area, so tapping it is not a tap on the canvas.
+    // The zoom controls and the length tab sit outside the gesture area: on touch screens the
+    // gesture handler takes the touches, so buttons inside it never got their tap.
     <div
       style={{
         position: 'relative',
@@ -422,19 +432,44 @@ export function EditorCanvas({
             </Layer>
           </Stage>
         )}
-        <ZoomControls
-          zoom={viewport.scale}
-          onZoomIn={() => {
-            zoomBy(ZOOM_STEP);
-          }}
-          onZoomOut={() => {
-            zoomBy(1 / ZOOM_STEP);
-          }}
-          onFit={() => {
-            setChosen(null);
-          }}
-        />
       </div>
+      <ZoomControls
+        zoom={viewport.scale}
+        onZoomIn={() => {
+          zoomBy(ZOOM_STEP);
+        }}
+        onZoomOut={() => {
+          zoomBy(1 / ZOOM_STEP);
+        }}
+        onFit={() => {
+          setChosen(null);
+        }}
+        actualSize={isActualSize(viewport.scale, screenPxPerMm)}
+        onActualSize={() => {
+          if (screenPxPerMm === null) setMatchOpen(true);
+          else showActualSize(screenPxPerMm);
+        }}
+      />
+      <ScreenMatchSheet
+        opened={matchOpen}
+        pxPerMm={screenPxPerMm}
+        saveLabel="Save and show 1:1"
+        onClose={() => {
+          setMatchOpen(false);
+        }}
+        onSave={(pxPerMm) => {
+          setMatchOpen(false);
+          showActualSize(pxPerMm);
+          updateSettings({ screenPxPerMm: pxPerMm }).catch((error: unknown) => {
+            console.error(error);
+            notifications.show({
+              color: 'red',
+              title: 'That did not work',
+              message: 'The screen size could not be saved. Try again.',
+            });
+          });
+        }}
+      />
       {lengthKind !== null && width > 0 && (
         <LengthTab
           kind={lengthKind}

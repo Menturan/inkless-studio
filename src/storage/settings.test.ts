@@ -15,6 +15,7 @@ const DEFAULTS = {
   experimentalLabelMode: false,
   snapToGuides: true,
   stripMediaProfileId: null,
+  screenPxPerMm: null,
 };
 
 describe('settings', () => {

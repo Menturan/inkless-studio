@@ -137,3 +137,46 @@ test('a text follows a quick drag and the view does not pan with it', async ({ p
     .poll(async () => Number(await yField.inputValue()) - startY)
     .toBeCloseTo(expectedMm, 0);
 });
+
+test('1:1 asks to match the screen once, then shows the page at actual size', async ({ page }) => {
+  await page.goto('/inkless-studio/');
+  await page.getByRole('button', { name: /^Strip/ }).click();
+  const zoomLevel = page.getByLabel('Zoom level');
+  const actual = page.getByRole('button', { name: 'Actual size' });
+  await expect(actual).toHaveAttribute('aria-pressed', 'false');
+
+  await actual.click();
+  const dialog = page.getByRole('dialog', { name: 'Match your screen' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByText('Ruler', { exact: true }).click();
+  await expect(dialog.getByTestId('ruler-line')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Larger' }).click();
+  await dialog.getByRole('button', { name: 'Save and show 1:1' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(zoomLevel).toHaveText('1:1');
+  await expect(actual).toHaveAttribute('aria-pressed', 'true');
+
+  // Remembered on this device: after a reload 1:1 goes straight to actual size.
+  await page.reload();
+  await expect(zoomLevel).not.toHaveText('1:1');
+  await page.getByRole('button', { name: 'Actual size' }).click();
+  await expect(page.getByRole('dialog', { name: 'Match your screen' })).toBeHidden();
+  await expect(zoomLevel).toHaveText('1:1');
+  await page.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(zoomLevel).toHaveText(/%$/);
+});
+
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+
+  test('the zoom buttons respond to a tap', async ({ page }) => {
+    await page.goto('/inkless-studio/');
+    await page.getByRole('button', { name: /^Strip/ }).click();
+    const zoomLevel = page.getByLabel('Zoom level');
+    const before = await zoomLevel.textContent();
+    await page.getByRole('button', { name: 'Zoom in' }).tap();
+    await expect(zoomLevel).not.toHaveText(before ?? '');
+    await page.getByRole('button', { name: 'Actual size' }).tap();
+    await expect(page.getByRole('dialog', { name: 'Match your screen' })).toBeVisible();
+  });
+});

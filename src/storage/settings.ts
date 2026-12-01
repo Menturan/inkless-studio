@@ -11,6 +11,8 @@ const fields = {
   experimentalLabelMode: z.boolean(),
   snapToGuides: z.boolean(),
   stripMediaProfileId: z.string().nullable(),
+  /** CSS pixels per real millimetre on this device's screen, from "Match your screen". */
+  screenPxPerMm: z.number().min(1).max(20).nullable(),
 };
 
 /** Every key falls back to its default when missing or invalid, independently of the others. */
@@ -23,6 +25,7 @@ export const settingsSchema = z.object({
   experimentalLabelMode: fields.experimentalLabelMode.catch(false),
   snapToGuides: fields.snapToGuides.catch(true),
   stripMediaProfileId: fields.stripMediaProfileId.catch(null),
+  screenPxPerMm: fields.screenPxPerMm.catch(null),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

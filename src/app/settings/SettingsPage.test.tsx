@@ -26,9 +26,9 @@ beforeEach(() => {
 });
 
 describe('SettingsPage', () => {
-  it('has the five sections', () => {
+  it('has the six sections', () => {
     renderScreen(<SettingsPage />);
-    for (const title of ['Printer', 'Paper rolls', 'Printing', 'Storage', 'About']) {
+    for (const title of ['Printer', 'Paper rolls', 'Printing', 'Screen', 'Storage', 'About']) {
       expect(screen.getByRole('region', { name: title })).toBeInTheDocument();
     }
   });
@@ -116,5 +116,31 @@ describe('SettingsPage', () => {
     );
     expect(within(about).getByText(/mrinalghosh\/thermo/)).toBeInTheDocument();
     expect(within(about).getByText(/SIL Open Font License/)).toBeInTheDocument();
+  });
+
+  it('matches the screen for actual size and remembers it', async () => {
+    renderScreen(<SettingsPage />);
+    const section = screen.getByRole('region', { name: 'Screen' });
+    expect(within(section).getByText(/Not matched on this device yet/)).toBeInTheDocument();
+    const match = within(section).getByRole('button', { name: 'Match screen' });
+    await waitFor(() => {
+      expect(match).toBeEnabled();
+    });
+    await userEvent.click(match);
+    const dialog = await screen.findByRole('dialog', { name: 'Match your screen' });
+    // Starts from what browsers assume, 96 px per inch.
+    expect(within(dialog).getByText('3.78 px per mm')).toBeInTheDocument();
+    for (let i = 0; i < 3; i += 1) {
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Larger' }));
+    }
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Smaller' }));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Save' }));
+    await waitFor(async () => {
+      expect((await getSettings()).screenPxPerMm).toBe(3.8);
+    });
+    expect(
+      await within(section).findByText('Matched on this device · 3.80 px per mm'),
+    ).toBeInTheDocument();
+    expect(within(section).getByRole('button', { name: 'Match again' })).toBeInTheDocument();
   });
 });

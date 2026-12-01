@@ -1,0 +1,273 @@
+<title>Actual Size</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: four phone boards in a row that wraps (editor, calibration, actual size, settings), notes below. Single light theme on purpose: it matches the app. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --sel:#2D4BE0; --sel-ink:#1F37B0; --sel-wash:#EEF1FD; --paper:#FFFFFF; --page:#DAD6CD;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:66ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.board{display:flex;flex-direction:column;gap:10px;align-items:center;width:360px;max-width:100%}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;align-self:flex-start}
+.phone{width:360px;max-width:100%;height:720px;background:var(--desk);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;position:relative;box-sizing:border-box}
+header.bar{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.back{width:36px;height:40px;display:grid;place-items:center}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-size:14px;font-weight:600}
+.chip{align-self:flex-start;font-family:var(--mono);font-size:11px;color:var(--sel-ink);background:var(--sel-wash);border-radius:6px;padding:1px 6px;margin-top:2px}
+.print{background:var(--ink);color:var(--chrome);border-radius:12px;padding:9px 13px;font-weight:600;font-size:13px}
+.stage{flex:1;position:relative;overflow:hidden;display:flex;justify-content:center;padding-top:34px}
+.sheetwrap{position:relative;display:flex}
+.edge{background:repeating-linear-gradient(135deg,#E0DCD3 0 6px,#E8E4DC 6px 12px)}
+.paper{background:var(--paper);box-shadow:0 1px 2px rgba(20,20,20,.1),0 10px 30px rgba(20,20,20,.10);display:flex;flex-direction:column;align-items:center}
+.ruler{position:absolute;top:-22px;left:0;right:0;height:18px;font-family:var(--mono);font-size:9px;color:var(--muted)}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px}
+.zoom button{width:40px;height:40px;border:0;background:transparent;border-radius:9px;display:grid;place-items:center;color:var(--ink);font:inherit;cursor:pointer}
+.zoom button:focus-visible{outline:3px solid #9AA9F2}
+.zoom .pct{font-family:var(--mono);font-size:12px;width:44px;text-align:center}
+.zoom .one{font-family:var(--mono);font-size:13px;font-weight:600;width:44px}
+.zoom .one.on{background:var(--sel);color:#fff}
+.zoom .pct.on{color:var(--sel-ink);font-weight:600}
+.callout{position:absolute;right:12px;bottom:66px;background:var(--ink);color:#fff;font-size:12px;line-height:1.35;padding:8px 10px;border-radius:10px;max-width:190px}
+.callout::after{content:"";position:absolute;right:18px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+nav.tools{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border-top:1px solid #EEEBE5;padding:8px 4px 14px;font-size:10px;color:#3F3C37;text-align:center}
+nav.tools span{display:flex;flex-direction:column;align-items:center;gap:3px}
+nav.tools i{width:20px;height:20px;border-radius:5px;background:#E6E2DA;display:block}
+.dim{position:absolute;inset:0;background:rgba(20,20,20,.35)}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 18px;display:flex;flex-direction:column;gap:14px}
+.sheet .handle{width:40px;height:4px;border-radius:2px;background:#C9C5BC;align-self:center}
+.sheet h3{font-family:var(--display);font-size:18px;margin:0}
+.sheet p{margin:0;font-size:13px;line-height:1.45;color:#3F3C37}
+.seg{display:flex;background:#E6E2DA;border-radius:10px;padding:3px}
+.seg button{flex:1;min-height:34px;border:0;border-radius:8px;background:transparent;font:inherit;font-size:13px;font-weight:500;color:#3F3C37;cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);font-weight:600}
+.target{height:150px;display:flex;align-items:center;justify-content:center;background:var(--desk);border-radius:12px;position:relative;overflow:hidden}
+.card{border:2px dashed var(--sel);border-radius:3.2mm;background:rgba(45,75,224,.06);display:flex;align-items:flex-end;justify-content:flex-start;box-sizing:border-box;padding:6px 8px;font-family:var(--mono);font-size:10px;color:var(--sel-ink)}
+.rulerline{position:relative;height:40px;border-bottom:2px solid var(--sel)}
+.rulerline i{position:absolute;bottom:0;width:1px;background:var(--sel-ink)}
+.rulerline span{position:absolute;bottom:14px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;color:var(--sel-ink)}
+.adjust{display:flex;align-items:center;gap:8px}
+.adjust button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:20px;cursor:pointer}
+.adjust input{flex:1;accent-color:var(--sel)}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+.primary{min-height:46px;border:0;border-radius:12px;background:var(--ink);color:var(--chrome);font:inherit;font-weight:600;cursor:pointer}
+.settings{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.settings h3{font-family:var(--display);font-size:20px;margin:0}
+.group{background:#fff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.group .lab{font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}
+.row small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.ghost{min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:600;white-space:nowrap}
+.muted{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:0;align-self:stretch}
+.notes{background:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-width:72ch;margin:0 auto}
+.notes h3{font-family:var(--display);font-size:17px;margin:0}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.5}
+.notes code{font-family:var(--mono);font-size:12.5px;background:var(--sel-wash);color:var(--sel-ink);padding:1px 5px;border-radius:4px}
+.badge{position:absolute;left:12px;top:8px;font-family:var(--mono);font-size:11px;color:var(--sel-ink);background:var(--sel-wash);padding:3px 8px;border-radius:999px}
+</style>
+
+<div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h1>See the strip at actual size</h1>
+    <p class="lede">The zoom controls get a <b>1:1</b> button. The first time, it asks you to match a bank card on the screen once; after that, 1:1 shows the paper exactly as wide as the real roll. Try it here: calibrate in board 2 with a real card, and board 3 updates to your screen.</p>
+  </div>
+
+  <div class="boards">
+    <!-- 1 -->
+    <div class="board">
+      <h2>1 · Editor, new 1:1 button</h2>
+      <div class="phone">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>Name tag</b><span class="chip">60 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage">
+          <div class="sheetwrap">
+            <div class="edge" style="width:24px;height:400px"></div>
+            <div class="paper" style="width:260px;height:400px;justify-content:flex-start;padding-top:70px;box-sizing:border-box"><span style="font-size:34px">Janne</span></div>
+            <div class="edge" style="width:24px;height:400px"></div>
+          </div>
+          <div class="callout">New: 1:1 shows the strip as big as the real paper.</div>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button aria-label="Zoom out">−</button><span class="pct">68%</span><button aria-label="Zoom in">+</button>
+            <button aria-label="Fit to screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M14 10l6-6M8 20H4v-4M4 20l6-6M16 20h4v-4M14 14l6 6M8 4H4v4M4 4l6 6"/></svg></button>
+            <button class="one" aria-label="Actual size">1:1</button>
+          </div>
+        </div>
+        <nav class="tools"><span><i></i>Text</span><span><i></i>Image</span><span><i></i>Symbol</span><span><i></i>QR</span><span><i></i>Shape</span><span><i></i>Line</span><span><i></i>Layers</span></nav>
+      </div>
+      <p class="hint">1:1 sits after "fit to screen". On a device that is not calibrated yet, it opens board 2 first.</p>
+    </div>
+
+    <!-- 2 -->
+    <div class="board">
+      <h2>2 · Match your screen (try it)</h2>
+      <div class="phone">
+        <header class="bar"><span class="back"></span><div class="ttl"><b>Name tag</b><span class="chip">60 mm</span></div><span class="print">Print</span></header>
+        <div class="stage"></div>
+        <div class="dim"></div>
+        <div class="sheet" role="dialog" aria-label="Match your screen">
+          <span class="handle"></span>
+          <h3>Match your screen</h3>
+          <div class="seg" role="tablist" aria-label="Measure with">
+            <button id="modeCard" class="on" role="tab" aria-selected="true">Bank card</button>
+            <button id="modeRuler" role="tab" aria-selected="false">Ruler</button>
+          </div>
+          <p id="instr">Hold any bank or ID card against the screen. Make the blue outline exactly as wide as the card.</p>
+          <div class="target" id="target">
+            <div class="card" id="card">85.6 mm</div>
+            <div id="rulerBox" style="display:none;width:100%;padding:0 14px;box-sizing:border-box"><div class="rulerline" id="rulerline"></div></div>
+          </div>
+          <div class="adjust">
+            <button id="minus" aria-label="Smaller">−</button>
+            <input id="slider" type="range" min="2.4" max="9" step="0.01" value="3.78" aria-label="Size on screen">
+            <button id="plus" aria-label="Larger">+</button>
+          </div>
+          <div class="readout" id="readout">3.78 px per mm</div>
+          <button class="primary" id="save">Save and show 1:1</button>
+          <p style="font-size:12px;color:var(--muted)">Saved for this device only. Do it again if you change the display scaling or the browser zoom.</p>
+        </div>
+      </div>
+      <p class="hint">Drag the slider or use − and + (fine steps). Ruler mode shows a 50 mm line to measure instead.</p>
+    </div>
+
+    <!-- 3 -->
+    <div class="board">
+      <h2>3 · Actual size</h2>
+      <div class="phone">
+        <header class="bar">
+          <span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span>
+          <div class="ttl"><b>Name tag</b><span class="chip">60 mm</span></div>
+          <span class="print">Print</span>
+        </header>
+        <div class="stage">
+          <span class="badge">Actual size · 57 mm paper</span>
+          <div class="sheetwrap" id="real">
+            <div class="ruler" id="realRuler"></div>
+            <div class="edge" id="realEdgeL"></div>
+            <div class="paper" id="realPaper"><span id="realText" style="font-family:var(--body)">Janne</span></div>
+            <div class="edge" id="realEdgeR"></div>
+          </div>
+          <div class="zoom" role="group" aria-label="Zoom">
+            <button aria-label="Zoom out">−</button><span class="pct on">1:1</span><button aria-label="Zoom in">+</button>
+            <button aria-label="Fit to screen"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h4v4M14 10l6-6M8 20H4v-4M4 20l6-6M16 20h4v-4M14 14l6 6M8 4H4v4M4 4l6 6"/></svg></button>
+            <button class="one on" aria-label="Actual size" aria-pressed="true">1:1</button>
+          </div>
+        </div>
+        <nav class="tools"><span><i></i>Text</span><span><i></i>Image</span><span><i></i>Symbol</span><span><i></i>QR</span><span><i></i>Shape</span><span><i></i>Line</span><span><i></i>Layers</span></nav>
+      </div>
+      <p class="hint">The paper here is drawn with the value from board 2, so after calibrating, hold your roll against it. The zoom shows "1:1" instead of a percentage while it matches. Pan as usual to see a long strip.</p>
+    </div>
+
+    <!-- 4 -->
+    <div class="board">
+      <h2>4 · Settings</h2>
+      <div class="phone">
+        <header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></span><div class="ttl"><b>Settings</b></div></header>
+        <div class="settings">
+          <div class="group">
+            <span class="lab">Screen</span>
+            <div class="row"><div>Actual size<small id="setState">Matched on this device · 3.78 px per mm</small></div><button class="ghost">Match again</button></div>
+          </div>
+          <div class="group">
+            <span class="lab">Printing</span>
+            <div class="row muted"><div>Printer prints upside down</div><span>○</span></div>
+            <div class="row muted"><div>Heat protection</div><span>●</span></div>
+          </div>
+          <div class="group">
+            <span class="lab">Paper rolls</span>
+            <div class="row muted"><div>Plain roll 57/58 mm</div><span>›</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="hint">A new "Screen" group in Settings shows whether this device is matched and lets you match it again.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>How it behaves</h3>
+    <ul>
+      <li><b>Why calibrate.</b> A browser does not know how many millimetres a pixel is on a given screen, so 100% is a different size on every device. The card (85.6 mm, the same for every bank and ID card) gives the real value once.</li>
+      <li><b>What is stored.</b> Pixels per millimetre, in this device's settings only. It is not part of designs or backups, because it belongs to the screen.</li>
+      <li><b>1:1 button.</b> Sets the zoom so one millimetre of paper is one real millimetre, centred on the part of the page you are looking at. The zoom readout shows <code>1:1</code> while it matches; zooming or fitting leaves 1:1.</li>
+      <li><b>Not calibrated yet.</b> 1:1 opens "Match your screen" first, then goes to actual size when you save.</li>
+      <li><b>Ruler mode.</b> For when no card is at hand: a 50 mm line with ticks every 10 mm that you measure with a ruler.</li>
+      <li><b>Ruler above the page.</b> It is already in millimetres, so at 1:1 it lines up with a real ruler too.</li>
+      <li><b>Limits.</b> If the browser zoom or display scaling changes, the value is wrong until you match again (Settings shows when it was matched).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(() => {
+  const slider = document.getElementById('slider'), card = document.getElementById('card'), readout = document.getElementById('readout');
+  const rulerBox = document.getElementById('rulerBox'), rulerline = document.getElementById('rulerline'), instr = document.getElementById('instr');
+  const modeCard = document.getElementById('modeCard'), modeRuler = document.getElementById('modeRuler');
+  const realPaper = document.getElementById('realPaper'), realL = document.getElementById('realEdgeL'), realR = document.getElementById('realEdgeR');
+  const realRuler = document.getElementById('realRuler'), realText = document.getElementById('realText'), setState = document.getElementById('setState');
+  let pxPerMm = 3.78, mode = 'card';
+  try { const saved = Number(localStorage.getItem('inkless-mock-pxmm')); if (saved > 2 && saved < 10) pxPerMm = saved; } catch (e) { /* no storage */ }
+  slider.value = pxPerMm;
+
+  function drawCalibration() {
+    const v = Number(slider.value);
+    readout.textContent = v.toFixed(2) + ' px per mm';
+    card.style.width = (85.6 * v) + 'px';
+    card.style.height = (53.98 * v) + 'px';
+    rulerline.innerHTML = '';
+    const w = 50 * v;
+    rulerline.style.width = w + 'px';
+    for (let mm = 0; mm <= 50; mm += 1) {
+      const tick = document.createElement('i');
+      tick.style.left = (mm * v) + 'px';
+      tick.style.height = (mm % 10 === 0 ? 14 : mm % 5 === 0 ? 9 : 5) + 'px';
+      rulerline.appendChild(tick);
+      if (mm % 10 === 0) { const s = document.createElement('span'); s.style.left = (mm * v) + 'px'; s.textContent = mm; rulerline.appendChild(s); }
+    }
+  }
+  function drawReal() {
+    const v = pxPerMm;
+    const edge = 4.5 * v, pw = 48 * v, ph = 60 * v;
+    Object.assign(realL.style, { width: edge + 'px', height: ph + 'px' });
+    Object.assign(realR.style, { width: edge + 'px', height: ph + 'px' });
+    Object.assign(realPaper.style, { width: pw + 'px', height: ph + 'px', paddingTop: (9 * v) + 'px', boxSizing: 'border-box' });
+    realText.style.fontSize = (8 * v) + 'px';
+    realRuler.innerHTML = '';
+    for (let mm = 0; mm <= 48; mm += 10) {
+      const s = document.createElement('span');
+      Object.assign(s.style, { position: 'absolute', left: (edge + mm * v) + 'px', transform: 'translateX(-50%)' });
+      s.textContent = mm; realRuler.appendChild(s);
+    }
+    setState.textContent = 'Matched on this device · ' + v.toFixed(2) + ' px per mm';
+  }
+  function setMode(next) {
+    mode = next;
+    modeCard.classList.toggle('on', mode === 'card'); modeRuler.classList.toggle('on', mode === 'ruler');
+    modeCard.setAttribute('aria-selected', String(mode === 'card')); modeRuler.setAttribute('aria-selected', String(mode === 'ruler'));
+    card.style.display = mode === 'card' ? 'flex' : 'none';
+    rulerBox.style.display = mode === 'ruler' ? 'block' : 'none';
+    instr.textContent = mode === 'card'
+      ? 'Hold any bank or ID card against the screen. Make the blue outline exactly as wide as the card.'
+      : 'Measure the blue line with a ruler. Make it exactly 50 mm long.';
+  }
+  slider.addEventListener('input', drawCalibration);
+  document.getElementById('minus').addEventListener('click', () => { slider.value = (Number(slider.value) - 0.01).toFixed(2); drawCalibration(); });
+  document.getElementById('plus').addEventListener('click', () => { slider.value = (Number(slider.value) + 0.01).toFixed(2); drawCalibration(); });
+  modeCard.addEventListener('click', () => setMode('card'));
+  modeRuler.addEventListener('click', () => setMode('ruler'));
+  document.getElementById('save').addEventListener('click', () => {
+    pxPerMm = Number(slider.value);
+    try { localStorage.setItem('inkless-mock-pxmm', String(pxPerMm)); } catch (e) { /* no storage */ }
+    drawReal();
+  });
+  drawCalibration(); drawReal();
+})();
+</script>

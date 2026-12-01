@@ -2,7 +2,9 @@ import { ActionIcon, Drawer, ScrollArea, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconX } from '@tabler/icons-react';
 import { useState, type RefObject } from 'react';
+import { isActualSize } from '../features/screen/screenScale';
 import { SymbolPicker } from '../features/symbols/SymbolPicker';
+import { useSettings } from '../storage';
 import { SURFACES } from '../theme';
 import { DESKTOP_QUERY } from './desktopQuery';
 import { EditorCanvas, type CanvasHandle } from './canvas/EditorCanvas';
@@ -32,6 +34,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   const store = useEditorStoreApi();
   const desktop = useMediaQuery(DESKTOP_QUERY);
   const zoom = useEditor((state) => state.zoom);
+  const settings = useSettings();
   const selected = useSelectedElement();
   const actions = useToolActions();
   const [pageOpen, setPageOpen] = useState(false);
@@ -164,7 +167,9 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
       >
         <ViewToggle />
         <Text ff="monospace" fz={12} c="#3F3C37">
-          {Math.round(zoom * 100)}%
+          {isActualSize(zoom, settings?.screenPxPerMm ?? null)
+            ? '1:1'
+            : `${String(Math.round(zoom * 100))}%`}
         </Text>
       </div>
       <main style={{ flexGrow: 1, minHeight: 0, display: 'flex' }}>{canvas}</main>
