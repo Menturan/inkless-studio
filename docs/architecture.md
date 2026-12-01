@@ -150,3 +150,9 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 
 - **Decision:** The share page blocks the silent app update while it imports (`setUpdateBlocker`), and remembers in `sessionStorage` which strip a share became, so running the same `#/share?ids=…` again (after a reload) opens that strip instead of failing. The service worker takes files from every form field of the share, and redirects a share without a file to `#/share?empty=1`, which has its own message.
 - **Why:** On Android the app counts as hidden for a moment while it opens from the share sheet; a waiting update then reloaded the page after the images had already left the share cache, which reported them as gone.
+
+### ADR-15 Paper edges beside strips and banners; one paper setting for both (2026-12-01)
+
+- **Decision:** The editor draws the unprintable paper beside the 48 mm print area as light gray, striped bands (left and right of a strip, above and below a banner), inside the page's coordinate group but never hit by taps, never in thumbnails or prints. Their width comes from the continuous roll chosen in the Page panel ("Paper"), stored globally as `settings.stripMediaProfileId` (default the built-in plain roll, 57 mm); users add other widths as continuous rolls. `fitViewport` takes a margin so page and edges fit together. Mockup: `docs/design/mockup/edges-symbols-fonts/` (Main, PaperSheet).
+- **Why:** The page was 48 mm while the paper is 56–58 mm, which looked like a mismatch.
+- **Consequences:** Printing is unchanged (strips are always rasterised 384 dots wide); the setting only affects what the editor shows.

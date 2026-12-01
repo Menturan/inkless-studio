@@ -1,12 +1,16 @@
-import { Button, Stack, Text, TextInput } from '@mantine/core';
+import { Button, Select, Stack, Text, TextInput } from '@mantine/core';
+import { notifications } from '@mantine/notifications';
 import { IconRulerMeasure } from '@tabler/icons-react';
 import { useState } from 'react';
 import { DEFAULT_DOTS_PER_MM, dotsToMm, mmToDots } from '../../../media/geometry';
+import { updateSettings } from '../../../storage';
 import { SURFACES } from '../../../theme';
 import { useMediaProfileList } from '../../hooks/useActiveCalibration';
+import { continuousRolls, useStripPaper } from '../../hooks/useStripPaper';
 import { pageOf } from '../../state/editorStore';
 import { useEditor, useEditorStoreApi } from '../../state/useEditor';
 import { useGestureGroup } from '../useGestureGroup';
+import { paperEdgeHint } from './paperEdgeHint';
 import { NumberField, SectionLabel } from './fields';
 
 /** Margin kept after the last element by "Fit to content", in dots. */
@@ -24,6 +28,7 @@ export function PagePanel({
   const store = useEditorStoreApi();
   const content = useEditor((state) => state.content);
   const profiles = useMediaProfileList();
+  const stripPaper = useStripPaper();
   const gesture = useGestureGroup();
   const [name, setName] = useState<string | null>(null);
   const page = pageOf(content);
@@ -58,11 +63,37 @@ export function PagePanel({
         }}
       />
       <Stack gap={4}>
-        <SectionLabel>Page size</SectionLabel>
+        <SectionLabel>{format.kind === 'label' ? 'Page size' : 'Print area'}</SectionLabel>
         <Text ff="monospace" fz={13}>
           {`${(page.width / DEFAULT_DOTS_PER_MM).toFixed(1)} × ${(page.height / DEFAULT_DOTS_PER_MM).toFixed(1)} mm (${String(page.width)} × ${String(page.height)} dots)`}
         </Text>
       </Stack>
+      {format.kind !== 'label' && (
+        <Stack gap={4}>
+          <Select
+            label="Paper"
+            allowDeselect={false}
+            value={stripPaper?.id ?? null}
+            data={continuousRolls(profiles).map((roll) => ({ value: roll.id, label: roll.name }))}
+            onChange={(id) => {
+              if (id === null) return;
+              updateSettings({ stripMediaProfileId: id }).catch((error: unknown) => {
+                console.error(error);
+                notifications.show({
+                  color: 'red',
+                  title: 'Paper not changed',
+                  message: 'The paper could not be saved. Try again.',
+                });
+              });
+            }}
+          />
+          {stripPaper !== undefined && (
+            <Text fz={12} c={SURFACES.muted}>
+              {paperEdgeHint(stripPaper.widthMm)}
+            </Text>
+          )}
+        </Stack>
+      )}
       {format.kind !== 'label' && (
         <Stack gap="xs">
           <NumberField

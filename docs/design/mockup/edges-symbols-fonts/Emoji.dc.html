@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Symbol picker, emoji</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;700&amp;family=Noto+Emoji:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D4BE0}a:hover{color:#1F37B0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: rgba(20,20,20,0.35); font-family: Inter, system-ui, sans-serif; color: #141414; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+  <section aria-label="Add a symbol" style="height: 640px; background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 14px; box-sizing: border-box">
+    <div style="display: flex; justify-content: center"><span style="width: 40px; height: 4px; border-radius: 2px; background: #C9C5BC"></span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Add a symbol</h2>
+      <button aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <div role="tablist" aria-label="Kind" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: #ECE9E2; border-radius: 12px; padding: 3px">
+      <button role="tab" aria-selected="false" style="min-height: 38px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: #3F3C37">Icons</button>
+      <button role="tab" aria-selected="true" style="min-height: 38px; border: 0; border-radius: 10px; background: #FFFFFF; font: inherit; font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(20,20,20,0.08)">Emoji</button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid #E3DFD6; border-radius: 12px; padding: 0 12px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5B55" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+      <input aria-label="Search emoji" placeholder="Search emoji" style="border: 0; outline: none; font: inherit; font-size: 15px; flex: 1; min-width: 0">
+    </label>
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <button style="min-height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #141414; color: #F6F4EF; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap">Smileys</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Food</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Animals</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Nature</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Objects</button>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px">
+      <sc-for list="{{emoji}}" as="e" hint-placeholder-count="35">
+        <button aria-label="{{e.name}}" style="aspect-ratio: 1; border: 0; border-radius: 10px; background: transparent; display: grid; place-items: center; font-family: 'Noto Emoji', sans-serif; font-weight: 500; font-size: 26px; color: #141414">{{e.char}}</button>
+      </sc-for>
+    </div>
+    <span style="font-size: 12px; color: #5E5B55; text-align: center; line-height: 1.4">Goes into the selected text, or becomes a text of its own. Black and white, as the printer prints.</span>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const list = [
+['😀','grinning'],['😊','smiling'],['😍','heart eyes'],['🥰','loving'],['😎','sunglasses'],['🤩','star struck'],['😂','tears of joy'],
+['😴','sleeping'],['🤔','thinking'],['😋','yum'],['🥳','party'],['😇','halo'],['🙃','upside down'],['😉','wink'],
+['❤️','heart'],['⭐','star'],['✨','sparkles'],['🎉','party popper'],['🎁','gift'],['🎂','cake'],['🍓','strawberry'],
+['🍎','apple'],['🍋','lemon'],['🫐','blueberries'],['🍪','cookie'],['☕','coffee'],['🌻','sunflower'],['🌿','herb'],
+['🐱','cat'],['🐶','dog'],['🐝','bee'],['☀️','sun'],['❄️','snowflake'],['🏠','house'],['📦','package']
+];
+return { emoji: list.map(([char, name]) => ({ char, name })) };
+}
+}
+</script>
+</body>
+</html>

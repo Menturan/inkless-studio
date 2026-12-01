@@ -14,6 +14,13 @@ const MAX_FIT_SCALE = 1;
 export const RULER_SPACE = 30;
 const FIT_PADDING = 24;
 
+/** Space around the page in dots, on each side. */
+export interface Margin {
+  x: number;
+  y: number;
+}
+const NO_MARGIN: Margin = { x: 0, y: 0 };
+
 interface Size {
   width: number;
   height: number;
@@ -26,16 +33,23 @@ export function clampScale(scale: number): number {
 /**
  * The page as wide as the container allows (centred, vertically centred when it fits).
  * `bottomInset` keeps that many pixels at the bottom free (for floating controls).
+ * `margin` (dots) is kept free on each side of the page, horizontally (`x`) and vertically (`y`),
+ * and counts toward the fit.
  */
-export function fitViewport(container: Size, page: Size, bottomInset = 0): Viewport {
+export function fitViewport(
+  container: Size,
+  page: Size,
+  bottomInset = 0,
+  margin: Margin = NO_MARGIN,
+): Viewport {
   const width = Math.max(1, container.width - 2 * FIT_PADDING);
-  const scale = Math.min(MAX_FIT_SCALE, clampScale(width / page.width));
-  const pageHeight = page.height * scale;
+  const scale = Math.min(MAX_FIT_SCALE, clampScale(width / (page.width + 2 * margin.x)));
+  const pageHeight = (page.height + 2 * margin.y) * scale;
   const free = container.height - bottomInset - RULER_SPACE - pageHeight;
   return {
     scale,
     x: (container.width - page.width * scale) / 2,
-    y: RULER_SPACE + (free > 2 * FIT_PADDING ? free / 2 : FIT_PADDING),
+    y: RULER_SPACE + (free > 2 * FIT_PADDING ? free / 2 : FIT_PADDING) + margin.y * scale,
   };
 }
 

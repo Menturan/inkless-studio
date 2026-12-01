@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Font picker</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;700&amp;family=Archivo+Black&amp;family=Bebas+Neue&amp;family=Oswald:wght@600&amp;family=Rubik:wght@700&amp;family=Fredoka:wght@600&amp;family=Alfa+Slab+One&amp;family=Patrick+Hand&amp;family=Caveat:wght@700&amp;family=Pacifico&amp;family=Lobster&amp;family=Roboto+Slab:wght@700&amp;family=IBM+Plex+Mono:wght@500&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2D4BE0}a:hover{color:#1F37B0}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: rgba(20,20,20,0.35); font-family: Inter, system-ui, sans-serif; color: #141414; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden">
+  <section aria-label="Choose a font" style="height: 700px; background: #FFFFFF; border-radius: 22px 22px 0 0; padding: 10px 16px 0; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; overflow: hidden">
+    <div style="display: flex; justify-content: center"><span style="width: 40px; height: 4px; border-radius: 2px; background: #C9C5BC"></span></div>
+    <div style="display: flex; align-items: center; justify-content: space-between">
+      <h2 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700">Font</h2>
+      <button aria-label="Close" style="width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+    </div>
+    <label style="display: flex; align-items: center; gap: 8px; min-height: 44px; border: 1px solid #E3DFD6; border-radius: 12px; padding: 0 12px">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5E5B55" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="M20 20l-4.5-4.5"></path></svg>
+      <input aria-label="Search fonts" placeholder="Search 60 fonts" style="border: 0; outline: none; font: inherit; font-size: 15px; flex: 1; min-width: 0">
+    </label>
+    <div style="display: flex; gap: 8px; overflow: hidden">
+      <button style="min-height: 34px; padding: 0 14px; border: 0; border-radius: 17px; background: #141414; color: #F6F4EF; font: inherit; font-size: 13px; font-weight: 600; white-space: nowrap">All</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Sans</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Serif</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Handwriting</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Display</button>
+      <button style="min-height: 34px; padding: 0 14px; border: 1px solid #E3DFD6; border-radius: 17px; background: #FFFFFF; font: inherit; font-size: 13px; white-space: nowrap">Mono</button>
+    </div>
+
+    <div style="display: flex; flex-direction: column; overflow: hidden">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #5E5B55; padding: 4px 0 6px">BEST ON THERMAL PAPER</span>
+      <button style="min-height: 52px; border: 0; border-bottom: 1px solid #EEEBE5; background: #EEF1FD; border-radius: 10px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; text-align: left">
+        <span style="font-family: Inter, sans-serif; font-weight: 700; font-size: 20px">Hemmagjord sylt</span>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #1F37B0; font-weight: 600">Inter<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F37B0" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg></span>
+      </button>
+      <sc-for list="{{best}}" as="f" hint-placeholder-count="6">
+        <button style="min-height: 52px; border: 0; border-bottom: 1px solid #EEEBE5; background: transparent; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; text-align: left">
+          <span style="font-family: {{f.css}}; font-size: 20px; line-height: 1.1">Hemmagjord sylt</span>
+          <span style="font-size: 12px; color: #5E5B55">{{f.name}}</span>
+        </button>
+      </sc-for>
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: #5E5B55; padding: 14px 0 6px">HANDWRITING</span>
+      <sc-for list="{{hand}}" as="f" hint-placeholder-count="3">
+        <button style="min-height: 52px; border: 0; border-bottom: 1px solid #EEEBE5; background: transparent; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; text-align: left">
+          <span style="font-family: {{f.css}}; font-size: 22px; line-height: 1.1">Hemmagjord sylt</span>
+          <span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span style="font-size: 12px; color: #5E5B55">{{f.name}}</span><span style="font-size: 10px; color: #5E5B55">{{f.note}}</span></span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+best: [
+{ name: 'Archivo Black', css: "'Archivo Black', sans-serif" },
+{ name: 'Rubik', css: "'Rubik', sans-serif; font-weight: 700" },
+{ name: 'Bebas Neue', css: "'Bebas Neue', sans-serif" },
+{ name: 'Oswald', css: "'Oswald', sans-serif; font-weight: 600" },
+{ name: 'Fredoka', css: "'Fredoka', sans-serif; font-weight: 600" },
+{ name: 'Alfa Slab One', css: "'Alfa Slab One', serif" }
+],
+hand: [
+{ name: 'Patrick Hand', css: "'Patrick Hand', cursive", note: 'clear when small' },
+{ name: 'Caveat', css: "'Caveat', cursive; font-weight: 700", note: 'use 14 pt or larger' },
+{ name: 'Pacifico', css: "'Pacifico', cursive", note: 'headlines only' }
+]
+};
+}
+}
+</script>
+</body>
+</html>

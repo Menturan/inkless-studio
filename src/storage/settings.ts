@@ -10,6 +10,7 @@ const fields = {
   heatProtection: z.boolean(),
   experimentalLabelMode: z.boolean(),
   snapToGuides: z.boolean(),
+  stripMediaProfileId: z.string().nullable(),
 };
 
 /** Every key falls back to its default when missing or invalid, independently of the others. */
@@ -21,6 +22,7 @@ export const settingsSchema = z.object({
   heatProtection: fields.heatProtection.catch(true),
   experimentalLabelMode: fields.experimentalLabelMode.catch(false),
   snapToGuides: fields.snapToGuides.catch(true),
+  stripMediaProfileId: fields.stripMediaProfileId.catch(null),
 });
 export type Settings = z.infer<typeof settingsSchema>;
 

@@ -39,6 +39,20 @@ describe('LengthTab', () => {
     expect(tab.style.transform).toBe('translateX(-100%)');
   });
 
+  it('sits below the paper edge under a banner', () => {
+    renderWithProviders(
+      <LengthTab
+        kind="banner"
+        page={{ width: 2400, height: 384 }}
+        viewport={viewport}
+        belowDots={36}
+        onOpen={vi.fn()}
+      />,
+    );
+    // top = 40 + (384 + 36) * 0.5 + 10.
+    expect(screen.getByRole('button', { name: 'Length 300 mm, change' }).style.top).toBe('260px');
+  });
+
   it('opens the page settings', async () => {
     const onOpen = vi.fn();
     renderWithProviders(

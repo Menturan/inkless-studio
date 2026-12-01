@@ -7,11 +7,13 @@ import {
   DEFAULT_DOTS_PER_MM,
   DEFAULT_PRINTABLE_WIDTH_DOTS,
   pageSizeDots,
+  paperEdgeDots,
   printableBand,
 } from '../../media/geometry';
 import { useSettings } from '../../storage';
 import { useContainerSize } from '../hooks/useContainerSize';
 import { useActiveCalibration } from '../hooks/useActiveCalibration';
+import { useStripPaper } from '../hooks/useStripPaper';
 import { type Box } from '../state/elementOps';
 import { useEditor, useEditorStoreApi } from '../state/useEditor';
 import { ElementNode, type ElementNodeHandlers } from './ElementNode';
@@ -19,6 +21,7 @@ import { LengthTab, LENGTH_TAB_SPACE } from './LengthTab';
 import { LineHandles } from './LineHandles';
 import { PageBackdrop } from './PageBackdrop';
 import { PageGuides } from './PageGuides';
+import { PaperEdges } from './PaperEdges';
 import { PaperImage } from './PaperImage';
 import { Ruler } from './Ruler';
 import { SelectionTransformer } from './SelectionTransformer';
@@ -95,9 +98,19 @@ export function EditorCanvas({
   // A strip or banner keeps room below the page for its length tab.
   const lengthKind = content.format.kind === 'label' ? null : content.format.kind;
   const fitInset = bottomInset + (lengthKind === null ? 0 : LENGTH_TAB_SPACE);
+  const stripPaper = useStripPaper();
+  const edgeDots = lengthKind === null ? 0 : paperEdgeDots(stripPaper?.widthMm ?? 0);
+  // The paper edges lie beside a strip and above and below a banner (designed lengthways).
+  const fitMargin = useMemo(
+    () => ({
+      x: lengthKind === 'strip' ? edgeDots : 0,
+      y: lengthKind === 'banner' ? edgeDots : 0,
+    }),
+    [lengthKind, edgeDots],
+  );
   const fitted = useMemo(
-    () => fitViewport({ width, height }, page, fitInset),
-    [width, height, page, fitInset],
+    () => fitViewport({ width, height }, page, fitInset, fitMargin),
+    [width, height, page, fitInset, fitMargin],
   );
   const viewport = chosen ?? fitted;
   const viewportRef = useRef(viewport);
@@ -353,6 +366,9 @@ export function EditorCanvas({
                 scaleX={viewport.scale}
                 scaleY={viewport.scale}
               >
+                {lengthKind !== null && (
+                  <PaperEdges kind={lengthKind} page={page} edgeDots={edgeDots} />
+                )}
                 <PageBackdrop
                   format={content.format}
                   width={page.width}
@@ -403,6 +419,7 @@ export function EditorCanvas({
           kind={lengthKind}
           page={page}
           viewport={viewport}
+          belowDots={lengthKind === 'banner' ? edgeDots : 0}
           onOpen={() => {
             store.getState().select([]);
             onOpenPage?.();

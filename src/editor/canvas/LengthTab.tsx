@@ -16,17 +16,20 @@ export function LengthTab({
   kind,
   page,
   viewport,
+  belowDots = 0,
   onOpen,
 }: {
   kind: 'strip' | 'banner';
   /** Page size in dots. */
   page: { width: number; height: number };
   viewport: Viewport;
+  /** Paper drawn below the page (a banner's lower edge), which the tab must sit under. */
+  belowDots?: number;
   onOpen: () => void;
 }) {
   const lengthDots = kind === 'strip' ? page.height : page.width;
   const length = `${String(Math.round(dotsToMm(lengthDots) * 10) / 10)} mm`;
-  const bottomRight = pageToScreen(viewport, { x: page.width, y: page.height });
+  const bottomRight = pageToScreen(viewport, { x: page.width, y: page.height + belowDots });
   const left =
     kind === 'strip' ? pageToScreen(viewport, { x: page.width / 2, y: 0 }).x : bottomRight.x;
   const Icon = kind === 'strip' ? IconArrowsVertical : IconArrowsHorizontal;

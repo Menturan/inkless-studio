@@ -8,6 +8,7 @@ import {
   labelSizeDots,
   layoutCopies,
   mmToDots,
+  paperEdgeDots,
   pageSizeDots,
   printableBand,
 } from './geometry';
@@ -189,5 +190,16 @@ describe('formats', () => {
       width: 96,
       height: 10,
     });
+  });
+});
+
+describe('paperEdgeDots', () => {
+  it('is half of the paper beyond the printable width', () => {
+    expect(paperEdgeDots(57)).toBe(36);
+    expect(paperEdgeDots(56)).toBe(32);
+  });
+  it('is 0 for paper as wide as or narrower than the print area', () => {
+    expect(paperEdgeDots(48)).toBe(0);
+    expect(paperEdgeDots(40)).toBe(0);
   });
 });

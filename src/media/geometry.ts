@@ -135,3 +135,15 @@ export function pageSizeDots(
       return labelSizeDots(format, dotsPerMm);
   }
 }
+
+/**
+ * Width in dots of the paper edge on each side of the printable area (0 when the paper is no
+ * wider than that area).
+ */
+export function paperEdgeDots(
+  paperWidthMm: number,
+  dotsPerMm = DEFAULT_DOTS_PER_MM,
+  printableWidthDots = DEFAULT_PRINTABLE_WIDTH_DOTS,
+): number {
+  return Math.max(0, (paperWidthMm * dotsPerMm - printableWidthDots) / 2);
+}

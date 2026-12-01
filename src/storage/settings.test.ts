@@ -14,6 +14,7 @@ const DEFAULTS = {
   heatProtection: true,
   experimentalLabelMode: false,
   snapToGuides: true,
+  stripMediaProfileId: null,
 };
 
 describe('settings', () => {
@@ -41,6 +42,14 @@ describe('settings', () => {
       { key: 'unknownKey', value: 1 },
     ]);
     expect(await getSettings()).toEqual({ ...DEFAULTS, rotate180: true });
+  });
+
+  it('stores the strip paper roll and falls back to null for a non-string', async () => {
+    expect((await updateSettings({ stripMediaProfileId: 'custom-1' })).stripMediaProfileId).toBe(
+      'custom-1',
+    );
+    await db.settings.put({ key: 'stripMediaProfileId', value: 5 });
+    expect((await getSettings()).stripMediaProfileId).toBeNull();
   });
 
   it('rejects invalid patches without writing', async () => {
