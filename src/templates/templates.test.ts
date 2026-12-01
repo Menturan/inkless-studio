@@ -281,7 +281,7 @@ describe('TEMPLATES', () => {
     const qr = card?.content.elements.find((element) => element.type === 'qr');
     const payload = qr?.type === 'qr' ? buildQrPayload(qr.content) : '';
     expect(payload).toContain('FN:Alva Berg');
-    expect(payload).toContain('TEL:070-000 00 00');
-    expect(payload).toContain('EMAIL:alva@mail.se');
+    expect(payload).toContain('TEL:070-174 06 05');
+    expect(payload).toContain('EMAIL:alva@example.com');
   });
 });

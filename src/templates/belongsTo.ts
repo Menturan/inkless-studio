@@ -52,7 +52,7 @@ export const belongsTo: TemplateFactory = (locale) => ({
       x: 44,
       y: 138,
       width: 368,
-      text: pick(locale, '070-000 00 00', '+1 555 000 0000'),
+      text: pick(locale, '070-174 06 05', '+1 555 0100'),
       fontFamily: FONT_FAMILIES.montserrat,
       fontSize: 36,
       lineHeight: 1,

@@ -7,8 +7,8 @@ import { profileById } from './profiles';
 // 456 × 240 dots, printed x = 36 … 420: the QR code on the left, the same details as text on the right.
 export const contactCard: TemplateFactory = (locale) => {
   const name = pick(locale, 'Alva Berg', 'Alex Smith');
-  const phone = pick(locale, '070-000 00 00', '555-000 0000');
-  const email = pick(locale, 'alva@mail.se', 'alex@mail.com');
+  const phone = pick(locale, '070-174 06 05', '555-0100');
+  const email = pick(locale, 'alva@example.com', 'alex@example.com');
   return {
     id: 'contact-card',
     name: 'Contact card',
@@ -54,7 +54,7 @@ export const contactCard: TemplateFactory = (locale) => {
         width: 184,
         text: email,
         fontFamily: FONT_FAMILIES.montserrat,
-        fontSize: 20,
+        fontSize: 19,
         lineHeight: 1,
       }),
     ]),
