@@ -2,7 +2,9 @@ import { ActionIcon, Drawer, ScrollArea, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconX } from '@tabler/icons-react';
 import { useState, type RefObject } from 'react';
+import { SymbolPicker } from '../features/symbols/SymbolPicker';
 import { SURFACES } from '../theme';
+import { DESKTOP_QUERY } from './desktopQuery';
 import { EditorCanvas, type CanvasHandle } from './canvas/EditorCanvas';
 import { useEditorShortcuts } from './hooks/useEditorShortcuts';
 import { useEditor, useEditorStoreApi } from './state/useEditor';
@@ -14,11 +16,8 @@ import { useSelectedElement } from './ui/useSelected';
 import { useToolActions } from './ui/useToolActions';
 import { ViewToggle } from './ui/ViewToggle';
 
-/** Width from which the desktop layout (side panels) is used. */
 /** Room the zoom controls take at the canvas' bottom edge on a phone (group height plus margin). */
 const ZOOM_CONTROLS_SPACE = 68;
-
-export const DESKTOP_QUERY = '(min-width: 62em)';
 
 const SIDE_PANEL_BORDER = `1px solid ${SURFACES.line}`;
 
@@ -37,6 +36,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   const actions = useToolActions();
   const [pageOpen, setPageOpen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
+  const [symbolsOpen, setSymbolsOpen] = useState(false);
   useEditorShortcuts();
   const measureElement = (id: string) => canvasRef.current?.measureElement(id) ?? null;
   const measureContent = () => canvasRef.current?.measureContent() ?? null;
@@ -68,6 +68,27 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
     />
   );
 
+  const picker = (
+    <SymbolPicker
+      opened={symbolsOpen}
+      variant={desktop ? 'panel' : 'sheet'}
+      onClose={() => {
+        setSymbolsOpen(false);
+      }}
+      onPickIcon={(drawing) => {
+        actions.addSymbol(drawing);
+        setSymbolsOpen(false);
+      }}
+      onPickEmoji={(emoji) => {
+        actions.insertEmoji(emoji);
+        setSymbolsOpen(false);
+      }}
+    />
+  );
+  const openSymbols = () => {
+    setSymbolsOpen(true);
+  };
+
   if (desktop) {
     return (
       <div style={shellStyle}>
@@ -91,7 +112,12 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
               borderRight: SIDE_PANEL_BORDER,
             }}
           >
-            <ToolBar variant="grid" actions={actions} activeType={selected?.type} />
+            <ToolBar
+              variant="grid"
+              actions={actions}
+              activeType={selected?.type}
+              onSymbol={openSymbols}
+            />
             <Text fz={11} fw={600} c={SURFACES.muted} px={4} style={{ letterSpacing: '0.06em' }}>
               LAYERS
             </Text>
@@ -120,6 +146,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
             </ScrollArea>
           </aside>
         </div>
+        {picker}
       </div>
     );
   }
@@ -185,6 +212,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
         variant="bar"
         actions={actions}
         activeType={selected?.type}
+        onSymbol={openSymbols}
         layersOpen={layersOpen}
         onLayers={() => {
           setLayersOpen(true);
@@ -202,6 +230,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
       >
         <LayersList />
       </Drawer>
+      {picker}
     </div>
   );
 }

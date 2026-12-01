@@ -8,7 +8,7 @@ test('a strip shows the paper edges and follows the chosen paper roll', async ({
     .click();
   await page.getByRole('link', { name: 'Add roll' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill('Roll 56');
-  await page.getByRole('radio', { name: 'Continuous' }).check({ force: true });
+  await page.getByText('Continuous', { exact: true }).click();
   const width = page.getByRole('textbox', { name: 'Width (mm)' });
   await width.fill('56');
   await page.getByRole('button', { name: 'Save', exact: true }).click();

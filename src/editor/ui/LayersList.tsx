@@ -9,6 +9,7 @@ import {
   IconLine,
   IconPhoto,
   IconQrcode,
+  IconStar,
   IconSquare,
   IconTypography,
 } from '@tabler/icons-react';
@@ -24,6 +25,7 @@ const ICONS: Record<DocElement['type'], ReactNode> = {
   qr: <IconQrcode size={16} />,
   shape: <IconSquare size={16} />,
   line: <IconLine size={16} />,
+  symbol: <IconStar size={16} />,
 };
 
 function LayerRow({

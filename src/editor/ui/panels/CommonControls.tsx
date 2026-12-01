@@ -69,6 +69,7 @@ function dimensionsOf(
         },
       ];
     case 'qr':
+    case 'symbol':
       return [
         {
           label: 'Size',

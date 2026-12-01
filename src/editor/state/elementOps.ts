@@ -6,6 +6,7 @@ import {
   type LineElement,
   type QrElement,
   type ShapeElement,
+  type SymbolElement,
   type TextElement,
 } from '../../document/schema';
 
@@ -26,7 +27,8 @@ export type ElementPatch =
   | Partial<Omit<ImageElement, Common>>
   | Partial<Omit<QrElement, Common>>
   | Partial<Omit<ShapeElement, Common>>
-  | Partial<Omit<LineElement, Common>>;
+  | Partial<Omit<LineElement, Common>>
+  | Partial<Omit<SymbolElement, Common>>;
 
 export const DUPLICATE_OFFSET_DOTS = 16;
 
@@ -81,6 +83,7 @@ export function estimateBox(element: DocElement): Box {
       };
     }
     case 'qr':
+    case 'symbol':
       return { x: element.x, y: element.y, width: element.size, height: element.size };
     case 'line':
       return {

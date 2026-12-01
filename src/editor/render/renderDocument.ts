@@ -1,5 +1,6 @@
 import Konva from 'konva';
 import type { DocElement, DocumentContent, ImageElement, QrElement } from '../../document/schema';
+import { emojiCandidates } from '../../fonts/emojiText';
 import { ensureFontsLoaded } from '../../fonts/load';
 import { buildQrPayload } from '../../features/qr/payload';
 import { renderQrCode } from '../../features/qr/render';
@@ -100,6 +101,7 @@ export const renderDocumentToLayers: RenderDocumentToLayers = async (
   await ensureFontsLoaded(
     texts.map((element) => element.fontFamily),
     [...new Set(texts.map((element) => element.fontStyle))],
+    emojiCandidates(texts.map((element) => element.text)),
   );
   const pixels = await loadPixels(visible, loadAsset);
 

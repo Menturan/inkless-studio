@@ -5,7 +5,9 @@ import {
   createImageElement,
   createLineElement,
   createQrElement,
+  createEmojiElement,
   createShapeElement,
+  createSymbolElement,
   createTextElement,
   qrDotsPerModule,
 } from './factories';
@@ -89,5 +91,40 @@ describe('factories', () => {
       { kind: 'url', url: 'https://example.com' },
     );
     expect(small.size).toBeLessThanOrEqual(184);
+  });
+
+  describe('symbols and emoji', () => {
+    const drawing = {
+      source: 'tabler:box',
+      label: 'Box',
+      paths: ['M12 3l8 4.5'],
+      viewBox: 24,
+      mode: 'stroke',
+    } as const;
+
+    it('centres a symbol a third of the shorter side across, named after the icon', () => {
+      const symbol = createSymbolElement(PAGE, drawing);
+      expect(elementSchema.safeParse(symbol).success).toBe(true);
+      expect(symbol).toMatchObject({
+        name: 'Box',
+        source: 'tabler:box',
+        size: 128,
+        strokeWidth: 2,
+        ink: 'black',
+        x: 128,
+        y: 196,
+      });
+    });
+
+    it('never makes a symbol smaller than 48 dots', () => {
+      expect(createSymbolElement({ width: 384, height: 60 }, drawing).size).toBe(48);
+    });
+
+    it('makes an emoji a large centred text of its own', () => {
+      const text = createEmojiElement(PAGE, '🔥');
+      expect(elementSchema.safeParse(text).success).toBe(true);
+      expect(text).toMatchObject({ type: 'text', text: '🔥', fontSize: 96, name: 'Text' });
+      expect(text.y).toBe(203);
+    });
   });
 });

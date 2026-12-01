@@ -35,6 +35,7 @@ function extent(element: DocElement): { left: number; top: number; right: number
       return { left: x, top: y, right: x + element.width, bottom: y + height };
     }
     case 'qr':
+    case 'symbol':
       return { left: x, top: y, right: x + element.size, bottom: y + element.size };
     case 'shape':
     case 'image':

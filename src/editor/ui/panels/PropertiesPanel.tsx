@@ -7,6 +7,7 @@ import { LinePanel } from './LinePanel';
 import { PagePanel } from './PagePanel';
 import { QrPanel } from './QrPanel';
 import { ShapePanel } from './ShapePanel';
+import { SymbolPanel } from './SymbolPanel';
 import { TextPanel } from './TextPanel';
 
 const TITLES: Record<DocElement['type'], string> = {
@@ -15,6 +16,7 @@ const TITLES: Record<DocElement['type'], string> = {
   qr: 'QR code',
   shape: 'Shape',
   line: 'Line',
+  symbol: 'Symbol',
 };
 
 function TypePanel({ element }: { element: DocElement }) {
@@ -29,6 +31,8 @@ function TypePanel({ element }: { element: DocElement }) {
       return <ShapePanel element={element} />;
     case 'line':
       return <LinePanel element={element} />;
+    case 'symbol':
+      return <SymbolPanel element={element} />;
   }
 }
 

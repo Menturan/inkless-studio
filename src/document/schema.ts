@@ -170,12 +170,30 @@ export const lineElementSchema = z.object({
   endArrow: z.boolean(),
 });
 
+export const symbolElementSchema = z.object({
+  ...elementBase,
+  type: z.literal('symbol'),
+  /** Where the drawing came from, e.g. "tabler:box" or "tabler-filled:heart" (for the layers name and future re-picking). */
+  source: z.string().min(1).max(80),
+  /** SVG path data on a `viewBox` × `viewBox` square, copied from the icon set so a design draws without it. */
+  paths: z.array(z.string().min(1).max(10_000)).min(1).max(64),
+  viewBox: z.number().positive().max(1_000),
+  /** Outline icons are stroked, filled icons are filled. */
+  mode: z.enum(['stroke', 'fill']),
+  /** Stroke width in viewBox units (outline icons). */
+  strokeWidth: z.number().min(0.25).max(10),
+  ink: inkSchema,
+  /** Square side in dots. */
+  size,
+});
+
 export const elementSchema = z.discriminatedUnion('type', [
   textElementSchema,
   imageElementSchema,
   qrElementSchema,
   shapeElementSchema,
   lineElementSchema,
+  symbolElementSchema,
 ]);
 export type DocElement = z.infer<typeof elementSchema>;
 export type TextElement = z.infer<typeof textElementSchema>;
@@ -183,6 +201,7 @@ export type ImageElement = z.infer<typeof imageElementSchema>;
 export type QrElement = z.infer<typeof qrElementSchema>;
 export type ShapeElement = z.infer<typeof shapeElementSchema>;
 export type LineElement = z.infer<typeof lineElementSchema>;
+export type SymbolElement = z.infer<typeof symbolElementSchema>;
 export type ElementType = DocElement['type'];
 
 export const formatSchema = z.discriminatedUnion('kind', [

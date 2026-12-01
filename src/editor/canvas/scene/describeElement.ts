@@ -10,6 +10,7 @@ import type {
   LineElement,
   QrElement,
   ShapeElement,
+  SymbolElement,
   TextElement,
 } from '../../../document/schema';
 import { cssFontParts } from '../../../fonts/catalogue';
@@ -223,6 +224,27 @@ function lineNodes(element: LineElement): NodeSpec[] {
   ];
 }
 
+/** The icon's paths on its viewBox square, scaled to the element's size. */
+function symbolNodes(element: SymbolElement): NodeSpec[] {
+  const scale = element.size / element.viewBox;
+  const color = INK_COLOR[element.ink];
+  const stroked = element.mode === 'stroke';
+  return element.paths.map((data) => ({
+    kind: 'path',
+    config: {
+      data,
+      scaleX: scale,
+      scaleY: scale,
+      fill: stroked ? undefined : color,
+      stroke: stroked ? color : undefined,
+      // In viewBox units: the scale carries it to the element's size.
+      strokeWidth: stroked ? element.strokeWidth : 0,
+      lineCap: 'round',
+      lineJoin: 'round',
+    },
+  }));
+}
+
 /** A transparent rectangle that gives non-text elements their whole box as hit area. */
 function hitFrame(width: number, height: number): NodeSpec {
   return { kind: 'rect', config: { width, height, fill: 'rgba(0,0,0,0)' } };
@@ -234,6 +256,7 @@ function boxOf(element: DocElement): { width: number; height: number } | null {
     case 'shape':
       return { width: element.width, height: element.height };
     case 'qr':
+    case 'symbol':
       return { width: element.size, height: element.size };
     case 'text':
     case 'line':
@@ -272,6 +295,8 @@ export function describeElement(
         return shapeNodes(element);
       case 'line':
         return lineNodes(element);
+      case 'symbol':
+        return symbolNodes(element);
     }
   })();
   const box = boxOf(element);

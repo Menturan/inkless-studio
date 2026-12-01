@@ -21,6 +21,7 @@ function anchorsFor(element: DocElement): string[] {
       return [...CORNERS, ...SIDES];
     case 'image':
     case 'qr':
+    case 'symbol':
       return CORNERS;
     default:
       return [...CORNERS, ...SIDES, 'top-center', 'bottom-center'];
@@ -130,6 +131,7 @@ export function SelectionTransformer({
         }
         break;
       case 'qr':
+      case 'symbol':
         updateElement(live.id, {
           ...placement,
           size: Math.max(MIN_SIZE_PX, Math.round(live.size * scaleX)),

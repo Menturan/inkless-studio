@@ -8,11 +8,13 @@ import {
   type QrContent,
   type QrElement,
   type ShapeElement,
+  type SymbolElement,
   type TextElement,
 } from '../document/schema';
 import { DEFAULT_FONT_FAMILY } from '../fonts/catalogue';
 import { DEFAULT_QR_STYLE } from '../features/qr/defaults';
 import { buildQrPayload } from '../features/qr/payload';
+import type { SymbolDrawing } from '../features/symbols/types';
 import { dotsPerModule, estimateModuleCount } from '../features/qr/scannability';
 import { NEUTRAL_ADJUSTMENTS } from '../raster/types';
 import type { CreateDocumentContent, CreateImageElement } from './api';
@@ -183,5 +185,40 @@ export function createLineElement(page: PageSize): LineElement {
     dashed: false,
     startArrow: false,
     endArrow: false,
+  };
+}
+
+/** Font size of an emoji that becomes a text of its own. */
+const EMOJI_TEXT_SIZE = 96;
+const MIN_SYMBOL_SIZE = 48;
+const DEFAULT_SYMBOL_STROKE = 2;
+
+/** A text of its own for an emoji: large, centred on the page. */
+export function createEmojiElement(page: PageSize, emoji: string): TextElement {
+  const text = createTextElement(page, emoji);
+  const height = Math.round(EMOJI_TEXT_SIZE * text.lineHeight);
+  return {
+    ...text,
+    fontSize: EMOJI_TEXT_SIZE,
+    y: centred(page, text.width, height).y,
+  };
+}
+
+/** An icon centred on the page, a third of the page's shorter side across (at least 48 dots). */
+export function createSymbolElement(page: PageSize, drawing: SymbolDrawing): SymbolElement {
+  const size = Math.max(MIN_SYMBOL_SIZE, Math.round(Math.min(page.width, page.height) / 3));
+  return {
+    ...BASE,
+    id: newId(),
+    type: 'symbol',
+    name: drawing.label.slice(0, 60),
+    ...centred(page, size, size),
+    source: drawing.source,
+    paths: [...drawing.paths],
+    viewBox: drawing.viewBox,
+    mode: drawing.mode,
+    strokeWidth: DEFAULT_SYMBOL_STROKE,
+    ink: 'black',
+    size,
   };
 }

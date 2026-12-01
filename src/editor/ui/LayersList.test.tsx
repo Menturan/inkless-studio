@@ -2,7 +2,12 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
-import { createDocumentContent, createQrElement, createTextElement } from '../factories';
+import {
+  createDocumentContent,
+  createQrElement,
+  createSymbolElement,
+  createTextElement,
+} from '../factories';
 import { createEditorStore } from '../state/editorStore';
 import { EditorStoreProvider } from '../state/EditorStoreProvider';
 import { LayersList } from './LayersList';
@@ -75,5 +80,29 @@ describe('LayersList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hide layer' }));
     expect(store.getState().content.elements[0]?.hidden).toBe(true);
     expect(screen.getByRole('button', { name: 'Show layer' })).toBeVisible();
+  });
+});
+
+describe('LayersList symbols', () => {
+  it('lists a symbol by its name', () => {
+    const store = createEditorStore(
+      'p',
+      createDocumentContent({ kind: 'strip', lengthDots: 600 }, 'T'),
+    );
+    store.getState().addElement(
+      createSymbolElement(PAGE, {
+        source: 'tabler:box',
+        label: 'Box',
+        paths: ['M12 3l8 4.5'],
+        viewBox: 24,
+        mode: 'stroke',
+      }),
+    );
+    renderWithProviders(
+      <EditorStoreProvider store={store}>
+        <LayersList />
+      </EditorStoreProvider>,
+    );
+    expect(screen.getByRole('button', { name: 'Select Box' })).toBeVisible();
   });
 });

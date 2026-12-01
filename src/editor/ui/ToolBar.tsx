@@ -4,6 +4,7 @@ import {
   IconPhoto,
   IconQrcode,
   IconShape,
+  IconStar,
   IconStack2,
   IconTypography,
 } from '@tabler/icons-react';
@@ -16,6 +17,8 @@ interface ToolBarProps {
   actions: ToolActions;
   /** The type of the selected element, to highlight its tool. */
   activeType: ElementType | undefined;
+  /** Opens the symbol picker. */
+  onSymbol: () => void;
   /** Mobile bar only: opens the layers sheet. */
   onLayers?: () => void;
   layersOpen?: boolean;
@@ -65,6 +68,7 @@ function ToolButton({
 export function ToolBar({
   actions,
   activeType,
+  onSymbol,
   onLayers,
   layersOpen = false,
   variant,
@@ -75,7 +79,7 @@ export function ToolBar({
     <SimpleGrid
       component="nav"
       aria-label="Add"
-      cols={bar ? 6 : 3}
+      cols={bar ? 7 : 3}
       spacing={bar ? 0 : 6}
       style={
         bar
@@ -110,6 +114,13 @@ export function ToolBar({
           />
         )}
       </FileButton>
+      <ToolButton
+        label="Symbol"
+        variant={variant}
+        active={activeType === 'symbol'}
+        icon={<IconStar size={iconSize} />}
+        onClick={onSymbol}
+      />
       <ToolButton
         label="QR"
         variant={variant}

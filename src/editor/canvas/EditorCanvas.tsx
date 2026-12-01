@@ -2,6 +2,7 @@ import { useGesture } from '@use-gesture/react';
 import type Konva from 'konva';
 import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react';
 import { Group, Layer, Stage } from 'react-konva';
+import { emojiCandidates } from '../../fonts/emojiText';
 import { ensureFontsLoaded } from '../../fonts/load';
 import {
   DEFAULT_DOTS_PER_MM,
@@ -138,20 +139,26 @@ export function EditorCanvas({
   const [fontEpoch, setFontEpoch] = useState(0);
   const fontsKey = useMemo(() => {
     const used = new Set<string>(['IBM Plex Mono']);
+    const texts: string[] = [];
     for (const element of content.elements) {
-      if (element.type === 'text') used.add(`${element.fontStyle}|${element.fontFamily}`);
+      if (element.type !== 'text') continue;
+      used.add(`${element.fontStyle}|${element.fontFamily}`);
+      texts.push(element.text);
     }
-    return [...used].sort().join(';');
+    // A newly typed emoji needs its subset of the emoji font, so it is part of the key.
+    return `${[...used].sort().join(';')}|${emojiCandidates(texts)}`;
   }, [content.elements]);
   useEffect(() => {
     const families: string[] = [];
     const styles = new Set<'normal' | 'bold' | 'italic' | 'bold italic'>(['normal']);
+    const texts: string[] = [];
     for (const element of store.getState().content.elements) {
       if (element.type !== 'text') continue;
+      texts.push(element.text);
       families.push(element.fontFamily);
       styles.add(element.fontStyle);
     }
-    ensureFontsLoaded([...families, 'IBM Plex Mono'], [...styles])
+    ensureFontsLoaded([...families, 'IBM Plex Mono'], [...styles], emojiCandidates(texts))
       .then(() => {
         setFontEpoch((epoch) => epoch + 1);
       })
