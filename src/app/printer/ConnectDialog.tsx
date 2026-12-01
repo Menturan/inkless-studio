@@ -1,6 +1,9 @@
 import { Alert, Button, Loader, Modal, Stack, Text } from '@mantine/core';
 import { IconBluetooth, IconInfoCircle, IconTestPipe } from '@tabler/icons-react';
+import { useState } from 'react';
 import { WebBluetoothTransport } from '../../printer';
+import { PrintHelpSheet } from './PrintHelpSheet';
+import { printSupport } from './printSupport';
 import { usePrinterStore } from './printerStore';
 
 interface ConnectDialogProps {
@@ -16,6 +19,8 @@ export function ConnectDialog({ opened, onClose }: ConnectDialogProps) {
   const connectDemo = usePrinterStore((store) => store.connectDemo);
   const supported = WebBluetoothTransport.isSupported();
   const connecting = state === 'connecting';
+  const [helpOpened, setHelpOpened] = useState(false);
+  const support = printSupport();
 
   const connect = async (action: () => Promise<void>) => {
     await action();
@@ -31,7 +36,23 @@ export function ConnectDialog({ opened, onClose }: ConnectDialogProps) {
           </Text>
         ) : (
           <Alert color="gray" role="status" icon={<IconInfoCircle size={18} />}>
-            Printing needs Chrome or Edge on Android or a computer.
+            {support === 'ios'
+              ? "Safari can't talk to Bluetooth printers."
+              : 'Printing needs Chrome or Edge on Android or a computer.'}
+            {support !== 'bluetooth' && (
+              <Button
+                variant="subtle"
+                color="ink"
+                size="compact-md"
+                mih={44}
+                display="block"
+                onClick={() => {
+                  setHelpOpened(true);
+                }}
+              >
+                {support === 'ios' ? 'How to print from iPhone' : 'How to print'}
+              </Button>
+            )}
           </Alert>
         )}
         {error !== null && (
@@ -59,6 +80,15 @@ export function ConnectDialog({ opened, onClose }: ConnectDialogProps) {
           Demo printer (no hardware)
         </Button>
       </Stack>
+      {support !== 'bluetooth' && (
+        <PrintHelpSheet
+          opened={helpOpened}
+          kind={support}
+          onClose={() => {
+            setHelpOpened(false);
+          }}
+        />
+      )}
     </Modal>
   );
 }

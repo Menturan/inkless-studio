@@ -3,6 +3,7 @@ import { IconSettings } from '@tabler/icons-react';
 import { fileOpen } from 'browser-fs-access';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { dismissWelcome, isWelcomeDismissed } from '../../lib/welcomeDismissal';
 import type { Template } from '../../document/schema';
 import type { MediaProfile } from '../../media/types';
 import { useProjects } from '../../storage';
@@ -20,12 +21,14 @@ import { useRolls } from '../media/useRolls';
 import { showError } from '../notify';
 import { editPath, ROUTES } from '../routes';
 import { Logo } from '../ui/Logo';
+import { printSupport } from '../printer/printSupport';
 import { Page } from '../ui/Page';
 import { HomeActions } from './HomeActions';
 import { NewSection } from './NewSection';
 import { PrinterCard } from './PrinterCard';
 import { RecentList } from './RecentList';
 import { TemplatesRow } from './TemplatesRow';
+import { WelcomeCard } from './WelcomeCard';
 
 /** Home: printer, start a design, templates, recent designs, import. */
 export function HomePage() {
@@ -33,6 +36,7 @@ export function HomePage() {
   const listing = useProjects();
   const rolls = useRolls();
   const [pickingRoll, setPickingRoll] = useState(false);
+  const [welcomeDismissed, setWelcomeDismissed] = useState(isWelcomeDismissed);
 
   const open = async (create: () => Promise<{ id: string }>) => {
     try {
@@ -72,6 +76,16 @@ export function HomePage() {
             <IconSettings size={22} />
           </ActionIcon>
         </Group>
+
+        {listing?.projects.length === 0 && !welcomeDismissed && (
+          <WelcomeCard
+            support={printSupport()}
+            onClose={() => {
+              dismissWelcome();
+              setWelcomeDismissed(true);
+            }}
+          />
+        )}
 
         <PrinterCard />
 

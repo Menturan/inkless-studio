@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TEST_NOW } from '../../test/setup';
 import { db, createProject, getProject, listProjects, updateSettings } from '../../storage';
 import { makeContent } from '../../storage/testFixtures';
@@ -9,6 +9,10 @@ import { fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
 import { HomePage } from './HomePage';
 
 setUpScreenTest();
+
+afterEach(() => {
+  localStorage.clear();
+});
 
 beforeEach(() => {
   usePrinterStore.setState({ connection: null, status: null, state: 'idle', error: null });
@@ -20,6 +24,28 @@ async function seed(name: string, hoursAgo = 0) {
   vi.setSystemTime(TEST_NOW);
   return created;
 }
+
+describe('HomePage welcome card', () => {
+  const heading = 'Labels and stickers from your pocket printer';
+
+  it('shows with no designs, and stays closed after Close', async () => {
+    const { unmount } = renderScreen(<HomePage />);
+    expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Close welcome' }));
+    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+    unmount();
+    renderScreen(<HomePage />);
+    await screen.findByText(/Nothing here yet/);
+    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+  });
+
+  it('is hidden once a design exists', async () => {
+    await seed('Existing');
+    renderScreen(<HomePage />);
+    await screen.findByText('Existing');
+    expect(screen.queryByRole('heading', { name: heading })).not.toBeInTheDocument();
+  });
+});
 
 describe('HomePage', () => {
   it('shows the title, the empty state and the start actions', async () => {
