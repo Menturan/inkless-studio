@@ -31,3 +31,33 @@ export function previewSymbol(template: Template): SymbolElement | undefined {
     (element): element is SymbolElement => element.type === 'symbol' && !element.hidden,
   );
 }
+
+/** Sizes of a card's preview in CSS px, shared by the card and the height it needs. */
+export const PREVIEW_SIZES = {
+  padding: 10,
+  gap: 3,
+  firstLine: 13,
+  otherLine: 10,
+  lineHeight: 1.15,
+  symbol: 22,
+  qr: 32,
+} as const;
+
+/** The height in px a rectangular preview needs to show its symbol, lines and QR icon unclipped. */
+export function previewContentHeight(template: Template): number {
+  const lines = previewTexts(template).map(
+    (_, index) =>
+      (index === 0 ? PREVIEW_SIZES.firstLine : PREVIEW_SIZES.otherLine) * PREVIEW_SIZES.lineHeight,
+  );
+  const items = [
+    ...(previewSymbol(template) === undefined ? [] : [PREVIEW_SIZES.symbol]),
+    ...lines,
+    ...(template.content.elements.some((element) => element.type === 'qr')
+      ? [PREVIEW_SIZES.qr]
+      : []),
+  ];
+  const gaps = Math.max(0, items.length - 1) * PREVIEW_SIZES.gap;
+  return Math.ceil(
+    items.reduce((sum, height) => sum + height, 0) + gaps + 2 * PREVIEW_SIZES.padding,
+  );
+}
