@@ -1,0 +1,390 @@
+<title>Puzzles and Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: four phone boards in a wrapping row (Home entry, puzzle chooser, a number puzzle, a word puzzle), notes below. Single light theme on purpose: it matches the app. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --sel:#2D4BE0; --sel-ink:#1F37B0; --sel-wash:#EEF1FD; --paper:#FFFFFF; --page:#DAD6CD;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.board{display:flex;flex-direction:column;gap:10px;width:360px;max-width:100%}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.hint{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.phone{width:360px;max-width:100%;height:740px;background:var(--chrome);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+
+/* Shared chrome */
+header.bar{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.back{width:36px;height:40px;display:grid;place-items:center;flex:none}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-size:15px;font-weight:600;font-family:var(--display)}
+.ttl small{font-size:11px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:9px 13px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-family:var(--body)}
+.btn.dark{background:var(--ink);color:var(--chrome);border-color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,.chip:focus-visible,.pz:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.lab{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* Home */
+.home{padding:14px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:17px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.row{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px}
+.row b{display:block;font-size:14px}.row small{color:var(--muted);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#1F8A4C;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-weight:600;font-size:13px;text-align:center}
+.tile small{font-weight:400;font-size:11px;color:var(--muted)}
+.tile.dark{background:var(--ink);color:var(--chrome);border:none}.tile.dark small{color:#C9C5BC}
+.newgrid{display:flex;flex-direction:column;gap:8px}
+.wide{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.wide .art{width:40px;height:40px;flex:none;border-radius:10px;background:var(--desk);display:grid;place-items:center}
+.wide b{font-size:13px;display:block}.wide small{font-size:11px;color:var(--muted);display:block}
+.recent{display:flex;flex-direction:column;gap:8px}
+.rrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.rthumb{width:34px;height:44px;background:var(--desk);border-radius:4px;flex:none}
+.rrow b{font-size:13px;display:block}.rrow small{font-size:11px;color:var(--muted)}
+
+/* Chooser */
+.chips{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--chrome)}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--body);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--chrome);border-color:var(--ink)}
+.cat{padding:12px 12px 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px 12px}
+.pz{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--paper);border:1px solid var(--line);cursor:pointer;text-align:left;font-family:var(--body);color:var(--ink)}
+.pz .th{height:70px;border-radius:8px;background:var(--desk);display:grid;place-items:center}
+.pz b{font-size:13px}.pz small{font-size:11px;color:var(--muted);line-height:1.3}
+
+/* Puzzle page */
+.stage{height:330px;flex:none;background:var(--desk);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.stage .edgeL,.stage .edgeR{position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(135deg,#E0DCD3 0 6px,#E8E4DC 6px 12px)}
+.stripwrap{position:absolute;inset:0;overflow-y:auto;display:flex;justify-content:center;padding:16px 0 24px}
+.strip{width:216px;background:var(--paper);box-shadow:0 1px 2px rgba(20,20,20,.1),0 10px 30px rgba(20,20,20,.10);padding:14px 12px 16px;display:flex;flex-direction:column;gap:9px;color:#000;height:max-content}
+.strip .h{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05;text-align:center;letter-spacing:-.01em}
+.strip .rules{font-size:8.5px;line-height:1.35;border:1px solid #000;padding:5px 6px}
+.strip .rules b{display:block;font-size:8.5px;letter-spacing:.08em;margin-bottom:1px}
+.strip .foot{font-size:10px;text-align:center}
+.strip .code{font-family:var(--mono);font-size:8px;text-align:center;letter-spacing:.04em}
+.strip .tear{border-top:1px dashed #000;position:relative;margin:4px -12px 0}
+.strip .tear span{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:#fff;font-size:7px;padding:0 4px;font-family:var(--mono)}
+.sud{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid #000;aspect-ratio:1}
+.sud span{border-right:1px solid #000;border-bottom:1px solid #000;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px}
+.sud span:nth-child(3n){border-right-width:2px}.sud span:nth-child(9n){border-right:none}
+.sud span:nth-child(n+19):nth-child(-n+27),.sud span:nth-child(n+46):nth-child(-n+54){border-bottom-width:2px}
+.sud span:nth-child(n+73){border-bottom:none}
+.sud.mini{width:96px;margin:0 auto;border-width:1.5px}
+.sud.mini span{font-size:6px;font-family:var(--body);font-weight:600;border-width:.5px}
+.sud.mini span:nth-child(3n){border-right-width:1.5px}
+.sud.mini span:nth-child(n+19):nth-child(-n+27),.sud.mini span:nth-child(n+46):nth-child(-n+54){border-bottom-width:1.5px}
+.ws{display:grid;border:1.5px solid #000;font-family:var(--mono);font-weight:600;font-size:12px;text-align:center;line-height:1.55}
+.ws.mini{font-size:5.4px;width:96px;margin:0 auto;line-height:1.5;border-width:1px}
+.ws i{font-style:normal}.ws.mini i.on{background:#000;color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10px;justify-content:center;text-transform:uppercase;letter-spacing:.04em}
+
+.panel{padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lbl{font-size:12px;font-weight:600}
+.seg{display:flex;background:var(--desk);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:none;background:transparent;border-radius:8px;padding:7px 4px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:var(--body)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,20,.12)}
+input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:var(--paper);color:var(--ink)}
+textarea{resize:vertical;min-height:62px;font-family:var(--body)}
+input:focus,textarea:focus{outline:2px solid var(--sel);outline-offset:-1px;border-color:transparent}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)}
+.check small{display:block;color:var(--muted);font-size:11px}
+.howto{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45}
+.howto summary{font-weight:600;cursor:pointer;font-size:13px}
+.howto p{margin:6px 0 0;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline .btn{flex:none}
+.small{font-size:11px;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:11px;background:var(--sel-wash);color:var(--sel-ink);border-radius:6px;padding:2px 6px}
+
+.notes{background:var(--chrome);border:1px solid var(--line);border-radius:18px;padding:18px 22px;max-width:980px;margin:0 auto;width:100%}
+.notes h3{font-family:var(--display);margin:0 0 8px;font-size:18px}
+.notes ul{margin:0 0 14px;padding-left:18px;line-height:1.55;font-size:14px}
+.notes li{margin-bottom:6px}
+.notes table{border-collapse:collapse;font-size:13px;width:100%}
+.notes td,.notes th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.notes th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablebox{overflow-x:auto;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:8px">
+    <h1>Puzzles and games to print</h1>
+    <p class="lede">A new Puzzles page: pick one of 19 puzzles and games, set the level, add a heading and a line at the bottom, and print. Every puzzle is made in the browser, so it works offline. The boards below can be clicked: the level, texts, rules and answers update the paper preview.</p>
+  </div>
+
+  <div class="boards">
+    <!-- 1 Home -->
+    <div class="board">
+      <h2>1 · Home: the way in</h2>
+      <div class="phone"><div class="scroll"><div class="home">
+        <div class="top"><span class="brand"><span class="logo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/></svg></span>Inkless Studio</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></div>
+        <div class="row"><span class="dot"></span><div><b>MXW01 connected</b><small>Paper: 57 mm roll</small></div></div>
+        <span class="lab">New</span>
+        <div class="newgrid">
+          <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><span class="tile dark">Strip<small>Any length</small></span><span class="tile">Label<small>Stickers &amp; tags</small></span><span class="tile">Banner<small>Text along strip</small></span></div>
+          <div class="tiles" style="grid-template-columns:1fr 1fr">
+            <span class="wide"><span class="art"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m3 18 5-5 4 4 3-3 6 6"/></svg></span><span><b>Photo</b><small>From a picture</small></span></span>
+            <span class="wide"><span class="art"><div class="sud mini" style="width:30px" id="homeSud"></div></span><span><b>Puzzles</b><small>19 games</small></span></span>
+          </div>
+        </div>
+        <span class="lab">Templates</span>
+        <div class="tiles" style="grid-template-columns:repeat(3,1fr)"><span class="tile">Lasagna<small>Best before</small></span><span class="tile">To-do<small>List</small></span><span class="tile">Wi-Fi<small>QR</small></span></div>
+        <span class="lab">Recent</span>
+        <div class="recent">
+          <div class="rrow"><span class="rthumb"></span><div><b>Spice jars</b><small>Edited yesterday</small></div></div>
+          <div class="rrow"><span class="rthumb"></span><div><b>Birthday banner</b><small>Edited 3 days ago</small></div></div>
+        </div>
+      </div></div></div>
+      <p class="hint">New becomes two rows: the three formats on top, Photo and Puzzles side by side below, each with a small picture. Puzzles opens the puzzle chooser.</p>
+    </div>
+
+    <!-- 2 Chooser -->
+    <div class="board">
+      <h2>2 · Pick a puzzle</h2>
+      <div class="phone">
+        <header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Puzzles &amp; games</b><small>19 to print</small></span></header>
+        <div class="chips" role="toolbar" aria-label="Filter puzzles" id="chips"></div>
+        <div class="scroll" id="chooser"></div>
+      </div>
+      <p class="hint">Four groups, filtered with the chips. Each card shows a small picture of the real print. The last puzzle used opens with its last settings.</p>
+    </div>
+
+    <!-- 3 Sudoku -->
+    <div class="board">
+      <h2>3 · A number puzzle: Sudoku</h2>
+      <div class="phone">
+        <header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Sudoku</b><small id="sLen">Strip · 96 mm</small></span><span class="btn dark">Print</span></header>
+        <div class="stage"><span class="edgeL" style="left:58px"></span><span class="edgeR" style="right:58px"></span>
+          <div class="stripwrap"><div class="strip" id="sStrip"></div></div></div>
+        <div class="scroll"><div class="panel">
+          <div class="field"><span class="lbl">Level</span>
+            <div class="seg" id="sLevel"><button type="button" aria-pressed="false">Easy</button><button type="button" aria-pressed="true">Medium</button><button type="button" aria-pressed="false">Hard</button><button type="button" aria-pressed="false">Expert</button></div></div>
+          <div class="inline"><button type="button" class="btn" id="sNew"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4v6h6M20 20v-6h-6"/><path d="M20 9A8 8 0 0 0 6 5.3L4 10M4 15a8 8 0 0 0 14 3.7l2-4.7"/></svg>New puzzle</button><span class="small">Puzzle <span class="pill" id="sCode">K7Q2</span></span></div>
+          <div class="field"><label for="sTop">Heading</label><input type="text" id="sTop" value="Sunday sudoku"></div>
+          <div class="field"><label for="sBot">Text at the bottom</label><input type="text" id="sBot" value="Good luck, Grandpa!"></div>
+          <label class="check"><input type="checkbox" id="sRules"><span>Print the rules<small>Off for sudoku. On from the start for less known puzzles.</small></span></label>
+          <div class="field"><span class="lbl">Answers</span>
+            <div class="seg" id="sAns"><button type="button" aria-pressed="false">None</button><button type="button" aria-pressed="true">Separate</button><button type="button" aria-pressed="false">At the bottom</button></div>
+            <span class="small" id="sAnsHint">After printing, a "Print answers" button prints the solution on its own strip.</span></div>
+          <details class="howto"><summary>How to play</summary><p>Fill the grid so every row, every column and every 3×3 box holds the digits 1 to 9 once each.</p></details>
+        </div></div>
+      </div>
+      <p class="hint">The paper preview at the top shows exactly what prints and scrolls on its own. The settings below scroll separately. The strip's length follows the content.</p>
+    </div>
+
+    <!-- 4 Word search -->
+    <div class="board">
+      <h2>4 · A word puzzle: Word search</h2>
+      <div class="phone">
+        <header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Word search</b><small id="wLen">Strip · 104 mm</small></span><span class="btn dark">Print</span></header>
+        <div class="stage"><span class="edgeL" style="left:58px"></span><span class="edgeR" style="right:58px"></span>
+          <div class="stripwrap"><div class="strip" id="wStrip"></div></div></div>
+        <div class="scroll"><div class="panel">
+          <div class="field"><span class="lbl">Words</span>
+            <div class="seg" id="wSrc"><button type="button" aria-pressed="false">Built-in</button><button type="button" aria-pressed="true">My words</button></div></div>
+          <div class="field" id="wLangF" hidden><span class="lbl">Language</span>
+            <div class="seg" id="wLang"><button type="button" aria-pressed="true">Svenska</button><button type="button" aria-pressed="false">English</button></div>
+            <span class="small">Topics: animals, food, weather, the body, at home…</span></div>
+          <div class="field" id="wMineF"><label for="wMine">Your words, one per line or with commas</label><textarea id="wMine">sol, måne, stjärna, moln, regn, snö, blixt, vind</textarea><span class="small" id="wFit">8 words fit in a 10 × 10 grid.</span></div>
+          <div class="field"><span class="lbl">Size</span>
+            <div class="seg" id="wSize"><button type="button" aria-pressed="false">8 × 8</button><button type="button" aria-pressed="true">10 × 10</button><button type="button" aria-pressed="false">12 × 12</button></div></div>
+          <div class="field"><label for="wTop">Heading</label><input type="text" id="wTop" value="Ordfläta: vädret"></div>
+          <div class="field"><label for="wBot">Text at the bottom</label><input type="text" id="wBot" value="Ella, class 2B"></div>
+          <label class="check"><input type="checkbox" id="wRules" checked><span>Print the rules<small>Printed in the language of the words.</small></span></label>
+          <div class="field"><span class="lbl">Answers</span>
+            <div class="seg" id="wAns"><button type="button" aria-pressed="false">None</button><button type="button" aria-pressed="false">Separate</button><button type="button" aria-pressed="true">At the bottom</button></div></div>
+        </div></div>
+      </div>
+      <p class="hint">Word puzzles add a word source: the built-in Swedish or English list by topic, or your own words, such as the week's spelling words. Here the answers are printed small at the bottom, past a tear line.</p>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>How it behaves</h3>
+    <ul>
+      <li><b>One page for all puzzles.</b> The same layout for every puzzle: paper preview on top, settings below. On a computer the settings move to a side panel, as in the editor. Each puzzle only adds its own settings (level, size, word source, number range, number of players).</li>
+      <li><b>Texts.</b> A heading above and a line at the bottom, both optional, in the heading font and body font of the print. Changing the puzzle keeps the texts.</li>
+      <li><b>Puzzle code.</b> Every print carries a short code (here K7Q2). The same code and settings always give the same puzzle, so "Print answers" works later without saving anything, and two people can print the same puzzle for a race.</li>
+      <li><b>Rules.</b> "How to play" is always on the page. "Print the rules" puts a short box above the puzzle; it starts on for puzzles most people don't know (KenKen, nonogram, slitherlink, star battle, skyscrapers, futoshiki, binary puzzle, battleship) and off for sudoku, crossword, maze, tic-tac-toe and bingo. Printed rules follow the device language, or the language of the words for word puzzles.</li>
+      <li><b>Answers.</b> None, Separate (a "Print answers" button after printing, and in the page's menu by puzzle code), or At the bottom (small, after a tear line). The choice is remembered.</li>
+      <li><b>Two-player games.</b> Battleship prints two sheets in one go (one per player). Bingo asks how many cards and prints each one different, plus a call list if wanted. Tic-tac-toe fills a strip with as many boards as you ask for.</li>
+      <li><b>Not saved as designs.</b> Puzzles don't appear in Recent; the page remembers the last settings for each puzzle instead. "Open in editor" (turning a puzzle into a normal design) can come later.</li>
+    </ul>
+    <h3>The 19 puzzles and their settings</h3>
+    <div class="tablebox"><table>
+      <thead><tr><th>Group</th><th>Puzzle</th><th>Own settings</th></tr></thead>
+      <tbody id="table"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  // A real, solvable sudoku (medium) and its solution.
+  const SOL='534678912672195348198342567859761423426853791713924856961537284287419635345286179';
+  const MASKS={
+    Easy:  '530070000600195000098000060800060003400803001700020006060000280000419005000080079',
+    Medium:'500070000600105000098000060800060003400803001700020006060000280000409005000080009',
+    Hard:  '500070000600100000090000060800060003400803001700020000060000280000409005000000009',
+    Expert:'500000000600100000090000060800060003400800001700020000000000280000409005000000009'
+  };
+  const PUZZLES=[
+    ['Classic','Sudoku','Easy to expert, 9 × 9','Level','sud'],
+    ['Classic','Crossword','Numbered clues under the grid','Language · size · topic','cross'],
+    ['Classic','Word search','Built-in or your own words','Words · language · size','ws'],
+    ['Classic','Maze','Any length, square or round','Size · length · difficulty','maze'],
+    ['Logic','Nonogram','Fill squares, find the picture','Picture (from symbols) · size','non'],
+    ['Logic','KenKen','Sums and products in cages','Size 4–6 · operations','ken'],
+    ['Logic','Skyscrapers','Heights seen from the edge','Size 4–6 · level','sky'],
+    ['Logic','Futoshiki','Sudoku with < and >','Size 5 · level','futo'],
+    ['Logic','Binary puzzle','Zeros and ones, by rules','Size 6–10 · level','bin'],
+    ['Logic','Slitherlink','One closed loop on the dots','Size · level','sl'],
+    ['Logic','Star battle','A star in every row and area','Size · level','star'],
+    ['Kids','Dot to dot','Draw lines from 1 upwards','Picture (from symbols) · number of dots','dots'],
+    ['Kids','Secret code','Crack the message with the key','Your message · symbol set','code'],
+    ['Kids','Math sheet','Plus, minus, times, divide','Operations · number range · count','math'],
+    ['Kids','Word scramble','Unscramble the letters','Words · language','scr'],
+    ['Two players','Bingo card','Every card different','Numbers or your words · cards · call list','bingo'],
+    ['Two players','Tic-tac-toe','Boards for 3 or 5 in a row','3 or 5 in a row · number of boards','ttt'],
+    ['Two players','Dots and boxes','Close a box to take it','Size','dab'],
+    ['Two players','Battleship','Two sheets, one per player','Size · fleet','bs']
+  ];
+  const CATS=['All','Classic','Logic','Kids','Two players'];
+
+  function el(t,c,h){const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e;}
+  function seg(id,on){const s=document.getElementById(id);s.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;s.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));on(b.textContent.trim());});}
+  function pressed(id){return document.querySelector('#'+id+' [aria-pressed="true"]').textContent.trim();}
+  function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+  function sudHTML(mask,cls){let h='';for(let i=0;i<81;i++){const v=mask[i];h+='<span>'+(v!=='0'?v:'')+'</span>';}return '<div class="sud'+(cls?' '+cls:'')+'">'+h+'</div>';}
+  document.getElementById('homeSud').outerHTML=sudHTML('000000000000000000000000000000000000000000000000000000000000000000000000000000000','mini').replace('class="sud mini"','class="sud mini" style="width:30px"');
+
+  // Small thumbnails drawn as SVG.
+  function thumb(k){
+    const S=(inner,vb='0 0 60 60')=>'<svg width="60" height="60" viewBox="'+vb+'" fill="none" stroke="#141414" aria-hidden="true">'+inner+'</svg>';
+    const grid=(n,x=4,y=4,w=52)=>{let g='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+w+'" stroke-width="1.6"/>';const c=w/n;for(let i=1;i<n;i++){g+='<path d="M'+(x+i*c)+' '+y+'v'+w+'M'+x+' '+(y+i*c)+'h'+w+'" stroke-width=".6"/>';}return g;};
+    const txt=(x,y,t,s=7)=>'<text x="'+x+'" y="'+y+'" font-size="'+s+'" font-family="Inter" font-weight="700" fill="#141414" stroke="none" text-anchor="middle">'+t+'</text>';
+    switch(k){
+      case 'sud': return sudHTML(MASKS.Easy,'mini').replace('width:96px','');
+      case 'cross': {let g=grid(6);[[0,2],[1,4],[3,0],[3,1],[4,3],[5,5],[2,5]].forEach(([r,c])=>g+='<rect x="'+(4+c*52/6)+'" y="'+(4+r*52/6)+'" width="8.7" height="8.7" fill="#141414" stroke="none"/>');g+=txt(7,10.5,'1',4)+txt(24.3,10.5,'2',4)+txt(7,19,'3',4);return S(g);}
+      case 'ws': {let g='';const L='SOLMÅNEKRVINDPLBREGNTSTJÄRNAOMOLNXI';for(let r=0;r<6;r++)for(let c=0;c<6;c++)g+='<text x="'+(9+c*8.4)+'" y="'+(12+r*8.4)+'" font-size="6" font-family="IBM Plex Mono" fill="#141414" stroke="none" text-anchor="middle">'+L[(r*6+c)%L.length]+'</text>';g+='<rect x="4" y="5" width="27" height="9" rx="4.5" stroke-width="1"/>';return S(g);}
+      case 'maze': return S('<path d="M6 6h48v48H6zM6 14h16M30 6v16h-8M14 22v16h16M38 14h8v24M22 46h24M14 46v8M38 30h-8v8" stroke-width="1.8"/>');
+      case 'non': {let g=grid(5,14,14,40);const f=[[0,2],[1,1],[1,2],[1,3],[2,0],[2,1],[2,2],[2,3],[2,4],[3,1],[3,3],[4,1],[4,3]];f.forEach(([r,c])=>g+='<rect x="'+(14+c*8)+'" y="'+(14+r*8)+'" width="8" height="8" fill="#141414" stroke="none"/>');g+=txt(9,20,'1',5)+txt(9,28,'3',5)+txt(9,36,'5',5)+txt(18,10,'1',5)+txt(26,10,'4',5);return S(g);}
+      case 'ken': {let g=grid(4,6,6,48);g+='<path d="M6 18h24V6M30 30H6M42 6v48M30 30v24" stroke-width="2.2"/>'+txt(10.5,13,'12×',5)+txt(34,13,'3−',5)+txt(10,37,'7+',5);return S(g);}
+      case 'sky': {let g=grid(4,12,12,36);g+=txt(16.5,9,'2',6)+txt(25.5,9,'1',6)+txt(34.5,9,'3',6)+txt(7,19,'1',6)+txt(53,28,'2',6)+txt(25.5,57,'4',6);return S(g);}
+      case 'futo': {let g='';for(let r=0;r<4;r++)for(let c=0;c<4;c++)g+='<rect x="'+(5+c*13.5)+'" y="'+(5+r*13.5)+'" width="9" height="9" stroke-width="1"/>';g+=txt(16.3,12,'<',6)+txt(43.3,25.5,'>',6)+txt(9.5,12,'3',6)+'<text x="23" y="21" font-size="6" fill="#141414" stroke="none" transform="rotate(90 23 21)">∨</text>';return S(g);}
+      case 'bin': {let g=grid(6);const v={0:'1',3:'0',8:'1',13:'0',17:'0',20:'1',27:'1',31:'0',34:'1'};for(const i in v){const r=Math.floor(i/6),c=i%6;g+=txt(8.3+c*8.7,10.8+r*8.7,v[i],6);}return S(g);}
+      case 'sl': {let g='';for(let r=0;r<5;r++)for(let c=0;c<5;c++)g+='<circle cx="'+(8+c*11)+'" cy="'+(8+r*11)+'" r="1.3" fill="#141414" stroke="none"/>';g+='<path d="M8 8h22v11h11v22H19V30H8z" stroke-width="1.6"/>'+txt(13.5,16,'3',6)+txt(35.5,27,'2',6)+txt(24.5,38,'1',6);return S(g);}
+      case 'star': {let g=grid(5);g+='<path d="M4 25h21v10h31M25 4v21M35 35v21M14.4 35v21" stroke-width="2.2"/>';g+='<text x="19.6" y="13.5" font-size="8" fill="#141414" stroke="none" text-anchor="middle">★</text><text x="40.4" y="44.5" font-size="8" fill="#141414" stroke="none" text-anchor="middle">★</text>';return S(g);}
+      case 'dots': {const p=[[30,8],[44,20],[50,38],[38,52],[22,52],[10,38],[16,20]];let g='<path d="M30 8 44 20 50 38 38 52" stroke-width="1" stroke-dasharray="0"/>';p.forEach(([x,y],i)=>{g+='<circle cx="'+x+'" cy="'+y+'" r="1.6" fill="#141414" stroke="none"/>'+txt(x+4,y-2,i+1,5);});return S(g);}
+      case 'code': return S('<text x="30" y="24" font-size="10" fill="#141414" stroke="none" text-anchor="middle">▲●■ ◆▲</text><path d="M8 32h44" stroke-width=".6"/><text x="30" y="44" font-size="6" font-family="IBM Plex Mono" fill="#141414" stroke="none" text-anchor="middle">▲=H ●=E ■=J</text>');
+      case 'math': return S(txt(30,15,'7 + 5 = ___',6.5)+txt(30,29,'12 − 4 = ___',6.5)+txt(30,43,'3 × 6 = ___',6.5)+txt(30,57,'20 ÷ 5 = ___',6.5));
+      case 'scr': return S('<text x="30" y="22" font-size="9" font-family="IBM Plex Mono" font-weight="600" fill="#141414" stroke="none" text-anchor="middle">L O S</text><text x="30" y="40" font-size="9" font-family="IBM Plex Mono" font-weight="600" fill="#141414" stroke="none" text-anchor="middle">G R N E</text><path d="M14 46h32" stroke-width=".8"/>');
+      case 'bingo': {let g=grid(5);const n=[3,18,34,52,61,9,22,0,47,70,14,27];n.forEach((v,i)=>{const r=Math.floor(i/5),c=i%5;g+=v?txt(9.2+c*10.4,11+r*10.4,v,5):'<text x="'+(9.2+c*10.4)+'" y="'+(12+r*10.4)+'" font-size="7" fill="#141414" stroke="none" text-anchor="middle">★</text>';});return S(g);}
+      case 'ttt': return S('<path d="M10 4v20M18 4v20M2 10h24M2 18h24M42 4v20M50 4v20M34 10h24M34 18h24M10 36v20M18 36v20M2 42h24M2 50h24M42 36v20M50 36v20M34 42h24M34 50h24" stroke-width="1.2"/><path d="M4 4l4 4M8 4 4 8M44 12l4 4M48 12l-4 4" stroke-width="1.2"/><circle cx="22" cy="22" r="2.2" stroke-width="1.2"/>');
+      case 'dab': {let g='';for(let r=0;r<6;r++)for(let c=0;c<6;c++)g+='<circle cx="'+(6+c*9.6)+'" cy="'+(6+r*9.6)+'" r="1.3" fill="#141414" stroke="none"/>';g+='<path d="M6 6h19.2v9.6M15.6 25.2h9.6v9.6" stroke-width="1.4"/>'+txt(10.8,13.5,'A',6);return S(g);}
+      case 'bs': {let g=grid(6);g+='<rect x="12.7" y="12.7" width="26" height="8.7" rx="4" fill="#141414" stroke="none"/><rect x="38.7" y="30" width="8.7" height="17.4" rx="4" fill="#141414" stroke="none"/><path d="M6 40l5 5M11 40l-5 5" stroke-width="1.2"/>';return S(g);}
+    }
+    return '';
+  }
+
+  // Chooser
+  const chips=document.getElementById('chips'), chooser=document.getElementById('chooser');
+  let cat='All';
+  CATS.forEach(c=>{const b=el('button','chip',c);b.type='button';b.setAttribute('aria-pressed',c===cat);b.onclick=()=>{cat=c;chips.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));drawChooser();};chips.appendChild(b);});
+  function drawChooser(){
+    chooser.innerHTML='';
+    CATS.slice(1).filter(c=>cat==='All'||c===cat).forEach(c=>{
+      chooser.appendChild(el('div','cat','<span class="lab">'+c+'</span>'));
+      const g=el('div','grid');
+      PUZZLES.filter(p=>p[0]===c).forEach(p=>{const b=el('button','pz','<span class="th">'+thumb(p[4])+'</span><b>'+p[1]+'</b><small>'+p[2]+'</small>');b.type='button';g.appendChild(b);});
+      chooser.appendChild(g);
+    });
+  }
+  drawChooser();
+
+  // Table in notes
+  const tb=document.getElementById('table');
+  PUZZLES.forEach(p=>{const tr=el('tr');tr.innerHTML='<td>'+p[0]+'</td><td><b>'+p[1]+'</b></td><td>'+p[3]+'</td>';tb.appendChild(tr);});
+
+  // Sudoku board
+  const codes=['K7Q2','B3XM','R9TD','H4WP','N2LC'];let ci=0;
+  function drawSud(){
+    const lvl=pressed('sLevel'),ans=pressed('sAns'),rules=document.getElementById('sRules').checked;
+    const top=document.getElementById('sTop').value.trim(),bot=document.getElementById('sBot').value.trim();
+    let h='';
+    if(top)h+='<div class="h">'+esc(top)+'</div>';
+    if(rules)h+='<div class="rules"><b>HOW TO PLAY</b>Fill the grid so every row, column and 3×3 box holds 1–9 once each.</div>';
+    h+=sudHTML(MASKS[lvl]);
+    if(bot)h+='<div class="foot">'+esc(bot)+'</div>';
+    h+='<div class="code">'+lvl.toUpperCase()+' · PUZZLE '+codes[ci]+'</div>';
+    if(ans==='At the bottom')h+='<div class="tear"><span>ANSWERS</span></div>'+sudHTML(SOL,'mini');
+    document.getElementById('sStrip').innerHTML=h;
+    let mm=62+(top?9:0)+(bot?5:0)+(rules?10:0)+(ans==='At the bottom'?20:0);
+    document.getElementById('sLen').textContent='Strip · '+mm+' mm';
+    document.getElementById('sAnsHint').textContent={None:'No answers are printed.',Separate:'After printing, a "Print answers" button prints the solution on its own strip.','At the bottom':'A small solution after a tear line, to tear off before handing it over.'}[ans];
+  }
+  seg('sLevel',drawSud);seg('sAns',drawSud);
+  ['sTop','sBot'].forEach(id=>document.getElementById(id).addEventListener('input',drawSud));
+  document.getElementById('sRules').addEventListener('change',drawSud);
+  document.getElementById('sNew').onclick=()=>{ci=(ci+1)%codes.length;document.getElementById('sCode').textContent=codes[ci];drawSud();};
+  drawSud();
+
+  // Word search board: a tiny seeded generator.
+  const BUILTIN={Svenska:['katt','hund','häst','gris','räv','älg','uggla','mus'],English:['cat','dog','horse','pig','fox','moose','owl','mouse']};
+  function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+  function makeWS(words,n,seed){
+    const R=rng(seed),g=Array.from({length:n},()=>Array(n).fill('')),hit=Array.from({length:n},()=>Array(n).fill(false));
+    const dirs=[[0,1],[1,0],[1,1],[-1,1]],placed=[];
+    words.map(w=>w.toUpperCase()).sort((a,b)=>b.length-a.length).forEach(w=>{
+      if(w.length>n)return;
+      for(let t=0;t<200;t++){const[dr,dc]=dirs[Math.floor(R()*dirs.length)];const r0=Math.floor(R()*n),c0=Math.floor(R()*n);
+        let ok=true;for(let i=0;i<w.length;i++){const r=r0+dr*i,c=c0+dc*i;if(r<0||c<0||r>=n||c>=n||(g[r][c]&&g[r][c]!==w[i])){ok=false;break;}}
+        if(!ok)continue;for(let i=0;i<w.length;i++){g[r0+dr*i][c0+dc*i]=w[i];hit[r0+dr*i][c0+dc*i]=true;}placed.push(w);return;}
+    });
+    const A='ABCDEFGHIJKLMNOPRSTUVYÅÄÖ';
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(!g[r][c])g[r][c]=A[Math.floor(R()*A.length)];
+    return{g,hit,placed};
+  }
+  function wsHTML(ws,n,mini){let h='';for(let r=0;r<n;r++)for(let c=0;c<n;c++)h+='<i class="'+(ws.hit[r][c]?'on':'')+'">'+ws.g[r][c]+'</i>';return '<div class="ws'+(mini?' mini':'')+'" style="grid-template-columns:repeat('+n+',1fr)">'+h+'</div>';}
+  function drawWS(){
+    const src=pressed('wSrc'),lang=pressed('wLang'),n=parseInt(pressed('wSize')),ans=pressed('wAns'),rules=document.getElementById('wRules').checked;
+    document.getElementById('wLangF').hidden=src!=='Built-in';document.getElementById('wMineF').hidden=src==='Built-in';
+    const words=src==='Built-in'?BUILTIN[lang]:document.getElementById('wMine').value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean).slice(0,14);
+    const ws=makeWS(words,n,42);
+    const skipped=words.length-ws.placed.length;
+    document.getElementById('wFit').textContent=skipped?(ws.placed.length+' of '+words.length+' words fit. Pick a bigger grid or fewer words.'):(ws.placed.length+' words fit in a '+n+' × '+n+' grid.');
+    const sv=src==='My words'||lang==='Svenska';
+    const top=document.getElementById('wTop').value.trim(),bot=document.getElementById('wBot').value.trim();
+    let h='';
+    if(top)h+='<div class="h">'+esc(top)+'</div>';
+    if(rules)h+='<div class="rules"><b>'+(sv?'SÅ HÄR SPELAR DU':'HOW TO PLAY')+'</b>'+(sv?'Hitta orden i rutnätet. De kan gå åt höger, nedåt eller snett.':'Find the words in the grid. They run right, down or diagonally.')+'</div>';
+    h+=wsHTML(ws,n,false);
+    h+='<div class="words">'+ws.placed.map(w=>'<span>'+w+'</span>').join('')+'</div>';
+    if(bot)h+='<div class="foot">'+esc(bot)+'</div>';
+    h+='<div class="code">'+(sv?'PUSSEL':'PUZZLE')+' 8FJ3</div>';
+    if(ans==='At the bottom')h+='<div class="tear"><span>'+(sv?'FACIT':'ANSWERS')+'</span></div>'+wsHTML(ws,n,true);
+    document.getElementById('wStrip').innerHTML=h;
+    let mm=Math.round(n*4.6)+14+(top?9:0)+(bot?5:0)+(rules?10:0)+(ans==='At the bottom'?20:0);
+    document.getElementById('wLen').textContent='Strip · '+mm+' mm';
+  }
+  seg('wSrc',drawWS);seg('wLang',drawWS);seg('wSize',drawWS);seg('wAns',drawWS);
+  ['wTop','wBot','wMine'].forEach(id=>document.getElementById(id).addEventListener('input',drawWS));
+  document.getElementById('wRules').addEventListener('change',drawWS);
+  drawWS();
+})();
+</script>
