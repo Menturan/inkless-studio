@@ -1,3 +1,10 @@
+import { dotToDot } from './dot-to-dot/definition';
+import { secretCode } from './secret-code/definition';
+import { mathSheet } from './math-sheet/definition';
+import { bingo } from './bingo/definition';
+import { ticTacToe } from './tic-tac-toe/definition';
+import { dotsAndBoxes } from './dots-and-boxes/definition';
+import { battleship } from './battleship/definition';
 import type { AnyPuzzle } from './types';
 import { binary } from './binary/definition';
 import { crossword } from './crossword/definition';
@@ -17,7 +24,14 @@ export const PUZZLES: readonly AnyPuzzle[] = [
   binary,
   slitherlink,
   starBattle,
+  dotToDot,
+  secretCode,
+  mathSheet,
   wordScramble,
+  bingo,
+  ticTacToe,
+  dotsAndBoxes,
+  battleship,
 ];
 
 export function puzzleByKind(kind: string): AnyPuzzle | undefined {

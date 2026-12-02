@@ -1,3 +1,17 @@
+import { DotToDotThumbnail } from '../thumbnails/DotToDotThumbnail';
+import { DotToDotPanel } from './DotToDotPanel';
+import { SecretCodeThumbnail } from '../thumbnails/SecretCodeThumbnail';
+import { SecretCodePanel } from './SecretCodePanel';
+import { MathSheetThumbnail } from '../thumbnails/MathSheetThumbnail';
+import { MathSheetPanel } from './MathSheetPanel';
+import { BingoThumbnail } from '../thumbnails/BingoThumbnail';
+import { BingoPanel } from './BingoPanel';
+import { TicTacToeThumbnail } from '../thumbnails/TicTacToeThumbnail';
+import { TicTacToePanel } from './TicTacToePanel';
+import { DotsAndBoxesThumbnail } from '../thumbnails/DotsAndBoxesThumbnail';
+import { DotsAndBoxesPanel } from './DotsAndBoxesPanel';
+import { BattleshipThumbnail } from '../thumbnails/BattleshipThumbnail';
+import { BattleshipPanel } from './BattleshipPanel';
 import { BinaryThumbnail } from '../thumbnails/BinaryThumbnail';
 import { BinaryPanel } from './BinaryPanel';
 import { SlitherlinkThumbnail } from '../thumbnails/SlitherlinkThumbnail';
@@ -27,6 +41,13 @@ export const PUZZLE_UI: Partial<Record<PuzzleKind, PuzzleUi>> = {
   slitherlink: { Panel: SlitherlinkPanel, Thumbnail: SlitherlinkThumbnail },
   'star-battle': { Panel: StarBattlePanel, Thumbnail: StarBattleThumbnail },
   'word-scramble': { Panel: WordScramblePanel, Thumbnail: WordScrambleThumbnail },
+  'dot-to-dot': { Panel: DotToDotPanel, Thumbnail: DotToDotThumbnail },
+  'secret-code': { Panel: SecretCodePanel, Thumbnail: SecretCodeThumbnail },
+  'math-sheet': { Panel: MathSheetPanel, Thumbnail: MathSheetThumbnail },
+  bingo: { Panel: BingoPanel, Thumbnail: BingoThumbnail },
+  'tic-tac-toe': { Panel: TicTacToePanel, Thumbnail: TicTacToeThumbnail },
+  'dots-and-boxes': { Panel: DotsAndBoxesPanel, Thumbnail: DotsAndBoxesThumbnail },
+  battleship: { Panel: BattleshipPanel, Thumbnail: BattleshipThumbnail },
 };
 
 export function puzzleUi(kind: string): PuzzleUi | undefined {

@@ -419,8 +419,9 @@ export function estimateTextHeight(
   fontSize: number,
   width: number,
   lineHeight = 1.2,
+  glyphWidth = AVERAGE_GLYPH,
 ): number {
-  const perLine = Math.max(1, Math.floor(width / (fontSize * AVERAGE_GLYPH)));
+  const perLine = Math.max(1, Math.floor(width / (fontSize * glyphWidth)));
   let lines = 0;
   for (const paragraph of text.split('\n')) {
     let length = 0;

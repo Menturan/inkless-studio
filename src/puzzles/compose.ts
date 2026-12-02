@@ -33,6 +33,8 @@ const BODY_SIZE = 24;
 const RULES_SIZE = 20;
 const RULES_TITLE_SIZE = 18;
 const RULES_PADDING = 10;
+/** Average glyph width of the rules text (regular body font), in em; measured on the printed rules. */
+const RULES_GLYPH_WIDTH = 0.54;
 const CODE_SIZE = 18;
 const ANSWERS_SCALE = 0.5;
 
@@ -97,7 +99,7 @@ function centredText(
 function rulesBox(context: LayoutContext, locale: PrintLocale, rules: string): Section {
   const inner = context.width - 2 * RULES_PADDING;
   const titleHeight = Math.ceil(RULES_TITLE_SIZE * 1.2);
-  const textHeight = estimateTextHeight(rules, RULES_SIZE, inner, 1.25);
+  const textHeight = estimateTextHeight(rules, RULES_SIZE, inner, 1.25, RULES_GLYPH_WIDTH);
   const height = RULES_PADDING + titleHeight + 6 + textHeight + RULES_PADDING;
   return {
     height,
