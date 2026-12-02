@@ -12,7 +12,17 @@ import { friendlyPrinterError, toPrinterFailure } from '../errors/friendlyPrinte
 import type { PrintJob } from './buildPrintJob';
 import { runPrintJob } from './runPrintJob';
 
-beforeEach(useFullFakeTimers);
+const screen = vi.hoisted(() => {
+  const letLock = vi.fn();
+  return { letLock, keepOn: vi.fn(() => letLock) };
+});
+vi.mock('../../lib/screenWakeLock', () => ({ keepScreenOn: screen.keepOn }));
+
+beforeEach(() => {
+  useFullFakeTimers();
+  screen.keepOn.mockClear();
+  screen.letLock.mockClear();
+});
 afterEach(() => {
   vi.useRealTimers();
 });
@@ -106,5 +116,24 @@ describe('runPrintJob', () => {
     }).catch((error: unknown) => error);
     expect(toPrinterFailure(failure)).toBe('aborted');
     expect(transport.retracted).toEqual([]);
+  });
+
+  it('keeps the screen on while printing and lets it lock afterwards', async () => {
+    const { connection } = await connect();
+    const running = runPrintJob({ ...BASE, connection, job: job() });
+    expect(screen.keepOn).toHaveBeenCalledTimes(1);
+    expect(screen.letLock).not.toHaveBeenCalled();
+    await settle(running);
+    expect(screen.letLock).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the screen lock again when the job fails', async () => {
+    const { connection } = await connect();
+    const failing: PrinterConnection = {
+      ...connection,
+      print: () => Promise.reject(new PrinterError('x', 'no-paper')),
+    };
+    await runPrintJob({ ...BASE, connection: failing, job: job() }).catch(() => undefined);
+    expect(screen.letLock).toHaveBeenCalledTimes(1);
   });
 });
