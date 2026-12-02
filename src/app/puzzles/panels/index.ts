@@ -1,3 +1,11 @@
+import { NonogramThumbnail } from '../thumbnails/NonogramThumbnail';
+import { NonogramPanel } from './NonogramPanel';
+import { KenkenThumbnail } from '../thumbnails/KenkenThumbnail';
+import { KenkenPanel } from './KenkenPanel';
+import { SkyscrapersThumbnail } from '../thumbnails/SkyscrapersThumbnail';
+import { SkyscrapersPanel } from './SkyscrapersPanel';
+import { FutoshikiThumbnail } from '../thumbnails/FutoshikiThumbnail';
+import { FutoshikiPanel } from './FutoshikiPanel';
 import { DotToDotThumbnail } from '../thumbnails/DotToDotThumbnail';
 import { DotToDotPanel } from './DotToDotPanel';
 import { SecretCodeThumbnail } from '../thumbnails/SecretCodeThumbnail';
@@ -31,7 +39,7 @@ import { WordScramblePanel } from './WordScramblePanel';
 import { WordSearchPanel } from './WordSearchPanel';
 import type { PuzzleUi } from './types';
 
-/** The settings panel and chooser picture of each kind that has a screen (the rest follow). */
+/** The settings panel and chooser picture of each kind that has a screen . */
 export const PUZZLE_UI: Partial<Record<PuzzleKind, PuzzleUi>> = {
   sudoku: { Panel: SudokuPanel, Thumbnail: SudokuThumbnail },
   crossword: { Panel: CrosswordPanel, Thumbnail: CrosswordThumbnail },
@@ -48,6 +56,10 @@ export const PUZZLE_UI: Partial<Record<PuzzleKind, PuzzleUi>> = {
   'tic-tac-toe': { Panel: TicTacToePanel, Thumbnail: TicTacToeThumbnail },
   'dots-and-boxes': { Panel: DotsAndBoxesPanel, Thumbnail: DotsAndBoxesThumbnail },
   battleship: { Panel: BattleshipPanel, Thumbnail: BattleshipThumbnail },
+  nonogram: { Panel: NonogramPanel, Thumbnail: NonogramThumbnail },
+  kenken: { Panel: KenkenPanel, Thumbnail: KenkenThumbnail },
+  skyscrapers: { Panel: SkyscrapersPanel, Thumbnail: SkyscrapersThumbnail },
+  futoshiki: { Panel: FutoshikiPanel, Thumbnail: FutoshikiThumbnail },
 };
 
 export function puzzleUi(kind: string): PuzzleUi | undefined {

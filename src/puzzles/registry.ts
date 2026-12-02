@@ -1,3 +1,7 @@
+import { nonogram } from './nonogram/definition';
+import { kenken } from './kenken/definition';
+import { skyscrapers } from './skyscrapers/definition';
+import { futoshiki } from './futoshiki/definition';
 import { dotToDot } from './dot-to-dot/definition';
 import { secretCode } from './secret-code/definition';
 import { mathSheet } from './math-sheet/definition';
@@ -15,12 +19,16 @@ import { sudoku } from './sudoku/definition';
 import { wordScramble } from './word-scramble/definition';
 import { wordSearch } from './word-search/definition';
 
-/** Every puzzle kind, in `PUZZLE_KINDS` order (the architect adds the others). */
+/** Every puzzle kind, in `PUZZLE_KINDS` order. */
 export const PUZZLES: readonly AnyPuzzle[] = [
   sudoku,
   crossword,
   wordSearch,
   maze,
+  nonogram,
+  kenken,
+  skyscrapers,
+  futoshiki,
   binary,
   slitherlink,
   starBattle,
