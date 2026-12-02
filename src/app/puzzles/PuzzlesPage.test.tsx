@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderScreen, setUpScreenTest } from '../testUtils';
+import { availablePuzzles } from './availablePuzzles';
 import { PuzzlesPage } from './PuzzlesPage';
 
 setUpScreenTest();
@@ -9,7 +10,7 @@ setUpScreenTest();
 describe('PuzzlesPage', () => {
   it('counts the puzzles that can be printed and offers the group chips', () => {
     renderScreen(<PuzzlesPage />);
-    expect(screen.getByText('1 to print')).toBeInTheDocument();
+    expect(screen.getByText(`${String(availablePuzzles().length)} to print`)).toBeInTheDocument();
     for (const name of ['All', 'Classic', 'Logic', 'Kids', 'Two players']) {
       expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     }

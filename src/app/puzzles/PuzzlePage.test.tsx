@@ -157,8 +157,8 @@ describe('PuzzlePage', () => {
     );
   });
 
-  it('goes back to the chooser for a kind without a screen', async () => {
-    renderScreen(<PuzzlePage />, { path: PATH, route: '/puzzles/crossword' });
+  it('goes back to the chooser for an unknown kind', async () => {
+    renderScreen(<PuzzlePage />, { path: PATH, route: '/puzzles/not-a-puzzle' });
     await waitFor(() => {
       expect(screen.getByTestId('location')).toHaveTextContent(/^\/puzzles$/);
     });
