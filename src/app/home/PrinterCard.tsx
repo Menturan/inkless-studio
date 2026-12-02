@@ -3,6 +3,7 @@ import { IconChevronRight } from '@tabler/icons-react';
 import { useNavigate } from 'react-router';
 import { SURFACES } from '../../theme';
 import { useRolls } from '../media/useRolls';
+import { ExperimentalBadge } from '../printer/ExperimentalBadge';
 import { usePrinterStore } from '../printer/printerStore';
 import { useConnectDialog } from '../printer/useConnectDialog';
 import { ROUTES } from '../routes';
@@ -29,7 +30,7 @@ export function PrinterCard() {
 
   const connected = connection !== null;
   let title = 'Connect printer';
-  let subtitle: string | null = 'Print on your MXW01, or try the demo printer';
+  let subtitle: string | null = 'Print on your cat printer, or try the demo printer';
   if (connected) {
     title = `${connection.name ?? 'Printer'} connected`;
     subtitle = details.length > 0 ? details.join(' · ') : null;
@@ -61,6 +62,7 @@ export function PrinterCard() {
         <Box style={{ flexGrow: 1, minWidth: 0 }}>
           <Text fw={600} size="sm">
             {title}
+            {connected && connection.experimental && <ExperimentalBadge />}
           </Text>
           {subtitle !== null && (
             <Text

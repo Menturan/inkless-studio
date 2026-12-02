@@ -1,5 +1,6 @@
 export * from './types';
 export { mxw01Driver } from './mxw01/driver';
+export { classicDriver } from './classic/driver';
 export {
   PRINTER_DRIVERS,
   allBluetoothServices,

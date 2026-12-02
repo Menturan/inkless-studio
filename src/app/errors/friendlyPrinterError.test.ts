@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { PrinterError, type PrinterFailure } from '../../printer';
-import { friendlyPrinterError, toPrinterFailure } from './friendlyPrinterError';
+import {
+  friendlyConnectError,
+  friendlyPrinterError,
+  toPrinterFailure,
+} from './friendlyPrinterError';
 
 const EXPECTED: Record<PrinterFailure, string> = {
   'no-paper': 'The printer is out of paper.',
@@ -12,7 +16,8 @@ const EXPECTED: Record<PrinterFailure, string> = {
   timeout: "The printer stopped answering. Check that it's switched on and close by.",
   disconnected: 'The printer disconnected. Connect it again to continue.',
   aborted: 'Printing cancelled.',
-  unsupported: "This printer isn't supported yet.",
+  unsupported:
+    "This printer model isn't supported. Inkless Studio works with MXW01 and similar 58 mm cat printers.",
 };
 
 function isFailure(key: string): key is PrinterFailure {
@@ -40,5 +45,17 @@ describe('friendlyPrinterError', () => {
     expect(toPrinterFailure(new PrinterError('x', 'no-paper'))).toBe('no-paper');
     expect(toPrinterFailure(new Error('boom'))).toBe('unknown');
     expect(toPrinterFailure('nope')).toBe('unknown');
+  });
+});
+
+describe('friendlyConnectError', () => {
+  it('suggests closing other printer apps when the link fails', () => {
+    for (const failure of ['unknown', 'rejected', 'timeout', 'disconnected'] as const) {
+      expect(friendlyConnectError(failure)).toMatch(/^Couldn't talk to the printer\. Close other/);
+    }
+  });
+
+  it('names the supported printers for an unsupported model', () => {
+    expect(friendlyConnectError('unsupported')).toBe(friendlyPrinterError('unsupported'));
   });
 });

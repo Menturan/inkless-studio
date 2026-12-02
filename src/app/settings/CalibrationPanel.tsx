@@ -7,6 +7,7 @@ import { SURFACES } from '../../theme';
 import { friendlyPrinterError, toPrinterFailure } from '../errors/friendlyPrinterError';
 import { geometryFor } from '../print/buildPrintJob';
 import { runPrintJob } from '../print/runPrintJob';
+import { printableCalibration } from '../print/startOffset';
 import { usePrinterStore } from '../printer/printerStore';
 import { useConnectDialog } from '../printer/useConnectDialog';
 import { buildCalibrationJob } from './calibrationJob';
@@ -28,6 +29,7 @@ export function CalibrationPanel({ profile, calibration, onChange }: Calibration
   const dialog = useConnectDialog();
   const [printing, setPrinting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const cannotRetract = connection !== null && !connection.capabilities.canRetract;
 
   const printPattern = async () => {
     if (connection === null) {
@@ -40,7 +42,10 @@ export function CalibrationPanel({ profile, calibration, onChange }: Calibration
     try {
       await runPrintJob({
         connection,
-        job: buildCalibrationJob(profile, geometryFor(connection)),
+        job: buildCalibrationJob(
+          { ...profile, calibration: printableCalibration(profile.calibration, connection) },
+          geometryFor(connection),
+        ),
         darkness: TEST_DARKNESS,
         heatProtection: settings?.heatProtection ?? true,
         labelMode: false,
@@ -78,12 +83,17 @@ export function CalibrationPanel({ profile, calibration, onChange }: Calibration
         label="Start offset"
         description="Blank paper before the first sticker. Use a negative value if the print starts too late."
         value={calibration.startOffsetMm}
-        min={-20}
+        min={cannotRetract ? 0 : -20}
         max={50}
         onChange={(startOffsetMm) => {
           onChange({ ...calibration, startOffsetMm });
         }}
       />
+      {cannotRetract && (
+        <Text size="xs" c={SURFACES.muted} mt={-8}>
+          The connected printer can&apos;t pull paper back, so the offset can&apos;t go below 0.
+        </Text>
+      )}
       <MmStepper
         label="Pitch adjust"
         description="Added to each sticker's distance. Change it if prints drift further off along the roll."

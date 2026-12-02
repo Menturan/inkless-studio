@@ -34,7 +34,7 @@ const CONTENT: Record<PrintHelpKind, Content> = {
       { title: 'Open this address in Bluefy', address: true },
       {
         title: 'Turn on the printer and tap Print',
-        hint: 'Pick the printer whose name starts with MXW.',
+        hint: 'Pick your printer in the list, for example MXW01, GB02 or MX10.',
       },
     ],
     tip: "Designs you made in Safari stay in Safari. Export them from the design's menu and open the file in Bluefy, or start them in Bluefy.",
@@ -48,7 +48,7 @@ const CONTENT: Record<PrintHelpKind, Content> = {
       { title: 'Open this address', address: true },
       {
         title: 'Turn on the printer and tap Print',
-        hint: 'Pick the printer whose name starts with MXW.',
+        hint: 'Pick your printer in the list, for example MXW01, GB02 or MX10.',
       },
     ],
     tip: "Designs you made here stay in this browser. Export them from the design's menu and open the file there, or start them there.",

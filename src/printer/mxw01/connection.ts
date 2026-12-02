@@ -27,6 +27,11 @@ function isDarknessLevel(value: number): value is DarknessLevel {
   return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
 }
 
+/** "MXW01" or "MXW01-xxxx" exactly; "MXW010" is a different (classic) printer. */
+export function isVerifiedMXW01(name: string | undefined): boolean {
+  return name !== undefined && (name === 'MXW01' || name.startsWith('MXW01-'));
+}
+
 /** `PrinterConnection` over an `MXW01Printer`. */
 export class MXW01Connection implements PrinterConnection {
   readonly driverId = 'mxw01';
@@ -40,6 +45,11 @@ export class MXW01Connection implements PrinterConnection {
 
   get name(): string | undefined {
     return this.printer.transport.name;
+  }
+
+  /** Only the MXW01 itself has been tried on real hardware; same-protocol relatives haven't. */
+  get experimental(): boolean {
+    return !isVerifiedMXW01(this.printer.transport.name);
   }
 
   get firmware(): string | null {

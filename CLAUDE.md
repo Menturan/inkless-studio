@@ -1,6 +1,6 @@
 # Inkless Studio
 
-An offline-first PWA (English UI) for designing and printing on an MXW01 Bluetooth thermal "cat printer" (384 dots wide, 8 dots/mm). Hosted on GitHub Pages under `/inkless-studio/`, AGPL-3.0.
+An offline-first PWA (English UI) for designing and printing on Bluetooth thermal "cat printers": the MXW01 (tested) and the classic "51 78" family (experimental), all 384 dots wide at 8 dots/mm. Hosted on GitHub Pages under `/inkless-studio/`, AGPL-3.0.
 
 **Read `docs/architecture.md` first.** It is the overview: module diagram, flows, the decision log (ADRs) and known limitations.
 

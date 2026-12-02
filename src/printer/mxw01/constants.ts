@@ -4,16 +4,13 @@
 
 import type { PrintMode } from '../../raster/types';
 
-/** GATT service exposed by the MXW01. Some hosts (notably macOS) report it as 0xAF30. */
-export const SERVICE_UUID = '0000ae30-0000-1000-8000-00805f9b34fb';
-export const SERVICE_UUID_ALT = '0000af30-0000-1000-8000-00805f9b34fb';
-
-/** Control commands (write without response). */
-export const CONTROL_CHAR_UUID = '0000ae01-0000-1000-8000-00805f9b34fb';
-/** Status, acknowledgements and flow control (notify). */
-export const NOTIFY_CHAR_UUID = '0000ae02-0000-1000-8000-00805f9b34fb';
-/** Bulk raster data (write without response). */
-export const DATA_CHAR_UUID = '0000ae03-0000-1000-8000-00805f9b34fb';
+export {
+  CONTROL_CHAR_UUID,
+  DATA_CHAR_UUID,
+  NOTIFY_CHAR_UUID,
+  SERVICE_UUID,
+  SERVICE_UUID_ALT,
+} from '../gatt';
 
 /** Every packet starts with this preamble. */
 export const PREAMBLE = [0x22, 0x21] as const;

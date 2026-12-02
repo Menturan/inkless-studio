@@ -8,13 +8,9 @@ import {
   NOTIFY_CHAR_UUID,
   SERVICE_UUID,
   SERVICE_UUID_ALT,
-} from '../mxw01/constants';
+  shortUuid,
+} from '../gatt';
 import { PrinterError, type Transport } from '../types';
-
-/** "0000ae03-0000-1000-8000-00805f9b34fb" -> "ae03" */
-function shortUuid(uuid: string): string {
-  return uuid.slice(4, 8).toLowerCase();
-}
 
 /** Transport over the Web Bluetooth API (Chromium browsers, HTTPS or localhost only). */
 export class WebBluetoothTransport implements Transport {
@@ -72,7 +68,7 @@ export class WebBluetoothTransport implements Transport {
     const gatt = this.device.gatt;
     if (!gatt) throw new PrinterError('Device has no GATT server', 'unsupported');
     const server = await gatt.connect();
-    // Some hosts (notably macOS) expose the MXW01 under 0xAF30 instead of 0xAE30.
+    // Some hosts (notably macOS) expose the service under 0xAF30 instead of 0xAE30.
     const service = await server
       .getPrimaryService(SERVICE_UUID)
       .catch(() => server.getPrimaryService(SERVICE_UUID_ALT));
@@ -80,7 +76,10 @@ export class WebBluetoothTransport implements Transport {
     this.characteristics = found.map((characteristic) => shortUuid(characteristic.uuid));
     this.control = await service.getCharacteristic(CONTROL_CHAR_UUID);
     this.notify = await service.getCharacteristic(NOTIFY_CHAR_UUID);
-    this.data = await service.getCharacteristic(DATA_CHAR_UUID);
+    // Only some printers have a bulk data channel (the MXW01 does, classic printers don't).
+    this.data = this.characteristics.includes(shortUuid(DATA_CHAR_UUID))
+      ? await service.getCharacteristic(DATA_CHAR_UUID)
+      : null;
     this.notify.addEventListener('characteristicvaluechanged', this.handleNotification);
     await this.notify.startNotifications();
   }
@@ -98,6 +97,9 @@ export class WebBluetoothTransport implements Transport {
   }
 
   writeData(data: Uint8Array): Promise<void> {
+    if (this.connected && this.data === null) {
+      return Promise.reject(new PrinterError('This printer has no data channel', 'unsupported'));
+    }
     return this.write(() => this.data, data);
   }
 

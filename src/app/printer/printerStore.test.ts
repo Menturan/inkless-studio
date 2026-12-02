@@ -93,15 +93,16 @@ describe('printer store', () => {
     await usePrinterStore.getState().connectBluetooth();
     expect(usePrinterStore.getState()).toMatchObject({
       state: 'error',
-      error: "This printer isn't supported yet.",
+      error:
+        "This printer model isn't supported. Inkless Studio works with MXW01 and similar 58 mm cat printers.",
     });
   });
 
-  it('treats an unexpected exception as an unknown printer problem', async () => {
+  it('suggests closing other printer apps when the link never comes up', async () => {
     connectBluetoothPrinter.mockRejectedValue(new Error('GATT exploded'));
     await usePrinterStore.getState().connectBluetooth();
     expect(usePrinterStore.getState().error).toBe(
-      'The printer reported a problem. Switch it off and on, then try again.',
+      "Couldn't talk to the printer. Close other printer apps on your phone (only one app can be connected), then try again.",
     );
   });
 

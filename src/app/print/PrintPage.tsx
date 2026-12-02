@@ -23,7 +23,9 @@ import styles from './PrintSheet.module.css';
 import { PrintSheet } from './PrintSheet';
 import { RollPreview } from './RollPreview';
 import { runPrintJob } from './runPrintJob';
+import { effectiveMode } from './printMode';
 import { savePrintSettings } from './savePrintSettings';
+import { printableCalibration, startOffsetWarning } from './startOffset';
 
 const MAX_COPIES = 99;
 
@@ -89,13 +91,18 @@ function PrintScreen({ design }: { design: InklessDocument }) {
     [connection?.capabilities.widthDots, connection?.capabilities.dotsPerMm],
   );
   const rotate180 = settings?.rotate180;
+  const printMode = effectiveMode(mode, connection);
+  const jobCalibration = useMemo(
+    () => (calibration === null ? null : printableCalibration(calibration, connection)),
+    [calibration, connection],
+  );
   const sideOffsetMm = calibration?.sideOffsetMm;
 
   useEffect(() => {
     if (rotate180 === undefined || calibration === null) return;
     let cancelled = false;
     renderPrintPage(
-      { content: design, geometry, calibration, mode, rotate180, loadAsset },
+      { content: design, geometry, calibration, mode: printMode, rotate180, loadAsset },
       printPageDeps,
     ).then(
       (raster) => {
@@ -114,14 +121,14 @@ function PrintScreen({ design }: { design: InklessDocument }) {
     };
     // Calibration only matters here through its side offset (where the band sits on a label).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [design, geometry, sideOffsetMm, mode, rotate180]);
+  }, [design, geometry, sideOffsetMm, printMode, rotate180]);
 
   const job = useMemo(
     () =>
-      page === null || profile === null || calibration === null
+      page === null || profile === null || jobCalibration === null
         ? null
-        : composePrintJob(page, profile, calibration, copies, geometry.dotsPerMm),
-    [page, profile, calibration, copies, geometry.dotsPerMm],
+        : composePrintJob(page, profile, jobCalibration, copies, geometry.dotsPerMm),
+    [page, profile, jobCalibration, copies, geometry.dotsPerMm],
   );
 
   const remember = (patch: Parameters<typeof savePrintSettings>[1]) => {
@@ -169,6 +176,7 @@ function PrintScreen({ design }: { design: InklessDocument }) {
   const printerSummary = connected
     ? [
         connection.name ?? 'Printer',
+        connection.experimental ? 'Experimental' : null,
         status?.batteryPercent == null ? null : `${String(status.batteryPercent)}%`,
         status?.temperatureC == null ? null : `${String(status.temperatureC)} °C`,
       ]
@@ -182,10 +190,14 @@ function PrintScreen({ design }: { design: InklessDocument }) {
       ? 'Print 1 copy'
       : `Print ${String(copies)} ${noun}`;
   const designed = design.format;
-  const rollWarning =
+  const sizeWarning =
     designed.kind === 'label' && rollSizeDiffers(designed, profile)
       ? `This roll's labels are ${String(profile.widthMm)} × ${String(profile.heightMm)} mm, but the design is ${String(designed.widthMm)} × ${String(designed.heightMm)} mm.`
       : null;
+  const warnings = [sizeWarning, startOffsetWarning(calibration, connection)].filter(
+    (warning) => warning !== null,
+  );
+  const rollWarning = warnings.length > 0 ? warnings.join(' ') : null;
 
   return (
     <div className={styles.layout}>
@@ -234,7 +246,8 @@ function PrintScreen({ design }: { design: InklessDocument }) {
           setCopies(next);
           remember({ copies: next });
         }}
-        mode={mode}
+        mode={printMode}
+        modes={connection?.capabilities.modes ?? ['1bpp', '4bpp']}
         onMode={(next) => {
           setMode(next);
           remember({ mode: next });

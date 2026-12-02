@@ -10,12 +10,24 @@ const COPY: Record<PrinterFailure, string> = {
   timeout: "The printer stopped answering. Check that it's switched on and close by.",
   disconnected: 'The printer disconnected. Connect it again to continue.',
   aborted: 'Printing cancelled.',
-  unsupported: "This printer isn't supported yet.",
+  unsupported:
+    "This printer model isn't supported. Inkless Studio works with MXW01 and similar 58 mm cat printers.",
 };
 
 /** Short English copy for every way the printer layer can fail. */
 export function friendlyPrinterError(failure: PrinterFailure): string {
   return COPY[failure];
+}
+
+const CONNECT_FAILED =
+  "Couldn't talk to the printer. Close other printer apps on your phone (only one app can be connected), then try again.";
+
+/**
+ * Copy for a failed connection attempt. Most failures there mean the link never came up,
+ * typically because another app holds the printer.
+ */
+export function friendlyConnectError(failure: PrinterFailure): string {
+  return failure === 'unsupported' ? COPY.unsupported : CONNECT_FAILED;
 }
 
 /** The failure behind any thrown value; anything that is not a `PrinterError` is "unknown". */

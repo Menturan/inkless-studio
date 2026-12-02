@@ -69,8 +69,8 @@ export function WelcomeCard({ support, onClose }: WelcomeCardProps) {
         </Text>
         {/* On phones the paper strip sits beside this text: keep clear of it. */}
         <Text fz={13} lh={1.45} c="ink.2" maw={desktop ? '40ch' : undefined} pr={desktop ? 0 : 72}>
-          Design here, then print over Bluetooth on an MXW01 thermal printer. Your designs stay on
-          this {desktop ? 'computer' : 'phone'}.
+          Design here, then print over Bluetooth on an MXW01 or a similar cat printer. Your designs
+          stay on this {desktop ? 'computer' : 'phone'}.
         </Text>
         {support === 'bluetooth' ? (
           <Group gap={6}>

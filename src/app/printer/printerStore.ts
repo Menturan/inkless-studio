@@ -6,7 +6,11 @@ import {
   type PrinterConnection,
   type PrinterStatus,
 } from '../../printer';
-import { friendlyPrinterError, toPrinterFailure } from '../errors/friendlyPrinterError';
+import {
+  friendlyConnectError,
+  friendlyPrinterError,
+  toPrinterFailure,
+} from '../errors/friendlyPrinterError';
 import { updateSettings } from '../../storage';
 
 declare global {
@@ -71,7 +75,7 @@ export const usePrinterStore = create<PrinterStore>()((set, get) => {
       }
       set({
         state: connection === null ? 'error' : 'connected',
-        error: friendlyPrinterError(toPrinterFailure(error)),
+        error: friendlyConnectError(toPrinterFailure(error)),
       });
     }
   }

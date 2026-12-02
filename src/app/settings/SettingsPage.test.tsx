@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createProject, getSettings, listStoredMediaProfiles } from '../../storage';
 import { makeContent, storeFixtureImages } from '../../storage/testFixtures';
 import { usePrinterStore } from '../printer/printerStore';
-import { fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
+import { fakeClassicConnection, fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
 import { SettingsPage } from './SettingsPage';
 
 const notify = vi.hoisted(() => ({
@@ -50,6 +50,28 @@ describe('SettingsPage', () => {
     renderScreen(<SettingsPage />);
     expect(screen.getByText('Battery 82% · 31 °C')).toBeInTheDocument();
     expect(screen.getByText('The printer is out of paper.')).toBeInTheDocument();
+  });
+
+  it('asks for a report on an untested printer, with its name filled in', () => {
+    const connection = fakeClassicConnection();
+    usePrinterStore.setState({ connection, status: connection.status, state: 'connected' });
+    renderScreen(<SettingsPage />);
+    expect(screen.getByText('Experimental')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "This printer hasn't been tested with Inkless Studio yet.",
+    );
+    const link = screen.getByRole('link', { name: 'tell us how it went' });
+    expect(link).toHaveAttribute('target', '_blank');
+    const url = new URL(link.getAttribute('href') ?? '');
+    expect(url.pathname).toBe('/Menturan/inkless-studio/issues/new');
+    expect(url.searchParams.get('title')).toBe('Printer report: GB02');
+  });
+
+  it('shows no report notice for the tested MXW01', () => {
+    usePrinterStore.setState({ connection: fakeConnection(), state: 'connected' });
+    renderScreen(<SettingsPage />);
+    expect(screen.queryByText('Experimental')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'tell us how it went' })).not.toBeInTheDocument();
   });
 
   it('lists the rolls and links to the editor and to "Add roll"', async () => {

@@ -1,7 +1,9 @@
-import { Alert, Button, Group, Stack, Text } from '@mantine/core';
+import { Alert, Anchor, Button, Group, Stack, Text } from '@mantine/core';
 import { IconTestPipe } from '@tabler/icons-react';
 import { WebBluetoothTransport } from '../../printer';
 import { SURFACES } from '../../theme';
+import { ExperimentalBadge } from '../printer/ExperimentalBadge';
+import { printerReportUrl } from '../printer/printerReport';
 import { usePrinterStore } from '../printer/printerStore';
 import { useConnectDialog } from '../printer/useConnectDialog';
 import { friendlyPrinterError } from '../errors/friendlyPrinterError';
@@ -56,7 +58,10 @@ export function PrinterSettings() {
       ) : (
         <Stack gap="sm">
           <div>
-            <Text fw={600}>{connection.name ?? 'Printer'} connected</Text>
+            <Text fw={600}>
+              {connection.name ?? 'Printer'} connected
+              {connection.experimental && <ExperimentalBadge />}
+            </Text>
             {details.length > 0 && (
               <Text size="sm" ff="monospace" c={SURFACES.muted}>
                 {details.join(' · ')}
@@ -68,6 +73,21 @@ export function PrinterSettings() {
               </Text>
             )}
           </div>
+          {connection.experimental && (
+            <Alert color="yellow" role="status">
+              This printer hasn&apos;t been tested with Inkless Studio yet. If a print comes out
+              wrong,{' '}
+              <Anchor
+                inherit
+                href={printerReportUrl(connection.name)}
+                target="_blank"
+                rel="noopener"
+              >
+                tell us how it went
+              </Anchor>{' '}
+              so it can be fixed.
+            </Alert>
+          )}
           <div>
             <Button variant="default" onClick={() => void disconnect()}>
               Disconnect

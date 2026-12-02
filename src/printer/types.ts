@@ -19,7 +19,10 @@ export interface Transport {
   disconnect(): Promise<void>;
   /** Write to the control characteristic. */
   writeControl(data: Uint8Array): Promise<void>;
-  /** Write to the bulk data characteristic. */
+  /**
+   * Write to the bulk data characteristic (AE03). Not every printer has one; rejects with a
+   * `PrinterError` ('unsupported') when the device doesn't expose it.
+   */
   writeData(data: Uint8Array): Promise<void>;
   /** Subscribe to notifications. Returns an unsubscribe function. */
   onNotify(listener: (data: Uint8Array) => void): () => void;
@@ -95,6 +98,11 @@ export interface PrinterConnection {
   readonly name: string | undefined;
   readonly capabilities: PrinterCapabilities;
   readonly firmware: string | null;
+  /**
+   * True unless this exact model has been verified on real hardware (only the MXW01 so far).
+   * The UI labels experimental printers so people know what to expect.
+   */
+  readonly experimental: boolean;
   /** Latest known status, or null before the first reply. */
   readonly status: PrinterStatus | null;
   readonly printing: boolean;
@@ -126,7 +134,18 @@ export interface PrinterDriver {
    * nothing.
    */
   readonly bluetoothNamePrefixes: readonly string[];
-  /** True if a connected device's characteristics identify this model. */
-  matches(characteristics: readonly string[]): boolean;
+  /**
+   * Characteristics (lower-case 16-bit hex) this driver needs. A device lacking any of them is
+   * never probed by this driver.
+   */
+  readonly requiredCharacteristics: readonly string[];
+  /**
+   * Ask a connected device, in this driver's own protocol, whether it speaks it: send a
+   * harmless status request and resolve true only if a reply in this protocol arrives in time.
+   * Names and characteristics are not reliable (the same advertised name exists in both cat
+   * printer protocol families, and some classic printers expose AE03 too), so only an answer
+   * counts. Never prints or moves paper; must leave no listeners behind.
+   */
+  probe(transport: Transport): Promise<boolean>;
   connect(transport: Transport): Promise<PrinterConnection>;
 }

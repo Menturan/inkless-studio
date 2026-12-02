@@ -1,0 +1,180 @@
+<title>More Printers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Single light theme on purpose: it matches the app. Boards wrap; notes under each. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --ok:#2F9E44; --paper:#FFFFFF; --page:#DAD6CD; --warn-wash:#FFF4E0; --warn-ink:#7A4A00;
+  --red:#C92A2A; --red-wash:#FFF0F0; --info-wash:#F1F0EC;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.board{display:flex;flex-direction:column;gap:10px;width:360px;max-width:100%}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.phone{background:var(--chrome);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;padding:18px 18px 22px;gap:14px;box-sizing:border-box}
+.note{font-size:13px;line-height:1.5;color:var(--muted);margin:0}
+.note b{color:var(--ink)}
+.new{background:#FFF59D;border-radius:3px;padding:0 2px}
+.lab{font-size:11px;font-weight:600;letter-spacing:.06em;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;gap:12px;align-items:center}
+.dot{width:10px;height:10px;border-radius:5px;background:var(--ok);flex-shrink:0}
+.dot.off{background:var(--line)}
+.t{font-weight:600;font-size:14px}
+.sub{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.chev{margin-left:auto;color:var(--muted)}
+.chip{display:inline-block;font-family:var(--mono);font-size:11px;padding:1px 8px;border-radius:999px;border:1px solid #D9A441;color:var(--warn-ink);background:var(--warn-wash);margin-left:6px;vertical-align:1px}
+.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.section h3{margin:0;font-family:var(--display);font-size:17px}
+.alert{border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.45}
+.alert.warn{background:var(--warn-wash);color:var(--warn-ink)}
+.alert.red{background:var(--red-wash);color:var(--red)}
+.alert.grey{background:var(--info-wash);color:var(--ink)}
+.alert a{color:inherit;font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 16px;border-radius:10px;font-weight:600;font-size:14px;border:1px solid var(--line);background:#fff}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sheet{background:#fff;border-radius:18px 18px 0 0;margin:0 -18px -22px;padding:16px 18px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.stepper{height:46px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font-family:var(--mono);font-size:17px}
+.seg{height:46px;border-radius:12px;background:#F1EFEA;display:grid;grid-template-columns:1fr 1fr;padding:3px;gap:3px;box-sizing:border-box}
+.seg span{display:grid;place-items:center;font-size:14px;font-weight:500;border-radius:9px}
+.seg .on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.seg .dis{color:#B4B0A8}
+.static{height:46px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 14px;font-size:14px;font-weight:500;box-sizing:border-box}
+.cap{font-size:12px;color:var(--muted);line-height:1.4;margin:0}
+.dark{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.dark span{height:44px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center}
+.dark i{width:18px;height:18px;border-radius:9px;display:block}
+.print{height:52px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:600}
+.variant{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.mm{display:flex;flex-direction:column;gap:4px}
+.mm .row{display:flex;align-items:center;gap:8px}
+.mm .val{flex:1;height:40px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-family:var(--mono)}
+.mm .pm{width:40px;height:40px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;font-size:18px}
+.mm .pm.dis{color:#C9C5BC}
+.modal{background:#fff;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.15)}
+.modal h3{margin:0;font-size:16px}
+.tablewrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.45}
+th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td.old{color:var(--muted);text-decoration:line-through;text-decoration-color:#bbb}
+tr:last-child td{border-bottom:0}
+</style>
+
+<div class="wrap">
+  <h1>More printers: UI changes</h1>
+  <p class="lede">The app learns to talk to the classic cat printers (GB01–GB03, GT01, MX05–MX13 and relatives) and to MXW01 relatives. Only the MXW01 has been tried on real hardware, so every other printer is labelled <b>Experimental</b>. Changes are <span class="new">highlighted</span>. Everything not shown stays as it is.</p>
+
+  <div class="boards">
+    <div class="board">
+      <h2>1 · Home, printer card</h2>
+      <div class="phone">
+        <div class="lab">PRINTER</div>
+        <div class="card">
+          <div class="dot"></div>
+          <div><div class="t">GB02 connected<span class="chip new">Experimental</span></div><div class="sub">57×25 mm stickers</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="card">
+          <div class="dot"></div>
+          <div><div class="t">MXW01 connected</div><div class="sub">Battery 82% · 31 °C · 57×25 mm stickers</div></div>
+          <div class="chev">›</div>
+        </div>
+        <div class="card">
+          <div class="dot off"></div>
+          <div><div class="t">Connect printer</div><div class="sub"><span class="new">Print on your cat printer</span>, or try the demo printer</div></div>
+          <div class="chev">›</div>
+        </div>
+      </div>
+      <p class="note">A small chip after the name of any printer that isn't the MXW01. Classic printers report no battery or temperature, so the line only shows the roll. Disconnected copy no longer names one model.</p>
+    </div>
+
+    <div class="board">
+      <h2>2 · Settings, printer</h2>
+      <div class="phone">
+        <div class="section">
+          <h3>Printer</h3>
+          <div><div class="t">GB02 connected<span class="chip">Experimental</span></div></div>
+          <div class="alert warn new">This printer hasn't been tested with Inkless Studio yet. If a print comes out wrong, <a href="#">tell us how it went</a> so it can be fixed.</div>
+          <div><span class="btn">Disconnect</span></div>
+        </div>
+      </div>
+      <p class="note">The link opens a new GitHub issue in a new tab, with the printer's name filled in for people to check and complete before sending. Nothing is sent automatically.</p>
+    </div>
+
+    <div class="board">
+      <h2>3 · Print sheet, mode</h2>
+      <div class="phone">
+        <div class="sheet">
+          <div class="variant">A · RECOMMENDED: SAY IT PLAINLY</div>
+          <div class="grid2">
+            <div class="field"><div class="lab">COPIES</div><div class="stepper"><span>−</span>1<span>+</span></div></div>
+            <div class="field"><div class="lab">MODE</div><div class="static new">1-bit</div></div>
+          </div>
+          <p class="cap new">This printer prints black dots only, so there is no grey mode.</p>
+          <div class="variant">B · GREY GREYED OUT</div>
+          <div class="grid2">
+            <div class="field"><div class="lab">COPIES</div><div class="stepper"><span>−</span>1<span>+</span></div></div>
+            <div class="field"><div class="lab">MODE</div><div class="seg"><span class="on">1-bit</span><span class="dis">Grey</span></div></div>
+          </div>
+          <div class="field"><div class="lab">DARKNESS</div>
+            <div class="dark"><span><i style="background:#cfcfcf"></i></span><span><i style="background:#a3a3a3"></i></span><span style="border:2px solid #141414"><i style="background:#6f6f6f"></i></span><span><i style="background:#3f3f3f"></i></span><span><i style="background:#141414"></i></span></div>
+          </div>
+          <div class="print">Print 1 copy</div>
+        </div>
+      </div>
+      <p class="note">A design saved with Grey prints in 1-bit on such a printer, without changing the design's own setting. The preview follows. With an MXW01 nothing changes.</p>
+    </div>
+
+    <div class="board">
+      <h2>4 · Roll, start offset</h2>
+      <div class="phone">
+        <div class="mm">
+          <div class="t" style="font-size:13px">Start offset</div>
+          <div class="cap">Blank paper before the first sticker. Use a negative value if the print starts too late.</div>
+          <div class="row"><span class="pm dis">−</span><span class="val">0.0 mm</span><span class="pm">+</span></div>
+          <div class="cap new" style="color:var(--warn-ink)">The connected printer can't pull paper back, so the offset can't go below 0.</div>
+        </div>
+        <div class="alert warn new">This roll's start offset is −1.5 mm, but GB02 can't pull paper back. It prints from 0 mm.</div>
+      </div>
+      <p class="note">Top: the roll editor while such a printer is connected. Bottom: the warning in the print sheet (the existing roll-warning spot) when a roll calibrated on an MXW01 has a negative offset. The roll itself keeps its value.</p>
+    </div>
+
+    <div class="board">
+      <h2>5 · Connect dialog, errors</h2>
+      <div class="phone">
+        <div class="modal">
+          <h3>Connect a printer</h3>
+          <div style="font-size:14px">Switch the printer on, keep it close, then choose it from the list your browser shows.</div>
+          <div class="alert red new">Couldn't talk to the printer. Close other printer apps on your phone (only one app can be connected), then try again.</div>
+          <span class="btn primary">Search for printers</span>
+        </div>
+        <div class="modal">
+          <h3>Connect a printer</h3>
+          <div class="alert red new">This printer model isn't supported. Inkless Studio works with MXW01 and similar 58 mm cat printers.</div>
+          <span class="btn primary">Search for printers</span>
+        </div>
+      </div>
+      <p class="note">Top replaces "The printer didn't accept the job" when connecting fails. Bottom replaces "This printer isn't supported yet" (wide or A4 printers and devices that answer neither protocol).</p>
+    </div>
+  </div>
+
+  <div class="board" style="width:100%">
+    <h2>6 · Copy changes elsewhere</h2>
+    <div class="tablewrap">
+      <table>
+        <tr><th>Where</th><th>Now</th><th>New</th></tr>
+        <tr><td>Welcome card</td><td class="old">…print over Bluetooth on an MXW01 thermal printer.</td><td>…print over Bluetooth on an <span class="new">MXW01 or a similar cat printer</span>.</td></tr>
+        <tr><td>Print help (iPhone and other browsers), step 3</td><td class="old">Pick the printer whose name starts with MXW.</td><td><span class="new">Pick your printer in the list, for example MXW01, GB02 or MX10.</span></td></tr>
+        <tr><td>Print sheet, printer line</td><td>MXW01 · 82% · 31 °C</td><td>GB02 · <span class="new">Experimental</span> (other printers unchanged)</td></tr>
+        <tr><td>README, What you need</td><td class="old">A thermal printer of the MXW01 type…</td><td>MXW01 (tested) plus a list of <span class="new">experimental</span> models, with a call for reports</td></tr>
+      </table>
+    </div>
+  </div>
+</div>

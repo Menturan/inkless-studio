@@ -1,6 +1,7 @@
 import type { PrinterCapabilities, PrinterDriver, Transport } from '../types';
 import { connectMXW01 } from './connection';
 import { PRINT_WIDTH, SERVICE_UUID, SERVICE_UUID_ALT } from './constants';
+import { probeMXW01 } from './probe';
 
 const capabilities: PrinterCapabilities = {
   widthDots: PRINT_WIDTH,
@@ -21,7 +22,9 @@ export const mxw01Driver: PrinterDriver = {
   capabilities,
   bluetoothServices: [SERVICE_UUID, SERVICE_UUID_ALT],
   // Advertises as "MXW01" (or "MXW01-xxxx") without its service UUID; see thermo's filters.
+  // Other names that speak this protocol are in ../knownNames.ts.
   bluetoothNamePrefixes: ['MXW'],
-  matches: (characteristics) => characteristics.includes('ae03'),
+  requiredCharacteristics: ['ae01', 'ae02', 'ae03'],
+  probe: probeMXW01,
   connect: (transport: Transport) => connectMXW01(transport, capabilities),
 };

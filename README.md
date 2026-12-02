@@ -44,7 +44,10 @@ The app comes with 29 ready-made templates to start from.
 
 ## What you need
 
-- **A thermal printer of the MXW01 type.** These are sold under many brand names, for example the AgoDeo Instant PrintPod. If your printer shows up with a name starting with **MXW** in your phone's Bluetooth list, it is the right kind.
+- **A small Bluetooth thermal printer (a "cat printer") with 58 mm paper.**
+  - **Tested:** the **MXW01**, sold under many brand names, for example the AgoDeo Instant PrintPod.
+  - **Experimental:** printers that show up as **GB01, GB02, GB03, GT01, MX05–MX13, YT01** and similar names. They use a different language than the MXW01. The app speaks it, but nobody has tried it on a real printer yet. If you have one, try it and [tell us how it went](https://github.com/Menturan/inkless-studio/issues/new?title=Printer%20report).
+  - Wide (A4) printers are not supported.
 - **Chrome or Edge**, on an Android phone or on a computer.
 
 On an iPhone, an iPad or in Firefox you can design, but not print. Those browsers do not let websites talk to Bluetooth printers.
@@ -86,4 +89,4 @@ Needs Node 24 (`.nvmrc`). If node comes from nvm: `export PATH=~/.nvm/versions/n
 
 Read [`docs/architecture.md`](docs/architecture.md) for the design and the decision log, and [`CLAUDE.md`](CLAUDE.md) for how we work.
 
-The MXW01 driver is ported from [mrinalghosh/thermo](https://github.com/mrinalghosh/thermo) (MIT); its copyright header is kept in the ported files.
+The MXW01 driver is ported from [mrinalghosh/thermo](https://github.com/mrinalghosh/thermo) (MIT); its copyright header is kept in the ported files. The classic printer driver is written from public protocol descriptions; the sources are listed in [`docs/design/classic-printers.md`](docs/design/classic-printers.md).

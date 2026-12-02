@@ -5,7 +5,7 @@ import { TEST_NOW } from '../../test/setup';
 import { db, createProject, getProject, listProjects, updateSettings } from '../../storage';
 import { makeContent } from '../../storage/testFixtures';
 import { usePrinterStore } from '../printer/printerStore';
-import { fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
+import { fakeClassicConnection, fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
 import { HomePage } from './HomePage';
 
 setUpScreenTest();
@@ -231,6 +231,21 @@ describe('HomePage', () => {
       expect(
         await screen.findByText('Battery 82% · 31 °C · Sticker roll 57 × 25 mm'),
       ).toBeInTheDocument();
+    });
+
+    it('marks an untested printer as experimental', async () => {
+      const connection = fakeClassicConnection();
+      usePrinterStore.setState({ connection, status: connection.status, state: 'connected' });
+      renderScreen(<HomePage />);
+      expect(await screen.findByText(/GB02 connected/)).toBeInTheDocument();
+      expect(screen.getByText('Experimental')).toBeInTheDocument();
+    });
+
+    it('does not mark the MXW01 as experimental', async () => {
+      usePrinterStore.setState({ connection: fakeConnection(), state: 'connected' });
+      renderScreen(<HomePage />);
+      expect(await screen.findByText('MXW01 connected')).toBeInTheDocument();
+      expect(screen.queryByText('Experimental')).not.toBeInTheDocument();
     });
 
     it('shows the last printer error when disconnected', () => {

@@ -49,6 +49,26 @@ export function builtInRoll(id: string): MediaProfile {
   return roll;
 }
 
+/** A connected classic cat printer: untested, black and white only, can't pull paper back. */
+export function fakeClassicConnection(overrides: Partial<PrinterConnection> = {}) {
+  const base = fakeConnection();
+  return fakeConnection({
+    driverId: 'classic',
+    name: 'GB02',
+    experimental: true,
+    capabilities: {
+      ...base.capabilities,
+      modes: ['1bpp'],
+      canRetract: false,
+      reportsBattery: false,
+      reportsTemperature: false,
+      labelMode: false,
+    },
+    status: { activity: 'standby', batteryPercent: null, temperatureC: null, fault: null },
+    ...overrides,
+  });
+}
+
 /** A connected printer that records what it is asked to do, without any transport. */
 export function fakeConnection(
   overrides: Partial<PrinterConnection> = {},
@@ -69,6 +89,7 @@ export function fakeConnection(
       labelMode: true,
     },
     firmware: null,
+    experimental: false,
     status: { activity: 'standby', batteryPercent: 82, temperatureC: 31, fault: null },
     printing: false,
     on: () => () => undefined,

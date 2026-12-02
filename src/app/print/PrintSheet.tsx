@@ -37,6 +37,8 @@ export interface PrintSheetProps {
   maxCopies: number;
   onCopies: (copies: number) => void;
   mode: PrintMode;
+  /** The modes the printer offers; with only one, the mode is shown as a fixed value. */
+  modes: readonly PrintMode[];
   onMode: (mode: PrintMode) => void;
   darkness: number;
   onDarkness: (darkness: number) => void;
@@ -50,6 +52,10 @@ export interface PrintSheetProps {
   onCancel: () => void;
 }
 
+function modeLabel(mode: PrintMode): string {
+  return MODES.find((candidate) => candidate.value === mode)?.label ?? mode;
+}
+
 function FieldLabel({ children }: { children: string }) {
   return (
     <Text fz={11} fw={600} c={SURFACES.muted} style={LABEL_STYLE}>
@@ -61,6 +67,7 @@ function FieldLabel({ children }: { children: string }) {
 /** The print settings and the Print button (a bottom sheet on phones, a side panel on desktop). */
 export function PrintSheet(props: PrintSheetProps) {
   const printing = props.progress !== null;
+  const offered = MODES.filter((candidate) => props.modes.includes(candidate.value));
   return (
     <Box component="section" aria-label="Print settings" className={styles.sheet}>
       <Stack gap={14}>
@@ -176,21 +183,44 @@ export function PrintSheet(props: PrintSheetProps) {
           </Stack>
           <Stack gap={6}>
             <FieldLabel>MODE</FieldLabel>
-            <SegmentedControl
-              aria-label="Mode"
-              fullWidth
-              size="md"
-              disabled={printing}
-              data={MODES}
-              value={props.mode}
-              onChange={(value) => {
-                const next = MODES.find((candidate) => candidate.value === value);
-                if (next !== undefined) props.onMode(next.value);
-              }}
-              styles={{ root: { height: 46 } }}
-            />
+            {offered.length > 1 ? (
+              <SegmentedControl
+                aria-label="Mode"
+                fullWidth
+                size="md"
+                disabled={printing}
+                data={offered}
+                value={props.mode}
+                onChange={(value) => {
+                  const next = offered.find((candidate) => candidate.value === value);
+                  if (next !== undefined) props.onMode(next.value);
+                }}
+                styles={{ root: { height: 46 } }}
+              />
+            ) : (
+              <Text
+                aria-label="Mode"
+                h={46}
+                fz={15}
+                fw={500}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  border: `1px solid ${SURFACES.line}`,
+                  borderRadius: 12,
+                }}
+              >
+                {modeLabel(props.mode)}
+              </Text>
+            )}
           </Stack>
         </Group>
+        {offered.length === 1 && props.mode === '1bpp' && (
+          <Text fz={12} c={SURFACES.muted} mt={-6}>
+            This printer prints black dots only, so there is no grey mode.
+          </Text>
+        )}
 
         <Stack gap={6}>
           <Group justify="space-between">

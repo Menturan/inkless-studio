@@ -4,12 +4,24 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { documentContentSchema } from '../../document/schema';
 import type { RenderDocumentToLayers } from '../../editor/api';
 import { formatForProfile } from '../../media/geometry';
-import { ImageNotFoundError, createProject, getProject, getSettings } from '../../storage';
+import {
+  ImageNotFoundError,
+  createProject,
+  getProject,
+  getSettings,
+  saveMediaProfile,
+} from '../../storage';
 import { makeContent } from '../../storage/testFixtures';
 import { PrinterError } from '../../printer';
-import type { PageLayers } from '../../raster/types';
+import type { PageLayers, PrintMode } from '../../raster/types';
 import { usePrinterStore } from '../printer/printerStore';
-import { builtInRoll, fakeConnection, renderScreen, setUpScreenTest } from '../testUtils';
+import {
+  builtInRoll,
+  fakeClassicConnection,
+  fakeConnection,
+  renderScreen,
+  setUpScreenTest,
+} from '../testUtils';
 import type { PrintJob } from './buildPrintJob';
 import { PrintPage } from './PrintPage';
 
@@ -57,14 +69,14 @@ beforeEach(() => {
   usePrinterStore.setState({ connection: null, status: null, state: 'idle', error: null });
 });
 
-async function openPrint(copies = 1) {
+async function openPrint(copies = 1, mode: PrintMode = '1bpp') {
   const content = documentContentSchema.parse({
     ...makeContent({ imageId: null, logoId: null }),
     format: formatForProfile(STICKER),
   });
   const created = await createProject({
     ...content,
-    printSettings: { ...content.printSettings, copies },
+    printSettings: { ...content.printSettings, copies, mode },
   });
   renderScreen(<PrintPage />, { path: '/print/:id', route: `/print/${created.id}` });
   await screen.findByTestId('roll-preview');
@@ -179,6 +191,43 @@ describe('PrintPage: printing', () => {
       labelMode: false,
       raster: { mode: '1bpp', width: 384, height: 3 * COPY_ROWS },
     });
+  });
+
+  it('prints a Grey design in black and white on a printer without grey, and says why', async () => {
+    const connection = fakeClassicConnection();
+    usePrinterStore.setState({ connection, state: 'connected', status: connection.status });
+    await openPrint(1, '4bpp');
+    expect(screen.getByText('GB02 · Experimental')).toBeInTheDocument();
+    expect(screen.queryByRole('radio', { name: 'Grey' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Mode')).toHaveTextContent('1-bit');
+    expect(
+      screen.getByText('This printer prints black dots only, so there is no grey mode.'),
+    ).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Print 1 copy' }));
+    await waitFor(() => {
+      expect(connection.print).toHaveBeenCalledTimes(1);
+    });
+    expect(connection.print.mock.calls[0]?.[0].raster.mode).toBe('1bpp');
+  });
+
+  it('prints from 0 mm when the printer cannot pull back a negative start offset', async () => {
+    await saveMediaProfile({
+      ...STICKER,
+      calibration: { startOffsetMm: -1.5, pitchAdjustMm: 0, sideOffsetMm: 0 },
+    });
+    const connection = fakeClassicConnection();
+    const retract = vi.fn(() => Promise.resolve());
+    usePrinterStore.setState({ connection: { ...connection, retract }, state: 'connected' });
+    await openPrint(1);
+    expect(screen.getByRole('status')).toHaveTextContent(
+      "This roll's start offset is −1.5 mm, but GB02 can't pull paper back. It prints from 0 mm.",
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Print 1 copy' }));
+    await waitFor(() => {
+      expect(connection.print).toHaveBeenCalledTimes(1);
+    });
+    expect(retract).not.toHaveBeenCalled();
+    expect(connection.print.mock.calls[0]?.[0].raster.height).toBe(COPY_ROWS);
   });
 
   it('calls a single print "1 copy"', async () => {

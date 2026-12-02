@@ -17,7 +17,7 @@ flowchart LR
     Doc["document (schema, zod)"]
     Media["media (images, fonts, QR)"]
     Raster["raster (render, dither, 1-bit)"]
-    Printer["printer (MXW01 driver, Web Bluetooth)"]
+    Printer["printer (MXW01 + classic drivers, Web Bluetooth)"]
     Storage["storage (Dexie, export/import)"]
   end
   Editor --> Doc
@@ -29,20 +29,20 @@ flowchart LR
   SW["service worker (precache, share target)"] -.-> App
 ```
 
-| Module          | Responsibility                                                                                                                   |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app`       | shell, routes (hash router), PWA banners (update, install)                                                                       |
-| `src/lib`       | cross-cutting helpers: zod, update flow, install prompt, storage hints                                                           |
-| `src/printer`   | `PrinterDriver`/`Transport` contract, MXW01 driver (ported from thermo), Web Bluetooth and simulated transports, driver registry |
-| `src/raster`    | pure pipeline in a Web Worker: grey, adjustments, dithering, 16-level grey, rotation, 1bpp/4bpp packing                          |
-| `src/document`  | document schema (zod) and migrations                                                                                             |
-| `src/media`     | paper and sticker-roll profiles, mm↔dots geometry, copy layout, calibration print                                                |
-| `src/fonts`     | bundled font catalogue (latin subsets) and font loading before canvas rendering                                                  |
-| `src/features`  | QR payloads, rendering (qr-code-styling) and scannability; image editing                                                         |
-| `src/templates` | built-in templates (schema-validated documents)                                                                                  |
-| `src/editor`    | canvas editor, tools, undo/redo; renders documents for printing (contract `src/editor/api.ts`)                                   |
-| `src/storage`   | IndexedDB (Dexie): projects, content-addressed images, media profiles, settings, `.inkless` bundles                              |
-| `sw/`           | service worker: app shell precache, update handshake, share target                                                               |
+| Module          | Responsibility                                                                                                                                                     |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/app`       | shell, routes (hash router), PWA banners (update, install)                                                                                                         |
+| `src/lib`       | cross-cutting helpers: zod, update flow, install prompt, storage hints                                                                                             |
+| `src/printer`   | `PrinterDriver`/`Transport` contract, MXW01 driver (ported from thermo), classic "51 78" driver, Web Bluetooth and simulated transports, driver detection by probe |
+| `src/raster`    | pure pipeline in a Web Worker: grey, adjustments, dithering, 16-level grey, rotation, 1bpp/4bpp packing                                                            |
+| `src/document`  | document schema (zod) and migrations                                                                                                                               |
+| `src/media`     | paper and sticker-roll profiles, mm↔dots geometry, copy layout, calibration print                                                                                  |
+| `src/fonts`     | bundled font catalogue (latin subsets) and font loading before canvas rendering                                                                                    |
+| `src/features`  | QR payloads, rendering (qr-code-styling) and scannability; image editing                                                                                           |
+| `src/templates` | built-in templates (schema-validated documents)                                                                                                                    |
+| `src/editor`    | canvas editor, tools, undo/redo; renders documents for printing (contract `src/editor/api.ts`)                                                                     |
+| `src/storage`   | IndexedDB (Dexie): projects, content-addressed images, media profiles, settings, `.inkless` bundles                                                                |
+| `sw/`           | service worker: app shell precache, update handshake, share target                                                                                                 |
 
 ## 3. Document model
 
@@ -73,6 +73,7 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 ## 7. Known limitations
 
 - Web Bluetooth is not available on iOS or in Firefox: those browsers can design but not print.
+- Only the MXW01 is tested on hardware; every other model (the classic "51 78" family and MXW01 relatives) is marked Experimental in the UI and verified only against simulators. Printing never holds a wake lock, so a phone that locks mid-job can drop the link.
 - Real printing is verified only against the simulated printer. Open protocol questions (which way up the strip feeds, whether the 90-line minimum is real, label mode `01`, the battery scale) are settings or TODOs until tested on hardware.
 - Error-diffusion dithering (image-q) is slow on very long strips (about 3–6 s per metre); it runs in the worker so the UI stays responsive.
 - Only single selection in the editor UI (the store supports several ids).
@@ -195,3 +196,9 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 - **Decision:** Home shows a welcome card (`WelcomeCard.tsx`) above the printer card while no design exists and it has not been closed (`welcomeDismissal.ts`, localStorage, like the install banner). It says what the app makes, which printer it needs and that it is free, and leads to Templates. `printSupport()` decides the variant: with Web Bluetooth it offers the demo printer; on iPhone and iPad it says Safari can't reach Bluetooth printers and opens `PrintHelpSheet` with steps for the Bluefy browser (App Store link, the app's address to copy); in other browsers without Web Bluetooth (Firefox) the sheet says to use Chrome or Edge. The Connect printer dialog opens the same sheet, so the help stays reachable after the card is closed. Mockup approved by the user: `docs/design/mockup/welcome/`.
 - **Why:** Visitors from a link or a search saw "Connect printer" with no word on what the app is, and iPhone users only learnt at the first Print that printing doesn't work in Safari.
 - **Consequences:** Printing through Bluefy is not verified on a real iPhone. Headless Chromium in e2e has no Web Bluetooth, so the e2e tests see the "other browser" card (shown, Pick a template, closed for good); each variant's copy and actions are covered by component tests.
+
+### ADR-23 More printers: a second driver, detection by asking, untested models marked Experimental (2026-12-02)
+
+- **Decision:** A classic driver (`src/printer/classic/`) speaks the "51 78" protocol of GB01–GB03, GT01, MX05–MX13 and relatives: everything on AE01, notifications on AE02, flow control (pause/ready), per-model quirks in `models.ts` (GB03's start prefix, MX models feed with blank rows), black and white only, no retract, no battery or temperature. The driver is chosen by asking: after connecting, each driver whose characteristics are present sends a harmless status request in its own protocol (`probe.ts`), the MXW01 first, and the first that gets an answer wins (`detectDriver` in `registry.ts`). AE03 is optional in the transport. The chooser lists more name prefixes and exact names (`knownNames.ts`), and wide or A4 models are refused before connecting (`unsupportedModels.ts`). `PrinterConnection.experimental` is false only for a printer named MXW01; the app shows an Experimental badge, a Settings notice that opens a prefilled GitHub issue (`printerReport.ts`), and "· Experimental" on the print sheet. The print sheet shows a fixed "1-bit" with a reason when the printer has only one mode, and a Grey design prints in 1-bit there without changing the saved setting (`printMode.ts`). A negative start offset becomes 0 mm on a printer that can't retract, with a warning on the print sheet and a minimum of 0 in the roll editor (`startOffset.ts`); the roll keeps its value. A failed connection now says to close other printer apps. Analysis and pitfalls: `docs/design/classic-printers.md`. Mockup approved by the user (variant A for the mode): `docs/design/mockup/more-printers/`.
+- **Why:** Many cheap cat printers share the MXW01's service UUID but speak another protocol, and names overlap between the families (an MX10 can even expose AE03), so neither the name nor the characteristics identify the protocol; only an answer does. The user has no other printer to test with, so only the MXW01 may be called supported.
+- **Consequences:** Nothing in the classic driver is tested on hardware; it is written from public protocol descriptions (CC0, Apache-2.0 and MIT sources, facts only from unlicensed ones) and verified against `SimulatedClassicTransport`. Connecting an MXW01 now takes one status round trip before the driver is chosen. Calibration is still stored per roll, not per printer.
