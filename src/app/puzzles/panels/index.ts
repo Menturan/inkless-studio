@@ -1,3 +1,11 @@
+import { BinaryThumbnail } from '../thumbnails/BinaryThumbnail';
+import { BinaryPanel } from './BinaryPanel';
+import { SlitherlinkThumbnail } from '../thumbnails/SlitherlinkThumbnail';
+import { SlitherlinkPanel } from './SlitherlinkPanel';
+import { StarBattleThumbnail } from '../thumbnails/StarBattleThumbnail';
+import { StarBattlePanel } from './StarBattlePanel';
+import { MazeThumbnail } from '../thumbnails/MazeThumbnail';
+import { MazePanel } from './MazePanel';
 import type { PuzzleKind } from '../../../puzzles/types';
 import { CrosswordThumbnail } from '../thumbnails/CrosswordThumbnail';
 import { SudokuThumbnail } from '../thumbnails/SudokuThumbnail';
@@ -14,6 +22,10 @@ export const PUZZLE_UI: Partial<Record<PuzzleKind, PuzzleUi>> = {
   sudoku: { Panel: SudokuPanel, Thumbnail: SudokuThumbnail },
   crossword: { Panel: CrosswordPanel, Thumbnail: CrosswordThumbnail },
   'word-search': { Panel: WordSearchPanel, Thumbnail: WordSearchThumbnail },
+  maze: { Panel: MazePanel, Thumbnail: MazeThumbnail },
+  binary: { Panel: BinaryPanel, Thumbnail: BinaryThumbnail },
+  slitherlink: { Panel: SlitherlinkPanel, Thumbnail: SlitherlinkThumbnail },
+  'star-battle': { Panel: StarBattlePanel, Thumbnail: StarBattleThumbnail },
   'word-scramble': { Panel: WordScramblePanel, Thumbnail: WordScrambleThumbnail },
 };
 
