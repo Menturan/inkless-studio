@@ -1,6 +1,7 @@
 import { Button, Drawer, Group, Modal, Stack, TextInput } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { useState, type ReactNode } from 'react';
+import { useKeyboardInset } from '../../lib/useKeyboardInset';
 
 const DESKTOP_SHEET_QUERY = '(min-width: 48em)';
 const MAX_NAME_LENGTH = 100;
@@ -24,6 +25,7 @@ interface SaveDraftDialogProps {
  */
 export function SaveDraftDialog({ opened, onKeepEditing, ...body }: SaveDraftDialogProps) {
   const desktop = useMediaQuery(DESKTOP_SHEET_QUERY);
+  const keyboardInset = useKeyboardInset(opened && !desktop);
   const content = <DialogBody {...body} onKeepEditing={onKeepEditing} desktop={desktop} />;
   if (desktop) {
     return (
@@ -41,8 +43,11 @@ export function SaveDraftDialog({ opened, onKeepEditing, ...body }: SaveDraftDia
       title={TITLE}
       radius="22px 22px 0 0"
       closeButtonProps={{ 'aria-label': 'Keep editing' }}
-      // A bottom sheet as tall as its content, not the whole screen.
-      styles={{ content: { height: 'auto', flex: 'none', width: '100%' } }}
+      // A bottom sheet as tall as its content, not the whole screen, lifted above the keyboard.
+      styles={{
+        inner: { paddingBottom: keyboardInset },
+        content: { height: 'auto', flex: 'none', width: '100%' },
+      }}
     >
       {content}
     </Drawer>
