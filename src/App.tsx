@@ -14,6 +14,17 @@ import { TemplatesPage } from './app/templates/TemplatesPage';
 import { usePersistentStorage } from './lib/usePersistentStorage';
 import { SURFACES } from './theme';
 
+// The puzzle screens (and their generators) load only when Puzzles is opened.
+const PuzzlesPage = lazy(() =>
+  import('./app/puzzles/PuzzlesPage').then((module) => ({ default: module.PuzzlesPage })),
+);
+const PuzzlePage = lazy(() =>
+  import('./app/puzzles/PuzzlePage').then((module) => ({ default: module.PuzzlePage })),
+);
+const PuzzlePrintRoute = lazy(() =>
+  import('./app/puzzles/PuzzlePrintRoute').then((module) => ({ default: module.PuzzlePrintRoute })),
+);
+
 // The editor (canvas and its libraries) loads only when a design is opened.
 const EditorPage = lazy(() =>
   import('./editor/EditorPage').then((module) => ({ default: module.EditorPage })),
@@ -43,6 +54,9 @@ function AppRoutes() {
         <Route path={ROUTES.settings} element={<SettingsPage />} />
         <Route path={ROUTES.newRoll} element={<RollEditorPage isNew />} />
         <Route path="/settings/rolls/:id" element={<RollEditorPage />} />
+        <Route path={ROUTES.puzzles} element={<PuzzlesPage />} />
+        <Route path="/puzzles/:kind" element={<PuzzlePage />} />
+        <Route path="/puzzles/:kind/print" element={<PuzzlePrintRoute />} />
         <Route path={ROUTES.share} element={<SharePage />} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />
       </Routes>

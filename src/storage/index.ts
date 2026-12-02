@@ -25,6 +25,14 @@ export {
 } from './mediaProfiles';
 export { settingsSchema, getSettings, updateSettings } from './settings';
 export type { Settings, SettingsPatch } from './settings';
+export { puzzleRowSchema, getPuzzleRow, savePuzzleRow, updatePuzzleRow } from './puzzles';
+export type { PuzzleRow } from './puzzles';
 export { exportProjectBundle, importProjectBundle } from './exportImport';
 export { saveBundleToFile, openBundleFile } from './bundleFiles';
-export { useProjects, useProject, useMediaProfiles, useSettings } from './persistence';
+export {
+  useProjects,
+  useProject,
+  useMediaProfiles,
+  useSettings,
+  usePuzzleRow,
+} from './persistence';

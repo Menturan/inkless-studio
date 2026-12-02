@@ -5,6 +5,7 @@ export const ROUTES = {
   settings: '/settings',
   newRoll: '/settings/rolls/new',
   share: '/share',
+  puzzles: '/puzzles',
 } as const;
 
 export function editPath(documentId: string): string {
@@ -17,4 +18,13 @@ export function printPath(documentId: string): string {
 
 export function rollPath(profileId: string): string {
   return `/settings/rolls/${encodeURIComponent(profileId)}`;
+}
+
+export function puzzlePath(kind: string): string {
+  return `/puzzles/${encodeURIComponent(kind)}`;
+}
+
+export function puzzlePrintPath(kind: string, part: 'puzzle' | 'answers'): string {
+  const base = `${puzzlePath(kind)}/print`;
+  return part === 'answers' ? `${base}?part=answers` : base;
 }

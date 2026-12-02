@@ -36,6 +36,11 @@ export interface SettingRow {
   value: unknown;
 }
 
+/** A puzzle page's remembered settings; the shape is checked on read, see `puzzles.ts`. */
+export interface PuzzleStoredRow {
+  kind: string;
+}
+
 export const DATABASE_NAME = 'inkless-studio';
 
 export class InklessDatabase extends Dexie {
@@ -43,6 +48,7 @@ export class InklessDatabase extends Dexie {
   images!: EntityTable<ImageRow, 'id'>;
   mediaProfiles!: EntityTable<MediaProfile, 'id'>;
   settings!: EntityTable<SettingRow, 'key'>;
+  puzzles!: EntityTable<PuzzleStoredRow, 'kind'>;
 
   constructor(name: string = DATABASE_NAME) {
     super(name);
@@ -52,6 +58,7 @@ export class InklessDatabase extends Dexie {
       mediaProfiles: 'id',
       settings: 'key',
     });
+    this.version(2).stores({ puzzles: 'kind' });
   }
 }
 

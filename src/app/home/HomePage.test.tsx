@@ -57,6 +57,13 @@ describe('HomePage', () => {
     expect(screen.getByRole('link', { name: 'Settings' })).toBeInTheDocument();
   });
 
+  it('opens the puzzle chooser from the Puzzles tile', async () => {
+    const user = userEvent.setup();
+    renderScreen(<HomePage />);
+    await user.click(screen.getByRole('button', { name: /^Puzzles/ }));
+    expect(screen.getByTestId('location')).toHaveTextContent('/puzzles');
+  });
+
   it('lists the stored designs with format, size and relative time', async () => {
     await seed('Freezer labels', 2);
     await seed('Older note', 30);

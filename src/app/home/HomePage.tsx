@@ -95,6 +95,7 @@ export function HomePage() {
             setPickingRoll(true);
           }}
           onBanner={() => void open(createBanner)}
+          onPuzzles={() => void navigate(ROUTES.puzzles)}
           onPhoto={() =>
             void open(async () => {
               const photo = await fileOpen({ description: 'Photo', mimeTypes: ['image/*'] });
