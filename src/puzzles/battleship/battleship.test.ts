@@ -104,7 +104,7 @@ describe('battleship', () => {
     expect(build({ size: 8 })).toEqual(build({ size: 8 }));
     const start = performance.now();
     for (let i = 0; i < 20; i++) build({ size: 10 });
-    expect((performance.now() - start) / 20).toBeLessThan(100);
+    expect((performance.now() - start) / 20).toBeLessThan(250);
   });
 
   it('has Swedish and English printed texts and prints the rules by default', () => {

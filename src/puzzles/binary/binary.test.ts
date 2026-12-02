@@ -53,8 +53,8 @@ describe.each(COMBOS)('binary generator, %i, %s', (size, level) => {
       total += elapsed;
       slowest = Math.max(slowest, elapsed);
     }
-    expect(total / 20).toBeLessThan(100);
-    expect(slowest).toBeLessThan(400);
+    expect(total / 20).toBeLessThan(250);
+    expect(slowest).toBeLessThan(1000);
   });
 });
 

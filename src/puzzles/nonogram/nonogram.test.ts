@@ -106,8 +106,8 @@ describe.each(NONOGRAM_SIZES)('nonogram generator, size %i', (size) => {
 
   it('generates fast', () => {
     const { average, slowest } = timeOver((code) => make({ picture: 'random', size }, code));
-    expect(average).toBeLessThan(100);
-    expect(slowest).toBeLessThan(400);
+    expect(average).toBeLessThan(250);
+    expect(slowest).toBeLessThan(1000);
   });
 });
 

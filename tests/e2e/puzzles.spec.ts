@@ -20,7 +20,7 @@ test('a sudoku is chosen, changed and printed on the demo printer', async ({ pag
   const heading = page.getByLabel('Heading');
   await heading.fill('Sunday sudoku');
   await expect(page.getByRole('img', { name: 'Print preview' })).toBeVisible();
-  const code = await page.getByRole('button', { name: /^Puzzle code/ }).innerText();
+  const code = await page.getByRole('button', { name: /^Puzzle code/ }).getAttribute('aria-label');
 
   // What is changed is remembered for the next visit (typing is stored after a short pause).
   await page.waitForTimeout(800);
@@ -29,7 +29,10 @@ test('a sudoku is chosen, changed and printed on the demo printer', async ({ pag
   await expect(
     page.getByRole('radiogroup', { name: 'Level' }).getByRole('radio', { name: 'Hard' }),
   ).toBeChecked();
-  await expect(page.getByRole('button', { name: /^Puzzle code/ })).toHaveText(code);
+  await expect(page.getByRole('button', { name: /^Puzzle code/ })).toHaveAttribute(
+    'aria-label',
+    code ?? '',
+  );
 
   await page.getByRole('button', { name: 'Print', exact: true }).click();
   await expect(page.getByRole('link', { name: 'Back to the puzzle' })).toBeVisible();

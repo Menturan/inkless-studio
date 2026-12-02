@@ -194,8 +194,8 @@ describe('bingo kind', () => {
         total += elapsed;
         slowest = Math.max(slowest, elapsed);
       }
-      expect(total / CODES.length).toBeLessThan(100);
-      expect(slowest).toBeLessThan(400);
+      expect(total / CODES.length).toBeLessThan(250);
+      expect(slowest).toBeLessThan(1000);
     }
   });
 

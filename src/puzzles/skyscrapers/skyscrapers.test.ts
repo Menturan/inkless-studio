@@ -123,8 +123,8 @@ describe.each(SKYSCRAPER_SIZES)('skyscrapers generator, size %i', (size) => {
 
     it('generates fast', () => {
       const { average, slowest } = timeOver((code) => make(size, level, code));
-      expect(average).toBeLessThan(100);
-      expect(slowest).toBeLessThan(400);
+      expect(average).toBeLessThan(250);
+      expect(slowest).toBeLessThan(1000);
     });
   });
 

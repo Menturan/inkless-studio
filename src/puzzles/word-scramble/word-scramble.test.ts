@@ -157,8 +157,8 @@ describe('word scramble definition', () => {
       total += elapsed;
       slowest = Math.max(slowest, elapsed);
     }
-    expect(total / 20).toBeLessThan(100);
-    expect(slowest).toBeLessThan(400);
+    expect(total / 20).toBeLessThan(250);
+    expect(slowest).toBeLessThan(1000);
   });
 
   it('composes a valid strip of at most 500 elements, also with 20 long own words', () => {

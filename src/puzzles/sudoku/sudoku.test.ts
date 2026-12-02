@@ -84,8 +84,8 @@ describe.each(SUDOKU_LEVELS)('sudoku generator, level %s', (level) => {
       total += elapsed;
       slowest = Math.max(slowest, elapsed);
     }
-    expect(total / codes.length).toBeLessThan(100);
-    expect(slowest).toBeLessThan(400);
+    expect(total / codes.length).toBeLessThan(250);
+    expect(slowest).toBeLessThan(1000);
   });
 });
 

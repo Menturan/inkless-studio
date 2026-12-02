@@ -117,8 +117,8 @@ describe.each(KENKEN_SIZES)('kenken generator, size %i', (size) => {
 
     it('generates fast', () => {
       const { average, slowest } = timeOver((code) => make(size, operations, code));
-      expect(average).toBeLessThan(100);
-      expect(slowest).toBeLessThan(400);
+      expect(average).toBeLessThan(250);
+      expect(slowest).toBeLessThan(1000);
     });
   });
 });

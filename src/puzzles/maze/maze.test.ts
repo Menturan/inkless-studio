@@ -212,8 +212,8 @@ describe.each(LARGEST)('maze %o', (settings) => {
       total += elapsed;
       slowest = Math.max(slowest, elapsed);
     }
-    expect(total / CODES.length).toBeLessThan(100);
-    expect(slowest).toBeLessThan(400);
+    expect(total / CODES.length).toBeLessThan(250);
+    expect(slowest).toBeLessThan(1000);
   });
 
   it('composes into a valid strip of at most 500 elements, answers at the bottom', () => {

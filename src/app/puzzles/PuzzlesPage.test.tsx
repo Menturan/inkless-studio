@@ -19,7 +19,7 @@ describe('PuzzlesPage', () => {
 
   it('lists a card per puzzle under its group, linking to the puzzle', () => {
     renderScreen(<PuzzlesPage />);
-    const card = screen.getByRole('link', { name: /Sudoku/ });
+    const card = screen.getByRole('link', { name: /^Sudoku/ });
     expect(card).toHaveAttribute('href', '/puzzles/sudoku');
     expect(card).toHaveTextContent('Easy to expert, 9 × 9');
     expect(screen.getByRole('region', { name: 'Classic' })).toContainElement(card);
@@ -29,9 +29,9 @@ describe('PuzzlesPage', () => {
     const user = userEvent.setup();
     renderScreen(<PuzzlesPage />);
     await user.click(screen.getByRole('radio', { name: 'Logic' }));
-    expect(screen.queryByRole('link', { name: /Sudoku/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Sudoku/ })).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Classic' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('radio', { name: 'Classic' }));
-    expect(screen.getByRole('link', { name: /Sudoku/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Sudoku/ })).toBeInTheDocument();
   });
 });

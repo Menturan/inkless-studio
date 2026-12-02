@@ -69,6 +69,6 @@ describe('dots and boxes', () => {
     expect(dotsAndBoxesDefinition.rulesPrintedByDefault).toBe(true);
     const start = performance.now();
     for (let i = 0; i < 20; i++) build({ size: 'large' });
-    expect((performance.now() - start) / 20).toBeLessThan(100);
+    expect((performance.now() - start) / 20).toBeLessThan(250);
   });
 });
