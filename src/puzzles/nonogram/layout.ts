@@ -30,7 +30,9 @@ export function nonogramPuzzleBlock(context: LayoutContext, puzzle: NonogramPuzz
   const rows = puzzle.rowClues.map(numbersOf);
   const columns = puzzle.columnClues.map(numbersOf);
   const widest = Math.max(...[...rows, ...columns].flat().map((v) => String(v).length));
-  const slot = widest * DIGIT + 3;
+  // Single digits get about 1 mm between them so "2 2" never reads as "22"; two-digit
+  // clues (15 × 15) need every dot for the grid, and a 10 already stands apart.
+  const slot = widest * DIGIT + (widest === 1 ? 8 : 3);
   const rowCount = Math.max(...rows.map((clue) => clue.length));
   const columnCount = Math.max(...columns.map((clue) => clue.length));
   const clueWidth = rowCount * slot + CLUE_GAP;
