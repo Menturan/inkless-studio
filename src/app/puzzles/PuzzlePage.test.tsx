@@ -1,8 +1,16 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { within } from '@testing-library/react';
 import type { DocumentContent } from '../../document/schema';
-import { getPuzzleRow, savePuzzleRow, type PuzzleRow } from '../../storage';
+import {
+  getPuzzleRow,
+  recordPuzzlePrint,
+  savePuzzleRow,
+  type PuzzlePrintEntry,
+  type PuzzleRow,
+} from '../../storage';
+import { TEST_NOW } from '../../test/setup';
 import { renderScreen, setUpScreenTest } from '../testUtils';
 import { PuzzlePage } from './PuzzlePage';
 import { usePuzzlePrintStore } from './puzzlePrintStore';
@@ -214,5 +222,139 @@ describe('PuzzlePage', () => {
     await waitFor(() => {
       expect(screen.getByTestId('location')).toHaveTextContent(/^\/puzzles$/);
     });
+  });
+});
+
+const PRINTED: PuzzlePrintEntry = {
+  kind: 'sudoku',
+  label: 'Hard',
+  settings: { level: 'easy' },
+  heading: 'Sunday sudoku',
+  footer: 'Printed footer',
+  printRules: true,
+  answers: 'none',
+  answersQr: true,
+  code: 'ZZ99',
+  locale: 'en',
+};
+
+/** Records a print at a local time, then puts the pinned clock back. */
+async function printedAt(entry: PuzzlePrintEntry, at: Date): Promise<void> {
+  vi.setSystemTime(at);
+  await recordPuzzlePrint(entry);
+  vi.setSystemTime(TEST_NOW);
+}
+
+describe('PuzzlePage: printed before', () => {
+  it('is hidden while nothing was printed', async () => {
+    show();
+    await screen.findByLabelText('Heading');
+    expect(screen.queryByText('Printed before')).not.toBeInTheDocument();
+    expect(screen.queryByText('The 20 latest are kept on this phone.')).not.toBeInTheDocument();
+  });
+
+  it('lists the prints newest first with heading, label and time', async () => {
+    await printedAt({ ...PRINTED, heading: 'Older', code: 'OLD1' }, new Date(2026, 2, 10, 9, 12));
+    await printedAt({ ...PRINTED, heading: '', code: 'NEW1' }, new Date(2026, 2, 11, 9, 30));
+    show();
+    const items = await screen.findAllByRole('listitem');
+    expect(items).toHaveLength(2);
+    const [newest, older] = items.map((item) => within(item));
+    expect(newest?.getByText('Sudoku')).toBeInTheDocument();
+    expect(newest?.getByText('Hard · today 09:30')).toBeInTheDocument();
+    expect(older?.getByText('Older')).toBeInTheDocument();
+    expect(older?.getByText('Hard · yesterday 09:12')).toBeInTheDocument();
+    expect(screen.getByText('Printed before')).toBeInTheDocument();
+    expect(screen.getByText('The 20 latest are kept on this phone.')).toBeInTheDocument();
+  });
+
+  it('only lists the prints of this kind', async () => {
+    await printedAt({ ...PRINTED, kind: 'maze', heading: 'A maze' }, new Date(2026, 2, 11, 9, 0));
+    show();
+    await screen.findByLabelText('Heading');
+    expect(screen.queryByText('A maze')).not.toBeInTheDocument();
+  });
+
+  it('has an Answers button for a kind with answers', async () => {
+    await printedAt(PRINTED, new Date(2026, 2, 11, 9, 0));
+    show();
+    expect(
+      await screen.findByRole('button', { name: 'Answers: Sunday sudoku' }),
+    ).toBeInTheDocument();
+  });
+
+  it('has no Answers button for a kind without answers', async () => {
+    await printedAt(
+      { ...PRINTED, kind: 'tic-tac-toe', heading: 'Noughts', settings: {} },
+      new Date(2026, 2, 11, 9, 0),
+    );
+    renderScreen(<PuzzlePage />, { path: PATH, route: '/puzzles/tic-tac-toe' });
+    expect(await screen.findByRole('button', { name: 'Print again: Noughts' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Answers:/ })).not.toBeInTheDocument();
+  });
+
+  it('Print again composes the snapshot, sets the pending print and opens the print screen', async () => {
+    await printedAt(PRINTED, new Date(2026, 2, 11, 9, 0));
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole('button', { name: 'Print again: Sunday sudoku' }));
+    const pending = usePuzzlePrintStore.getState().pending;
+    expect(pending?.kind).toBe('sudoku');
+    expect(pending?.part).toBe('puzzle');
+    expect(pending?.label).toBe('Easy');
+    expect(pending?.snapshot).toEqual({
+      kind: 'sudoku',
+      settings: { level: 'easy' },
+      heading: 'Sunday sudoku',
+      footer: 'Printed footer',
+      printRules: true,
+      answers: 'none',
+      answersQr: true,
+      code: 'ZZ99',
+      locale: 'en',
+    });
+    expect(pending?.content.name).toBe('Sudoku ZZ99');
+    expect(pending?.content.elements.some((e) => e.type === 'qr')).toBe(true);
+    expect(await screen.findByTestId('location')).toHaveTextContent(/^\/puzzles\/sudoku\/print$/);
+  });
+
+  it('Answers prints the answers part of the snapshot', async () => {
+    await printedAt(PRINTED, new Date(2026, 2, 11, 9, 0));
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole('button', { name: 'Answers: Sunday sudoku' }));
+    expect(usePuzzlePrintStore.getState().pending?.part).toBe('answers');
+    expect(await screen.findByTestId('location')).toHaveTextContent(
+      '/puzzles/sudoku/print?part=answers',
+    );
+  });
+
+  it('tapping the row loads the snapshot into the page and the stored row', async () => {
+    await savePuzzleRow(STORED);
+    await printedAt(PRINTED, new Date(2026, 2, 11, 9, 0));
+    // jsdom has no Element.scrollTo; the settings panel is what scrolls.
+    const scrollTo = vi.fn();
+    Element.prototype.scrollTo = scrollTo;
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole('button', { name: /^Sunday sudoku/ }));
+    expect(screen.getByLabelText('Heading')).toHaveValue('Sunday sudoku');
+    expect(screen.getByLabelText('Text at the bottom')).toHaveValue('Printed footer');
+    expect(screen.getByRole('radio', { name: 'Easy' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'None' })).toBeChecked();
+    expect(screen.getByRole('checkbox', { name: 'QR code for the answers' })).toBeChecked();
+    await waitFor(async () => {
+      expect(await getPuzzleRow('sudoku')).toMatchObject({
+        settings: { level: 'easy' },
+        heading: 'Sunday sudoku',
+        footer: 'Printed footer',
+        printRules: true,
+        answers: 'none',
+        answersQr: true,
+        code: 'ZZ99',
+      });
+    });
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+    Reflect.deleteProperty(Element.prototype, 'scrollTo');
   });
 });

@@ -41,6 +41,8 @@ export interface PrintScreenProps {
   initialPrintSettings: Pick<PrintSettings, 'darkness' | 'mode' | 'copies'>;
   /** Called when the user changes copies, mode or darkness so the caller can remember it. */
   onRemember: (patch: Partial<Pick<PrintSettings, 'darkness' | 'mode' | 'copies'>>) => void;
+  /** Called once after a print succeeded. */
+  onPrinted?: () => void;
 }
 
 /** Preview of the job on the roll, print settings, and the Print button. */
@@ -50,6 +52,7 @@ export function PrintScreen({
   backLabel,
   initialPrintSettings,
   onRemember,
+  onPrinted,
 }: PrintScreenProps) {
   const rolls = useRolls();
   const settings = useSettings();
@@ -137,6 +140,7 @@ export function PrintScreen({
         onProgress: setProgress,
       });
       showSuccess(copies === 1 ? 'Printed 1 copy.' : `Printed ${String(copies)} copies.`);
+      onPrinted?.();
     } catch (error) {
       const failure = toPrinterFailure(error);
       if (failure === 'aborted') notifications.show({ message: friendlyPrinterError(failure) });

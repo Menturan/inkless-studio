@@ -27,6 +27,14 @@ export { settingsSchema, getSettings, updateSettings } from './settings';
 export type { Settings, SettingsPatch } from './settings';
 export { puzzleRowSchema, getPuzzleRow, savePuzzleRow, updatePuzzleRow } from './puzzles';
 export type { PuzzleRow } from './puzzles';
+export {
+  puzzleHistoryRowSchema,
+  puzzleSnapshotSchema,
+  recordPuzzlePrint,
+  listPuzzleHistory,
+  PUZZLE_HISTORY_LIMIT,
+} from './puzzleHistory';
+export type { PuzzleHistoryRow, PuzzleSnapshot, PuzzlePrintEntry } from './puzzleHistory';
 export { exportProjectBundle, importProjectBundle } from './exportImport';
 export { saveBundleToFile, openBundleFile } from './bundleFiles';
 export {
@@ -35,4 +43,5 @@ export {
   useMediaProfiles,
   useSettings,
   usePuzzleRow,
+  usePuzzleHistory,
 } from './persistence';

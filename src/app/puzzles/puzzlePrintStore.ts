@@ -1,10 +1,15 @@
 import { create } from 'zustand';
 import type { DocumentContent } from '../../document/schema';
+import type { PuzzleSnapshot } from '../../storage';
 
 export interface PendingPuzzlePrint {
   kind: string;
   part: 'puzzle' | 'answers';
   content: DocumentContent;
+  /** What was composed, recorded in the history once the print succeeds. */
+  snapshot: PuzzleSnapshot;
+  /** The build's short settings description, kept with the history row. */
+  label: string;
   /** Where the print screen's back link goes instead of the puzzle page. */
   backTo?: string;
 }

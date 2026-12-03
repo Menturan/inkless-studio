@@ -9,6 +9,7 @@ import {
   TextInput,
 } from '@mantine/core';
 import { IconRefresh } from '@tabler/icons-react';
+import type { ReactNode } from 'react';
 import { SURFACES } from '../../theme';
 import type { AnswersMode } from '../../puzzles/types';
 import type { PuzzleRow } from '../../storage';
@@ -25,6 +26,8 @@ interface PuzzleSettingsProps {
   onChange: (patch: PuzzleChange, options?: { debounce: boolean }) => void;
   onNewPuzzle: () => void;
   onPrintAnswers: () => void;
+  /** The "Printed before" section, shown after the settings and before "How to play". */
+  printedBefore?: ReactNode;
 }
 
 const ANSWER_OPTIONS: { value: AnswersMode; label: string }[] = [
@@ -56,6 +59,7 @@ export function PuzzleSettings({
   onChange,
   onNewPuzzle,
   onPrintAnswers,
+  printedBefore,
 }: PuzzleSettingsProps) {
   const { puzzle, ui } = entry;
   return (
@@ -157,6 +161,8 @@ export function PuzzleSettings({
           ))}
         </Stack>
       )}
+
+      {printedBefore}
 
       <details
         style={{

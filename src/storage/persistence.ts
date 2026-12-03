@@ -3,6 +3,7 @@ import type { InklessDocument } from '../document/schema';
 import type { MediaProfile } from '../media/types';
 import { listStoredMediaProfiles } from './mediaProfiles';
 import { findProject, listProjects, type ProjectListing } from './projects';
+import { listPuzzleHistory, type PuzzleHistoryRow } from './puzzleHistory';
 import { getPuzzleRow, type PuzzleRow } from './puzzles';
 import { getSettings, type Settings } from './settings';
 
@@ -29,4 +30,9 @@ export function useSettings(): Settings | undefined {
 /** `undefined` while loading, `null` when nothing (readable) is stored for this kind. */
 export function usePuzzleRow(kind: string): PuzzleRow | null | undefined {
   return useLiveQuery(async () => (await getPuzzleRow(kind)) ?? null, [kind]);
+}
+
+/** The printed puzzles of one kind, newest first; `undefined` while loading. */
+export function usePuzzleHistory(kind: string): PuzzleHistoryRow[] | undefined {
+  return useLiveQuery(() => listPuzzleHistory(kind), [kind]);
 }

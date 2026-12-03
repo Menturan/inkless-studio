@@ -41,6 +41,14 @@ export interface PuzzleStoredRow {
   kind: string;
 }
 
+/** A printed puzzle's snapshot; the shape is checked on read, see `puzzleHistory.ts`. */
+export interface PuzzleHistoryStoredRow {
+  id: number;
+  kind: string;
+  /** ISO 8601. */
+  printedAt: string;
+}
+
 export const DATABASE_NAME = 'inkless-studio';
 
 export class InklessDatabase extends Dexie {
@@ -49,6 +57,7 @@ export class InklessDatabase extends Dexie {
   mediaProfiles!: EntityTable<MediaProfile, 'id'>;
   settings!: EntityTable<SettingRow, 'key'>;
   puzzles!: EntityTable<PuzzleStoredRow, 'kind'>;
+  puzzleHistory!: EntityTable<PuzzleHistoryStoredRow, 'id'>;
 
   constructor(name: string = DATABASE_NAME) {
     super(name);
@@ -59,6 +68,7 @@ export class InklessDatabase extends Dexie {
       settings: 'key',
     });
     this.version(2).stores({ puzzles: 'kind' });
+    this.version(3).stores({ puzzleHistory: '++id, kind, printedAt' });
   }
 }
 

@@ -1,18 +1,20 @@
 import { Box, Button, Loader } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
-import type { PuzzleRow } from '../../storage';
-import { usePuzzleRow } from '../../storage';
+import type { PuzzleHistoryRow, PuzzleRow, PuzzleSnapshot } from '../../storage';
+import { usePuzzleHistory, usePuzzleRow } from '../../storage';
+import { currentTemplateLocale } from '../../templates/locale';
 import { friendlyError } from '../errors/friendlyError';
 import { showError } from '../notify';
 import { geometryFor } from '../print/buildPrintJob';
 import { usePrinterStore } from '../printer/printerStore';
 import { puzzlePrintPath, ROUTES } from '../routes';
 import { availablePuzzle, type AvailablePuzzle } from './availablePuzzles';
-import { composeRow } from './composeForPage';
+import { composeRow, composeSnapshot, snapshotFromRow } from './composeForPage';
 import { defaultPuzzleRow } from './defaultPuzzleRow';
 import styles from './PuzzlePage.module.css';
+import { PrintedBefore } from './PrintedBefore';
 import { PuzzleHeader } from './PuzzleHeader';
 import { PuzzlePreview } from './PuzzlePreview';
 import { usePuzzlePrintStore } from './puzzlePrintStore';
@@ -20,6 +22,21 @@ import { PuzzleSettings } from './PuzzleSettings';
 import { usePuzzleForm } from './usePuzzleForm';
 
 const PREVIEW_DEBOUNCE_MS = 250;
+
+/** The history row without its bookkeeping (id, time, label). */
+function snapshotFromHistory(printed: PuzzleHistoryRow): PuzzleSnapshot {
+  return {
+    kind: printed.kind,
+    settings: printed.settings,
+    heading: printed.heading,
+    footer: printed.footer,
+    printRules: printed.printRules,
+    answers: printed.answers,
+    answersQr: printed.answersQr,
+    code: printed.code,
+    locale: printed.locale,
+  };
+}
 
 /** `/puzzles/:kind`: live preview of the print with the settings below. */
 export function PuzzlePage() {
@@ -57,6 +74,8 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
   const navigate = useNavigate();
   const connection = usePrinterStore((store) => store.connection);
   const setPending = usePuzzlePrintStore((store) => store.setPending);
+  const history = usePuzzleHistory(puzzle.kind);
+  const panelRef = useRef<HTMLDivElement>(null);
   const form = usePuzzleForm(puzzle, initial, stored);
   const { row } = form;
   const geometry = geometryFor(connection);
@@ -72,14 +91,36 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
     }
   }, [puzzle, settled, printableWidthDots, dotsPerMm]);
 
-  const print = (part: 'puzzle' | 'answers') => {
+  const printSnapshot = (snapshot: PuzzleSnapshot, part: 'puzzle' | 'answers') => {
     try {
-      const composed = composeRow(puzzle, row, geometry, part);
-      setPending({ kind: puzzle.kind, part, content: composed.content });
+      const composed = composeSnapshot(puzzle, snapshot, geometry, part);
+      setPending({
+        kind: puzzle.kind,
+        part,
+        content: composed.content,
+        snapshot,
+        label: composed.label,
+      });
       void navigate(puzzlePrintPath(puzzle.kind, part));
     } catch (error) {
       showError(friendlyError(error));
     }
+  };
+  const print = (part: 'puzzle' | 'answers') => {
+    printSnapshot(snapshotFromRow(row, currentTemplateLocale()), part);
+  };
+  const openPrinted = (printed: PuzzleHistoryRow) => {
+    form.change({
+      settings: printed.settings,
+      heading: printed.heading,
+      footer: printed.footer,
+      printRules: printed.printRules,
+      answers: printed.answers,
+      answersQr: printed.answersQr,
+      code: printed.code,
+    });
+    // The settings panel is the scrolling part of the page; back to its top, under the preview.
+    panelRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
@@ -110,7 +151,7 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
       </div>
       <div className={styles.body}>
         <PuzzlePreview content={composition.composed?.content ?? null} geometry={geometry} />
-        <div className={styles.panel}>
+        <div className={styles.panel} ref={panelRef}>
           <PuzzleSettings
             entry={entry}
             row={row}
@@ -121,6 +162,16 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
             onPrintAnswers={() => {
               print('answers');
             }}
+            printedBefore={
+              <PrintedBefore
+                entry={entry}
+                history={history}
+                onOpen={openPrinted}
+                onPrint={(printed, part) => {
+                  printSnapshot(snapshotFromHistory(printed), part);
+                }}
+              />
+            }
           />
         </div>
       </div>

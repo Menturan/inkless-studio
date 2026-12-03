@@ -7,7 +7,7 @@ import { geometryFor } from '../print/buildPrintJob';
 import { usePrinterStore } from '../printer/printerStore';
 import { puzzleAnswersPath, puzzlePrintPath, ROUTES } from '../routes';
 import { parseAnswersPayload, type ParsedAnswersLink } from './answersLink';
-import { composePayload } from './composeForPage';
+import { composePayload, snapshotFromPayload } from './composeForPage';
 import styles from './PuzzlePage.module.css';
 import { PuzzleHeader } from './PuzzleHeader';
 import { PuzzlePreview } from './PuzzlePreview';
@@ -70,6 +70,8 @@ function Answers({ kind, encoded, parsed }: AnswersProps) {
         kind,
         part,
         content: composed.content,
+        snapshot: snapshotFromPayload(puzzle, payload),
+        label: composed.label,
         backTo: `${puzzleAnswersPath(kind)}?p=${encoded}`,
       });
       void navigate(puzzlePrintPath(kind, part));

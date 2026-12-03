@@ -1,6 +1,6 @@
 import { Box, Loader } from '@mantine/core';
 import { Navigate, useParams, useSearchParams } from 'react-router';
-import { usePuzzleRow, updatePuzzleRow } from '../../storage';
+import { recordPuzzlePrint, usePuzzleRow, updatePuzzleRow } from '../../storage';
 import { friendlyError } from '../errors/friendlyError';
 import { showError } from '../notify';
 import { PrintScreen } from '../print/PrintScreen';
@@ -34,6 +34,11 @@ export function PuzzlePrintRoute() {
       design={pending.content}
       backTo={pending.backTo ?? puzzlePath(kind)}
       backLabel={pending.backTo === undefined ? 'Back to the puzzle' : 'Back to the answers'}
+      onPrinted={() => {
+        recordPuzzlePrint({ ...pending.snapshot, label: pending.label }).catch((error: unknown) => {
+          showError(friendlyError(error));
+        });
+      }}
       initialPrintSettings={{ ...stored.printSettings, copies: 1 }}
       onRemember={(patch) => {
         const { darkness = stored.printSettings.darkness, mode = stored.printSettings.mode } =

@@ -57,6 +57,18 @@ describe('PuzzleAnswersRoute', () => {
     expect(pending?.kind).toBe('sudoku');
     expect(pending?.part).toBe('answers');
     expect(pending?.backTo).toBe(route);
+    expect(pending?.label).toBe('Hard');
+    expect(pending?.snapshot).toEqual({
+      kind: 'sudoku',
+      settings: { level: 'hard' },
+      heading: 'Söndagssudoku',
+      footer: '',
+      printRules: false,
+      answers: 'none',
+      answersQr: false,
+      code: 'K7Q2',
+      locale: 'en',
+    });
     expect(await screen.findByTestId('location')).toHaveTextContent(
       '/puzzles/sudoku/print?part=answers',
     );
