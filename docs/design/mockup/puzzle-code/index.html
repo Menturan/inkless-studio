@@ -1,0 +1,259 @@
+<title>Getting a Puzzle Back</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: four phone boards in a wrapping row (Home entry, puzzle chooser, a number puzzle, a word puzzle), notes below. Single light theme on purpose: it matches the app. */
+:root{
+  --desk:#ECE9E2; --chrome:#F6F4EF; --line:#E3DFD6; --ink:#141414; --muted:#5E5B55;
+  --sel:#2D4BE0; --sel-ink:#1F37B0; --sel-wash:#EEF1FD; --paper:#FFFFFF; --page:#DAD6CD;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:Inter,system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1560px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0;text-wrap:balance}
+.lede{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center;align-items:flex-start}
+.board{display:flex;flex-direction:column;gap:10px;width:360px;max-width:100%}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.hint{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.phone{width:360px;max-width:100%;height:740px;background:var(--chrome);border-radius:28px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;position:relative}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden}
+
+/* Shared chrome */
+header.bar{display:flex;align-items:center;gap:6px;padding:10px 10px 8px;background:var(--chrome);border-bottom:1px solid var(--line)}
+.back{width:36px;height:40px;display:grid;place-items:center;flex:none}
+.ttl{flex:1;min-width:0;display:flex;flex-direction:column}
+.ttl b{font-size:15px;font-weight:600;font-family:var(--display)}
+.ttl small{font-size:11px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:9px 13px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;font-family:var(--body)}
+.btn.dark{background:var(--ink);color:var(--chrome);border-color:var(--ink)}
+.btn:focus-visible,.seg button:focus-visible,.chip:focus-visible,.pz:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.lab{font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+
+/* Home */
+.home{padding:14px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:700;font-size:17px}
+.logo{width:24px;height:24px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.row{display:flex;gap:10px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px}
+.row b{display:block;font-size:14px}.row small{color:var(--muted);font-size:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#1F8A4C;flex:none}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 4px;border-radius:16px;background:var(--paper);border:1px solid var(--line);font-weight:600;font-size:13px;text-align:center}
+.tile small{font-weight:400;font-size:11px;color:var(--muted)}
+.tile.dark{background:var(--ink);color:var(--chrome);border:none}.tile.dark small{color:#C9C5BC}
+.newgrid{display:flex;flex-direction:column;gap:8px}
+.wide{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.wide .art{width:40px;height:40px;flex:none;border-radius:10px;background:var(--desk);display:grid;place-items:center}
+.wide b{font-size:13px;display:block}.wide small{font-size:11px;color:var(--muted);display:block}
+.recent{display:flex;flex-direction:column;gap:8px}
+.rrow{display:flex;gap:10px;align-items:center;padding:8px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.rthumb{width:34px;height:44px;background:var(--desk);border-radius:4px;flex:none}
+.rrow b{font-size:13px;display:block}.rrow small{font-size:11px;color:var(--muted)}
+
+/* Chooser */
+.chips{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--chrome)}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:var(--body);color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--chrome);border-color:var(--ink)}
+.cat{padding:12px 12px 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px 12px}
+.pz{display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:14px;background:var(--paper);border:1px solid var(--line);cursor:pointer;text-align:left;font-family:var(--body);color:var(--ink)}
+.pz .th{height:70px;border-radius:8px;background:var(--desk);display:grid;place-items:center}
+.pz b{font-size:13px}.pz small{font-size:11px;color:var(--muted);line-height:1.3}
+
+/* Puzzle page */
+.stage{height:330px;flex:none;background:var(--desk);position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.stage .edgeL,.stage .edgeR{position:absolute;top:0;bottom:0;width:14px;background:repeating-linear-gradient(135deg,#E0DCD3 0 6px,#E8E4DC 6px 12px)}
+.stripwrap{position:absolute;inset:0;overflow-y:auto;display:flex;justify-content:center;padding:16px 0 24px}
+.strip{width:216px;background:var(--paper);box-shadow:0 1px 2px rgba(20,20,20,.1),0 10px 30px rgba(20,20,20,.10);padding:14px 12px 16px;display:flex;flex-direction:column;gap:9px;color:#000;height:max-content}
+.strip .h{font-family:var(--display);font-weight:700;font-size:19px;line-height:1.05;text-align:center;letter-spacing:-.01em}
+.strip .rules{font-size:8.5px;line-height:1.35;border:1px solid #000;padding:5px 6px}
+.strip .rules b{display:block;font-size:8.5px;letter-spacing:.08em;margin-bottom:1px}
+.strip .foot{font-size:10px;text-align:center}
+.strip .code{font-family:var(--mono);font-size:8px;text-align:center;letter-spacing:.04em}
+.strip .tear{border-top:1px dashed #000;position:relative;margin:4px -12px 0}
+.strip .tear span{position:absolute;left:50%;top:-6px;transform:translateX(-50%);background:#fff;font-size:7px;padding:0 4px;font-family:var(--mono)}
+.sud{display:grid;grid-template-columns:repeat(9,1fr);border:2px solid #000;aspect-ratio:1}
+.sud span{border-right:1px solid #000;border-bottom:1px solid #000;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:13px}
+.sud span:nth-child(3n){border-right-width:2px}.sud span:nth-child(9n){border-right:none}
+.sud span:nth-child(n+19):nth-child(-n+27),.sud span:nth-child(n+46):nth-child(-n+54){border-bottom-width:2px}
+.sud span:nth-child(n+73){border-bottom:none}
+.sud.mini{width:96px;margin:0 auto;border-width:1.5px}
+.sud.mini span{font-size:6px;font-family:var(--body);font-weight:600;border-width:.5px}
+.sud.mini span:nth-child(3n){border-right-width:1.5px}
+.sud.mini span:nth-child(n+19):nth-child(-n+27),.sud.mini span:nth-child(n+46):nth-child(-n+54){border-bottom-width:1.5px}
+.ws{display:grid;border:1.5px solid #000;font-family:var(--mono);font-weight:600;font-size:12px;text-align:center;line-height:1.55}
+.ws.mini{font-size:5.4px;width:96px;margin:0 auto;line-height:1.5;border-width:1px}
+.ws i{font-style:normal}.ws.mini i.on{background:#000;color:#fff}
+.words{display:flex;flex-wrap:wrap;gap:3px 10px;font-size:10px;justify-content:center;text-transform:uppercase;letter-spacing:.04em}
+
+.panel{padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>label,.field>.lbl{font-size:12px;font-weight:600}
+.seg{display:flex;background:var(--desk);border-radius:10px;padding:3px;gap:2px}
+.seg button{flex:1;border:none;background:transparent;border-radius:8px;padding:7px 4px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;font-family:var(--body)}
+.seg button[aria-pressed="true"]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(20,20,20,.12)}
+input[type=text],textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:13px;background:var(--paper);color:var(--ink)}
+textarea{resize:vertical;min-height:62px;font-family:var(--body)}
+input:focus,textarea:focus{outline:2px solid var(--sel);outline-offset:-1px;border-color:transparent}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.check input{width:18px;height:18px;margin:1px 0 0;accent-color:var(--ink)}
+.check small{display:block;color:var(--muted);font-size:11px}
+.howto{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45}
+.howto summary{font-weight:600;cursor:pointer;font-size:13px}
+.howto p{margin:6px 0 0;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center}
+.inline .btn{flex:none}
+.small{font-size:11px;color:var(--muted)}
+.pill{font-family:var(--mono);font-size:11px;background:var(--sel-wash);color:var(--sel-ink);border-radius:6px;padding:2px 6px}
+
+.notes{background:var(--chrome);border:1px solid var(--line);border-radius:18px;padding:18px 22px;max-width:980px;margin:0 auto;width:100%}
+.notes h3{font-family:var(--display);margin:0 0 8px;font-size:18px}
+.notes ul{margin:0 0 14px;padding-left:18px;line-height:1.55;font-size:14px}
+.notes li{margin-bottom:6px}
+.notes table{border-collapse:collapse;font-size:13px;width:100%}
+.notes td,.notes th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.notes th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tablebox{overflow-x:auto;margin-bottom:14px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.board{width:340px}.phone{width:340px;height:720px}
+.prop{display:flex;flex-direction:column;gap:6px;max-width:980px;margin:0 auto;width:100%}
+.prop h2{font-family:var(--display);font-size:20px;margin:0;color:var(--ink);text-transform:none;letter-spacing:0}
+.prop p{margin:0;color:var(--muted);line-height:1.5;max-width:72ch}
+.tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--ink);color:var(--chrome);margin-right:6px;vertical-align:2px}
+.tag.alt{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.sec{display:flex;flex-direction:column;gap:8px}
+.hist{display:flex;gap:10px;align-items:center;padding:9px;border-radius:12px;background:var(--paper);border:1px solid var(--line)}
+.hist .mini{width:34px;height:46px;flex:none;background:#fff;border:1px solid var(--line);border-radius:3px;display:grid;place-items:center}
+.hist .txt{flex:1;min-width:0}.hist b{font-size:13px;display:block}.hist small{font-size:11px;color:var(--muted);display:block}
+.hist .acts{display:flex;flex-direction:column;gap:4px}
+.btn.sm{padding:6px 9px;font-size:12px;border-radius:9px}
+.qrrow{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:2px}
+.qrrow svg{width:58px;height:58px;flex:none}
+.qrrow span{font-size:8.5px;line-height:1.3;font-weight:600;max-width:90px}
+.banner{background:var(--sel-wash);color:var(--sel-ink);border-radius:12px;padding:10px 12px;font-size:12px;line-height:1.45}
+.banner b{display:block;font-size:13px}
+.numcard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.numcard .big{font-family:var(--mono);font-size:22px;font-weight:600;letter-spacing:.12em}
+.numcard p{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.scan{position:absolute;inset:auto 0 0 0;padding:10px 14px 14px;background:var(--paper);border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 24px rgba(20,20,20,.12);display:flex;flex-direction:column;gap:8px}
+.cmp td:first-child{font-weight:600;white-space:nowrap}
+</style>
+
+<div class="wrap">
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:980px;margin:0 auto;width:100%">
+    <h1>Getting a puzzle back</h1>
+    <p class="lede">Koden finns till för tre saker: skriva ut samma pussel igen, skriva ut facit i efterhand och ge någon annan samma pussel. I dag måste du hitta en knapp som inte ser ut som en knapp, minnas inställningarna och knappa in fyra tecken. Här är tre sätt att lösa samma behov utan att någon behöver förstå koder. A och B går att kombinera, och det är mitt förslag.</p>
+  </div>
+
+  <div class="prop">
+    <h2><span class="tag">A</span>Tidigare utskrifter</h2>
+    <p>Appen kommer ihåg varje pussel du skriver ut: sort, inställningar, rubrik, text och vilket pussel det blev. På pusselsidan finns en lista "Printed before" med en liten bild. Tryck <b>Print again</b> eller <b>Answers</b>. Ingen kod syns på skärmen och ingen kod behöver stå på lappen. Löser utskrift igen och facit i efterhand, på samma telefon.</p>
+  </div>
+  <div class="boards">
+    <div class="board">
+      <h2>A1 · Pusselsidan</h2>
+      <div class="phone"><header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Sudoku</b><small>Strip · 74 mm</small></span><span class="btn dark">Print</span></header>
+      <div class="scroll"><div class="panel">
+        <div class="field"><span class="lbl">Level</span><div class="seg"><button>Easy</button><button>Medium</button><button aria-pressed="true">Hard</button><button>Expert</button></div></div>
+        <div class="inline"><span class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>New puzzle</span><span class="small">Shuffles a new one with the same settings.</span></div>
+        <div class="field"><label>Heading</label><input type="text" id="a-head" value="Söndagssudoku"></div>
+        <label class="check"><input type="checkbox" id="a-rules"><span>Print the rules<small>A short how-to box above the puzzle.</small></span></label>
+        <div class="field"><span class="lbl">Answers</span><div class="seg"><button aria-pressed="true">None</button><button>Separate</button><button>At the bottom</button></div></div>
+        <div class="sec">
+          <span class="lab">Printed before</span>
+          <div class="hist"><span class="mini"><div class="sud mini" style="width:26px" data-sud="1"></div></span><span class="txt"><b>Söndagssudoku</b><small>Hard · today 18:40</small></span><span class="acts"><span class="btn sm">Print again</span><span class="btn sm">Answers</span></span></div>
+          <div class="hist"><span class="mini"><div class="sud mini" style="width:26px" data-sud="2"></div></span><span class="txt"><b>Sudoku</b><small>Medium · 1 Dec</small></span><span class="acts"><span class="btn sm">Print again</span><span class="btn sm">Answers</span></span></div>
+          <span class="small">The 20 latest per puzzle are kept on this phone. Tap a row to open it with its settings.</span>
+        </div>
+      </div></div></div>
+      <p class="hint">"Print again" och "Answers" går direkt till utskriftsskärmen. Att trycka på raden öppnar pusslet så att du kan ändra rubriken innan du skriver ut.</p>
+    </div>
+  </div>
+
+  <div class="prop">
+    <h2><span class="tag">B</span>QR-kod för facit på lappen</h2>
+    <p>En kryssruta <b>QR code for the answers</b>. Lappen får en liten QR-kod med texten "Scan for the answers". Den som skannar med mobilkameran kommer till appen med exakt samma pussel, och facit visas direkt, med inställningar och egen text inbakade. Löser facit för den som fått lappen och att dela pusslet med någon annan, utan app-kunskap och utan att knappa något. Det egna meddelandet ligger i länkens #-del, som aldrig skickas till servern.</p>
+  </div>
+  <div class="boards">
+    <div class="board">
+      <h2>B1 · Lappen</h2>
+      <div class="phone" style="background:var(--desk)"><div class="scroll" style="display:flex;justify-content:center;padding:18px 0">
+        <div class="strip" style="height:max-content">
+          <div class="h">Söndagssudoku</div>
+          <div class="sud" data-sud="1"></div>
+          <div class="qrrow"><svg viewBox="0 0 25 25" data-qr="1" aria-label="QR code" role="img"></svg><span>Scan for the answers<br><span style="font-weight:400">Skanna för facit</span></span></div>
+        </div>
+      </div></div>
+      <p class="hint">QR-koden är cirka 15 mm och tar inte bort något av pusslet. Ingen textkod och ingen inställningsrad behövs.</p>
+    </div>
+    <div class="board">
+      <h2>B2 · Efter skanning</h2>
+      <div class="phone"><header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Sudoku · answers</b><small>From a printed puzzle</small></span></header>
+      <div class="scroll"><div class="panel">
+        <div class="banner"><b>Answers for "Söndagssudoku"</b>Sudoku, Hard. Check your solution, print the answers, or print the same puzzle for yourself.</div>
+        <div style="background:#fff;padding:14px;border-radius:6px;border:1px solid var(--line)"><div class="sud" data-sud="1" data-full="1"></div></div>
+        <span class="btn dark">Print the answers</span>
+        <span class="btn">Print this puzzle</span>
+      </div></div></div>
+      <p class="hint">Funkar för den som fått lappen, även på en telefon som aldrig öppnat appen.</p>
+    </div>
+  </div>
+
+  <div class="prop">
+    <h2><span class="tag alt">C</span>Förklarad pusselkod</h2>
+    <p>Om du vill behålla koden: den får ett eget, tydligt kort med förklaring och en riktig knapp. På lappen står "Pussel nr KSEH" när du kryssat i det. Minsta ändringen, men du måste fortfarande hålla reda på inställningarna själv.</p>
+  </div>
+  <div class="boards">
+    <div class="board">
+      <h2>C1 · Kortet på pusselsidan</h2>
+      <div class="phone"><header class="bar"><span class="back"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></span><span class="ttl"><b>Sudoku</b><small>Strip · 74 mm</small></span><span class="btn dark">Print</span></header>
+      <div class="scroll"><div class="panel">
+        <div class="field"><span class="lbl">Level</span><div class="seg"><button>Easy</button><button>Medium</button><button aria-pressed="true">Hard</button><button>Expert</button></div></div>
+        <div class="numcard">
+          <span class="lab">Puzzle number</span>
+          <span class="big">KSEH</span>
+          <p>Every puzzle has a number. The same number with the same settings always gives the same puzzle, so you can print it again or print its answers later.</p>
+          <div class="inline"><span class="btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="2" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>New puzzle</span><span class="btn">Type a number…</span></div>
+          <label class="check"><input type="checkbox" id="c-print"><span>Print the number<small>"Pussel nr KSEH" at the bottom of the strip.</small></span></label>
+        </div>
+      </div></div></div>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h3>Jämförelse</h3>
+    <div class="tablebox"><table class="cmp">
+      <tr><th></th><th>Skriva ut igen</th><th>Facit i efterhand</th><th>Ge till någon annan</th><th>Arbete</th></tr>
+      <tr><td>A · Tidigare utskrifter</td><td>Ett tryck</td><td>Ett tryck</td><td>Nej</td><td>Medel: ny tabell i databasen, lista på sidan</td></tr>
+      <tr><td>B · QR för facit</td><td>Skanna lappen</td><td>Skanna lappen</td><td>Ja, skanna</td><td>Medel: QR-paket, länk som bär inställningarna, facit-vy</td></tr>
+      <tr><td>C · Förklarad kod</td><td>Knappa koden</td><td>Knappa koden</td><td>Ja, om inställningarna följer med</td><td>Liten</td></tr>
+    </table></div>
+    <h3>Mitt förslag: A + B</h3>
+    <ul>
+      <li>Koden försvinner från skärmen och från lappen. Den finns kvar inuti appen och i QR-länken.</li>
+      <li>"Print the puzzle code" ersätts av kryssrutan "QR code for the answers" (av från början). Med facit längst ner eller separat behövs ingen kod: facit hör ihop med pusslet genom rubriken och listan.</li>
+      <li>B kräver att telefonen som skannar har nät första gången (appen laddas från GitHub Pages); sedan fungerar den offline.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  var g=[5,3,0,0,7,0,0,0,0,6,0,0,1,9,5,0,0,0,0,9,8,0,0,0,0,6,0,8,0,0,0,6,0,0,0,3,4,0,0,8,0,3,0,0,1,7,0,0,0,2,0,0,0,6,0,6,0,0,0,0,2,8,0,0,0,0,4,1,9,0,0,5,0,0,0,0,8,0,0,7,9];
+  var s=[5,3,4,6,7,8,9,1,2,6,7,2,1,9,5,3,4,8,1,9,8,3,4,2,5,6,7,8,5,9,7,6,1,4,2,3,4,2,6,8,5,3,7,9,1,7,1,3,9,2,4,8,5,6,9,6,1,5,3,7,2,8,4,2,8,7,4,1,9,6,3,5,3,4,5,2,8,6,1,7,9];
+  document.querySelectorAll('[data-sud]').forEach(function(el){
+    var full=el.hasAttribute('data-full'),alt=el.getAttribute('data-sud')==='2',h='';
+    for(var i=0;i<81;i++){var v=full?s[i]:g[alt?80-i:i];h+='<span>'+(v||'')+'</span>';}
+    el.innerHTML=h;
+  });
+  var seed=7;function r(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+  document.querySelectorAll('[data-qr]').forEach(function(svg){
+    var p='';function finder(x,y){p+='M'+x+' '+y+'h7v7h-7zM'+(x+1)+' '+(y+1)+'v5h5v-5zM'+(x+2)+' '+(y+2)+'h3v3h-3z';}
+    finder(0,0);finder(18,0);finder(0,18);
+    for(var y=0;y<25;y++)for(var x=0;x<25;x++){var f=(x<8&&y<8)||(x>16&&y<8)||(x<8&&y>16);if(!f&&r()<.48)p+='M'+x+' '+y+'h1v1h-1z';}
+    svg.innerHTML='<path fill="#000" fill-rule="evenodd" d="'+p+'"/>';
+  });
+})();
+</script>

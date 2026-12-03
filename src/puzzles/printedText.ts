@@ -4,7 +4,7 @@ import type { PrintLocale } from './types';
 export interface PrintedText {
   howToPlay: string;
   answers: string;
-  puzzle: string;
+  scanForAnswers: string;
   /** Heading of a separate answers strip. */
   answersHeading: string;
 }
@@ -13,10 +13,15 @@ const TEXT: Record<PrintLocale, PrintedText> = {
   sv: {
     howToPlay: 'SÅ HÄR SPELAR DU',
     answers: 'FACIT',
-    puzzle: 'PUSSEL',
+    scanForAnswers: 'Skanna för facit',
     answersHeading: 'Facit',
   },
-  en: { howToPlay: 'HOW TO PLAY', answers: 'ANSWERS', puzzle: 'PUZZLE', answersHeading: 'Answers' },
+  en: {
+    howToPlay: 'HOW TO PLAY',
+    answers: 'ANSWERS',
+    scanForAnswers: 'Scan for the answers',
+    answersHeading: 'Answers',
+  },
 };
 
 export function printedText(locale: PrintLocale): PrintedText {

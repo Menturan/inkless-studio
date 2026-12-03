@@ -15,6 +15,7 @@ const ROW: PuzzleRow = {
   printRules: true,
   answers: 'separate',
   code: 'ab12',
+  answersQr: false,
   printSettings: { darkness: 3, mode: '1bpp' },
 };
 
@@ -26,6 +27,13 @@ describe('puzzle rows', () => {
   it('saves and reads a row back', async () => {
     await savePuzzleRow(ROW);
     expect(await getPuzzleRow('sudoku')).toEqual(ROW);
+  });
+
+  it('reads a row stored before the QR option as answersQr false, keeping the rest', async () => {
+    const old: Record<string, unknown> = { ...ROW, answersQr: true };
+    delete old.answersQr;
+    await db.puzzles.put(old);
+    expect(await getPuzzleRow('sudoku')).toEqual({ ...ROW, answersQr: false });
   });
 
   it('reads a broken row as undefined', async () => {

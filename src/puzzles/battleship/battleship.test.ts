@@ -93,6 +93,7 @@ describe('battleship', () => {
       printableWidthDots: 384,
       dotsPerMm: 8,
       part: 'puzzle',
+      answersLink: null,
     });
     expect(documentContentSchema.safeParse(result.content).success).toBe(true);
     expect(result.content.elements.length).toBeLessThanOrEqual(500);

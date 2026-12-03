@@ -188,6 +188,7 @@ describe('dot-to-dot kind', () => {
           printableWidthDots: 384,
           dotsPerMm: 8,
           part: 'puzzle',
+          answersLink: null,
         });
         expect(documentContentSchema.safeParse(result.content).success).toBe(true);
         most = Math.max(most, result.content.elements.length);

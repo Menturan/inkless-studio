@@ -1,14 +1,15 @@
 /**
- * Stacks heading, rules, the puzzle, footer, code line and answers into a strip design
+ * Stacks heading, rules, the puzzle, footer, the QR code for the answers and the answers into a strip design
  * (spec: docs/design/puzzles.md, "Composing the strip").
  */
+import { DEFAULT_QR_STYLE } from '../features/qr/defaults';
+import { estimateModuleCount } from '../features/qr/scannability';
 import { DEFAULT_PRINT_SETTINGS, SCHEMA_VERSION } from '../document/schema';
 import type { DocElement } from '../document/schema';
 import { seedFor } from './code';
 import {
   FONT_BODY,
   FONT_DISPLAY,
-  FONT_MONO,
   THIN_LINE,
   estimateTextHeight,
   horizontalExtent,
@@ -35,7 +36,10 @@ const RULES_TITLE_SIZE = 18;
 const RULES_PADDING = 10;
 /** Average glyph width of the rules text (regular body font), in em; measured on the printed rules. */
 const RULES_GLYPH_WIDTH = 0.54;
-const CODE_SIZE = 18;
+const LABEL_SIZE = 18;
+const QR_DOTS_PER_MODULE = 3;
+const QR_CAPTION_SIZE = 20;
+const QR_GAP = 10;
 const ANSWERS_SCALE = 0.5;
 
 interface Section {
@@ -43,31 +47,58 @@ interface Section {
   height: number;
 }
 
-function codeLine(
-  context: LayoutContext,
-  locale: PrintLocale,
-  label: string,
-  code: string,
-): Section {
-  const puzzleWord = printedText(locale).puzzle;
-  const text =
-    label === '' ? `${puzzleWord} ${code}` : `${label.toUpperCase()} · ${puzzleWord} ${code}`;
-  return {
-    height: Math.ceil(CODE_SIZE * 1.2),
+/** Share of the font size an average bold glyph of the QR caption takes; errs a little wide. */
+const QR_CAPTION_GLYPH = 0.62;
+
+/** A QR code with its caption to the right, vertically centred; the row is centred as a whole. */
+function answersQrRow(context: LayoutContext, locale: PrintLocale, link: string): Section {
+  const size =
+    (estimateModuleCount(link, DEFAULT_QR_STYLE.errorCorrection) + 2 * DEFAULT_QR_STYLE.margin) *
+    QR_DOTS_PER_MODULE;
+  const caption = printedText(locale).scanForAnswers;
+  const available = Math.max(QR_CAPTION_SIZE, context.width - size - QR_GAP);
+  const captionWidth = Math.min(
+    available,
+    Math.ceil(caption.length * QR_CAPTION_SIZE * QR_CAPTION_GLYPH),
+  );
+  const captionHeight = estimateTextHeight(
+    caption,
+    QR_CAPTION_SIZE,
+    captionWidth,
+    1.2,
+    QR_CAPTION_GLYPH,
+  );
+  const height = Math.max(size, captionHeight);
+  const row: Block = {
+    height,
     elements: [
-      textElement(context, {
+      {
+        type: 'qr',
+        id: context.newId(),
+        name: 'Answers QR',
         x: 0,
-        y: 0,
-        width: context.width,
-        text,
-        fontSize: CODE_SIZE,
-        fontFamily: FONT_MONO,
+        y: Math.floor((height - size) / 2),
+        rotation: 0,
+        locked: false,
+        hidden: false,
+        content: { kind: 'url', url: link },
+        style: DEFAULT_QR_STYLE,
+        size,
+      },
+      textElement(context, {
+        x: size + QR_GAP,
+        y: Math.floor((height - captionHeight) / 2),
+        width: captionWidth,
+        text: caption,
+        fontSize: QR_CAPTION_SIZE,
+        fontFamily: FONT_BODY,
         fontStyle: 'bold',
-        align: 'center',
-        name: 'Code',
+        name: 'Answers QR caption',
       }),
     ],
   };
+  const placed = centred(row, context.width);
+  return { elements: placed.elements, height };
 }
 
 function centredText(
@@ -161,7 +192,6 @@ export function composePuzzle(input: ComposeInput): ComposedPuzzle {
   const locale = context.locale;
   const text = printedText(locale);
   const build = puzzle.build(input.settings, createRandom(seedFor(puzzle.kind, code)), context);
-  const label = build.label;
 
   const sections: Section[] = [];
   if (input.part === 'answers') {
@@ -173,7 +203,6 @@ export function composePuzzle(input: ComposeInput): ComposedPuzzle {
         centredText(context, input.heading, SMALL_HEADING_SIZE, FONT_BODY, 'Puzzle heading', false),
       );
     }
-    sections.push(codeLine(context, locale, label, code));
     if (build.answers !== null) {
       const answers = centred(build.answers, context.width);
       sections.push({ elements: answers.elements, height: answers.height });
@@ -192,9 +221,11 @@ export function composePuzzle(input: ComposeInput): ComposedPuzzle {
     if (input.footer.trim() !== '') {
       sections.push(centredText(context, input.footer, BODY_SIZE, FONT_BODY, 'Footer', false));
     }
-    sections.push(codeLine(context, locale, label, code));
+    if (input.answersLink !== null && puzzle.hasAnswers && input.answers !== 'bottom') {
+      sections.push(answersQrRow(context, locale, input.answersLink));
+    }
     if (input.answers === 'bottom' && puzzle.hasAnswers && build.answers !== null) {
-      const labelHeight = Math.ceil(CODE_SIZE * 1.2);
+      const labelHeight = Math.ceil(LABEL_SIZE * 1.2);
       const small = centred(scaleBlock(build.answers, ANSWERS_SCALE), context.width);
       sections.push({
         height: 2 + 6 + labelHeight + 6 + small.height,
@@ -213,7 +244,7 @@ export function composePuzzle(input: ComposeInput): ComposedPuzzle {
             y: 8,
             width: context.width,
             text: text.answers,
-            fontSize: CODE_SIZE,
+            fontSize: LABEL_SIZE,
             fontFamily: FONT_DISPLAY,
             fontStyle: 'bold',
             letterSpacing: 1,
@@ -247,6 +278,7 @@ export function composePuzzle(input: ComposeInput): ComposedPuzzle {
       printSettings: DEFAULT_PRINT_SETTINGS,
     },
     notes: build.notes,
+    label: build.label,
     lengthMm: lengthDots / dotsPerMm,
   };
 }

@@ -158,6 +158,7 @@ describe.each(SYMBOL_SETS)('secret code, %s', (symbols) => {
         printableWidthDots: 384,
         dotsPerMm: 8,
         part,
+        answersLink: null,
       });
       expect(documentContentSchema.safeParse(result.content).success).toBe(true);
       expect(result.content.elements.length).toBeLessThanOrEqual(500);

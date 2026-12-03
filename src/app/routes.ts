@@ -28,3 +28,7 @@ export function puzzlePrintPath(kind: string, part: 'puzzle' | 'answers'): strin
   const base = `${puzzlePath(kind)}/print`;
   return part === 'answers' ? `${base}?part=answers` : base;
 }
+
+export function puzzleAnswersPath(kind: string): string {
+  return `${puzzlePath(kind)}/answers`;
+}

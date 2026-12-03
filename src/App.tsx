@@ -21,6 +21,11 @@ const PuzzlesPage = lazy(() =>
 const PuzzlePage = lazy(() =>
   import('./app/puzzles/PuzzlePage').then((module) => ({ default: module.PuzzlePage })),
 );
+const PuzzleAnswersRoute = lazy(() =>
+  import('./app/puzzles/PuzzleAnswersRoute').then((module) => ({
+    default: module.PuzzleAnswersRoute,
+  })),
+);
 const PuzzlePrintRoute = lazy(() =>
   import('./app/puzzles/PuzzlePrintRoute').then((module) => ({ default: module.PuzzlePrintRoute })),
 );
@@ -56,6 +61,7 @@ function AppRoutes() {
         <Route path="/settings/rolls/:id" element={<RollEditorPage />} />
         <Route path={ROUTES.puzzles} element={<PuzzlesPage />} />
         <Route path="/puzzles/:kind" element={<PuzzlePage />} />
+        <Route path="/puzzles/:kind/answers" element={<PuzzleAnswersRoute />} />
         <Route path="/puzzles/:kind/print" element={<PuzzlePrintRoute />} />
         <Route path={ROUTES.share} element={<SharePage />} />
         <Route path="*" element={<Navigate to={ROUTES.home} replace />} />

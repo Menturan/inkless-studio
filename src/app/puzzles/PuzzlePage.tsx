@@ -10,7 +10,6 @@ import { geometryFor } from '../print/buildPrintJob';
 import { usePrinterStore } from '../printer/printerStore';
 import { puzzlePrintPath, ROUTES } from '../routes';
 import { availablePuzzle, type AvailablePuzzle } from './availablePuzzles';
-import { CodeModal } from './CodeModal';
 import { composeRow } from './composeForPage';
 import { defaultPuzzleRow } from './defaultPuzzleRow';
 import styles from './PuzzlePage.module.css';
@@ -60,7 +59,6 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
   const setPending = usePuzzlePrintStore((store) => store.setPending);
   const form = usePuzzleForm(puzzle, initial, stored);
   const { row } = form;
-  const [pickingCode, setPickingCode] = useState(false);
   const geometry = geometryFor(connection);
   const { printableWidthDots, dotsPerMm } = geometry;
 
@@ -120,26 +118,12 @@ function PuzzleEditor({ entry, initial, stored }: PuzzleEditorProps) {
             error={composition.error}
             onChange={form.change}
             onNewPuzzle={form.newPuzzle}
-            onEditCode={() => {
-              setPickingCode(true);
-            }}
             onPrintAnswers={() => {
               print('answers');
             }}
           />
         </div>
       </div>
-      <CodeModal
-        opened={pickingCode}
-        currentCode={row.code}
-        onClose={() => {
-          setPickingCode(false);
-        }}
-        onSubmit={(code) => {
-          setPickingCode(false);
-          form.change({ code });
-        }}
-      />
     </div>
   );
 }

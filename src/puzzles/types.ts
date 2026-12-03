@@ -4,7 +4,7 @@
  *
  * A puzzle kind is pure: from its settings, a seed and a layout context it builds blocks of
  * ordinary document elements. The composer (`compose.ts`) stacks heading, rules, the puzzle,
- * footer, code line and answers into a strip `DocumentContent`, which prints through the normal
+ * footer, the QR code for the answers and answers into a strip `DocumentContent`, which prints through the normal
  * pipeline. Nothing here touches React, storage or the DOM.
  */
 import type { DocElement, DocumentContent } from '../document/schema';
@@ -65,7 +65,7 @@ export interface PuzzleBuild {
   puzzle: Block;
   /** The solution drawn at full size; the composer scales it down for "at the bottom". `null` when the kind has no answers. */
   answers: Block | null;
-  /** Printed before the code, upper case by the composer, e.g. "Medium", "10 × 10". May be empty. */
+  /** Short description of the settings, e.g. "Medium", "10 × 10". May be empty. */
   label: string;
   /** Shown under the settings, e.g. "6 of 8 words fit. Pick a bigger grid or fewer words." (English UI text). */
   notes: string[];
@@ -136,11 +136,15 @@ export interface ComposeInput {
   printableWidthDots: number;
   dotsPerMm: number;
   part: 'puzzle' | 'answers';
+  /** The app link the QR code for the answers holds; `null` for no QR code. Used by the puzzle part only. */
+  answersLink: string | null;
 }
 
 export interface ComposedPuzzle {
   /** A strip design, valid against `documentContentSchema`. */
   content: DocumentContent;
   notes: string[];
+  /** The build's short settings description (may be empty). */
+  label: string;
   lengthMm: number;
 }

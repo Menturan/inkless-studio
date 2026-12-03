@@ -38,7 +38,7 @@ src/app/puzzles/
 
 - A code is 4 characters from `23456789ABCDEFGHJKLMNPQRSTUVWXYZ` (no 0/O/1/I). It maps to an integer seed; the seed starts a seeded PRNG (prefer an established package such as `pure-rand`, ADR-07).
 - The same kind, settings, code and print locale always give the same puzzle (in the same app version). "New puzzle" draws a random code with `crypto.getRandomValues`.
-- Tapping the code opens a small dialog to type a code (validated, upper-cased).
+- The code is not shown on screen or printed (see "Getting a puzzle back" below).
 
 ### Composing the strip (`compose.ts`)
 
@@ -49,10 +49,10 @@ Puzzle part, top to bottom, with even spacing (about 2.5 mm) and side margins of
 2. Rules box (if ticked): thin border, "HOW TO PLAY"/"SÅ HÄR SPELAR DU" in small caps-style bold, then the rules text, small.
 3. The puzzle block, centred horizontally.
 4. Footer (if not empty): body font, centred.
-5. Code line: `LABEL · PUZZLE K7Q2` (`PUSSEL` in Swedish), mono, small, centred.
+5. QR code for the answers, when chosen (see "Getting a puzzle back" below).
 6. Answers at the bottom (if chosen and the kind has answers): a dashed tear line with "ANSWERS"/"FACIT", then the answers block scaled to about half width, centred.
 
-Answers part (Separate): heading "Answers"/"Facit" + the heading text in smaller type if any, the code line, then the answers block at full size.
+Answers part (Separate): heading "Answers"/"Facit" + the heading text in smaller type if any, then the answers block at full size.
 
 The strip length is the content height plus a 4 mm bottom margin, rounded up to whole dots. Fonts: only precached print fonts from `src/fonts/catalogue.ts` (a bold display face for headings and grid digits, a readable body face, a mono face for codes and letter grids). The result must parse with `documentContentSchema` (at most 500 elements). Arbitrary paths (maze walls, loops, outlines, round mazes) can be drawn with one `symbol` element whose `paths` hold SVG path data (stroke mode); split long data across several path strings.
 
@@ -62,7 +62,7 @@ All sizes in dots, all positions whole or half dots so 1-bit lines stay crisp. L
 
 As in mockup board 3 and 4: header with back (to `/puzzles`), name, strip length in mm, and Print. The preview on top is the real 1-bit print: compose → `renderPrintPage` (`src/app/print/buildPrintJob.ts`) → `rasterToRgba` → canvas, scaled to fit the width, with the striped paper edges beside it; it scrolls on its own. Re-render debounced (about 250 ms) after any change; show the previous preview while rendering. On desktop (`DESKTOP_QUERY`) the settings sit in a side panel.
 
-Settings panel order: the kind's own controls (from `panels/<Kind>Panel.tsx`), "New puzzle" + code, Heading, Text at the bottom, Print the rules, Answers (segmented; with Separate a "Print answers" button below it), notes from `PuzzleBuild.notes`, "How to play" (collapsible).
+Settings panel order: the kind's own controls (from `panels/<Kind>Panel.tsx`), "New puzzle", Heading, Text at the bottom, Print the rules, Answers (segmented; with Separate a "Print answers" button below it), "QR code for the answers", notes from `PuzzleBuild.notes`, "Printed before", "How to play" (collapsible).
 
 Print: the composed `DocumentContent` goes into an in-memory store and the app navigates to `/puzzles/:kind/print` (or `?part=answers`). That route shows the existing print screen for that content; if the store is empty (after a reload) it redirects to `/puzzles/:kind`. The print screen is refactored so it takes a `DocumentContent`, where to go back to, and how to remember print settings (designs: in the project, as today; puzzles: in the puzzle's stored row).
 
@@ -110,3 +110,22 @@ Original, hand-written lists (no copied puzzle content), child-friendly. Swedish
 - Components: chooser filter, page settings change the composed content, answers mode, rules toggle, code dialog, print navigation, redirect when the store is empty.
 - Playwright: Home → Puzzles → Sudoku → Print with the simulated printer.
 - Tests run on the pinned clock (`TEST_NOW`); never use the real time.
+
+## Getting a puzzle back (agreed 2026-12-03)
+
+Approved mockup: `docs/design/mockup/puzzle-code/index.html`, proposals A and B. The four-character code stays inside the app (it still seeds the generator) but is no longer shown on screen or printed. This replaces the code line and the code button described above.
+
+### B · QR code for the answers
+
+- Composer: the code line is removed from both parts. The answers part is the "Answers"/"Facit" heading, the puzzle heading if any, then the answers. The tear line label stays "ANSWERS"/"FACIT".
+- New `ComposeInput.answersLink: string | null`. When it is not null, the part is `'puzzle'`, the kind has answers and `answers !== 'bottom'`, the composer puts a QR row where the code line was (after the footer): one `qr` document element (content `{ kind: 'url', url }`, `DEFAULT_QR_STYLE` with error correction M and margin 2) and, to its right, vertically centred, "Scan for the answers" / "Skanna för facit" (body font, bold, about 20 dots). The row is centred as a whole. QR size is exactly 3 dots per module: `(estimateModuleCount(link, 'M') + 2 * 2) * 3` dots, so the modules print crisp.
+- The link (built in the app, not in `src/puzzles`): `${location.origin}${import.meta.env.BASE_URL}#/puzzles/<kind>/answers?p=<payload>`, payload = base64url (no padding) of UTF-8 JSON `{ v: 1, c: code, l: locale, h: heading, s: settings }` (`h` left out when empty). The locale is the print locale input (`deviceLocale`) at compose time, because some kinds print differently per locale. If the link needs a QR version above 13 at level M, there is no QR: the link is null and the notes get "Too much text for a QR code. Shorten your own text or words to get one."
+- Puzzle row: new `answersQr: boolean` (missing in old rows → false). Settings panel: a checkbox "QR code for the answers", description "Scan the strip with a phone camera to see the answers.", directly under the Answers control, shown only when the kind has answers and Answers is None or Separate.
+- New route `/puzzles/:kind/answers?p=…` (lazy): parses the payload with zod (unknown kind, bad base64 or JSON, bad code → a friendly message "This QR code is not from a puzzle this app can open." and a link to Puzzles; settings re-parsed by the kind's own schema). It shows a header (back to `/puzzles`, title "<Name> · answers", subtitle "From a printed puzzle"), a blue info banner "Answers for "<heading>"" + "<Name>, <label>. Check your solution, print the answers, or print the same puzzle for yourself." (label left out when empty), the answers part rendered with the same live 1-bit preview as the puzzle page, and two buttons: "Print the answers" (dark) and "Print this puzzle" (prints the puzzle part with the same heading, no QR, no footer, no rules unless the kind prints rules by default). Both go through the print store and the existing print route, whose back link returns to this answers page.
+
+### A · Printed before
+
+- Every successful print of a puzzle (either part) is recorded in a new Dexie table (database version 3) `puzzleHistory`, `++id, kind, printedAt`. A row is a snapshot of everything needed to compose it again: `{ id, kind, printedAt (ISO), label, settings, heading, footer, printRules, answers, answersQr, code, locale }`, parsed with zod on read (broken rows skipped). The same kind + code + settings + heading + footer updates the existing row's `printedAt` (and other fields) instead of adding one. At most 20 rows per kind; the oldest go.
+- The print screen gets an optional `onPrinted()` called after a print succeeds; the puzzle print route records the snapshot the pending print carries. Designs are not affected.
+- Puzzle page, at the end of the settings panel (before "How to play"): "Printed before" (section label) and up to 20 rows, newest first: the kind's chooser thumbnail, the heading (or the puzzle's name when empty) in bold, "<label> · <when>" small (when: "today 18:40", "yesterday 09:12", else "1 Dec" / "1 Dec 2025" outside the current year, in English), and buttons "Print again" and "Answers" (Answers only when the kind has answers). The buttons compose from the snapshot and go straight to the print screen. Tapping the row (outside the buttons) loads the snapshot into the page: settings, heading, footer, printRules, answers, answersQr and code are written to the puzzle row, and the page scrolls to the top. Hidden when there is nothing yet. Under the list a small line: "The 20 latest are kept on this phone."
+- Settings panel: the code button and `CodeModal` are removed. "New puzzle" stays, with a small description beside or under it: "Shuffles a new one with the same settings."

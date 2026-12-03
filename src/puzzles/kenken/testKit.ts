@@ -63,6 +63,7 @@ export function composeFor(
     printableWidthDots: 384,
     dotsPerMm: 8,
     part: 'puzzle',
+    answersLink: null,
     ...patch,
   });
 }

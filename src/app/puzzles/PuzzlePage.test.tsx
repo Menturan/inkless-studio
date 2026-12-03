@@ -33,6 +33,7 @@ const STORED: PuzzleRow = {
   printRules: true,
   answers: 'bottom',
   code: 'K7Q2',
+  answersQr: false,
   printSettings: { darkness: 4, mode: '4bpp' },
 };
 
@@ -51,10 +52,19 @@ describe('PuzzlePage', () => {
 
   it('keeps the first code in storage so it survives leaving the page', async () => {
     show();
-    const pill = await screen.findByRole('button', { name: /^Puzzle code/ });
+    await screen.findByLabelText('Heading');
     await waitFor(async () => {
-      expect((await getPuzzleRow('sudoku'))?.code).toBe(pill.textContent.replace(/^Puzzle/, ''));
+      expect((await getPuzzleRow('sudoku'))?.code).toMatch(/^[2-9A-HJ-NP-Z]{4}$/);
     });
+  });
+
+  it('shows no puzzle code and explains New puzzle', async () => {
+    await savePuzzleRow(STORED);
+    show();
+    expect(await screen.findByLabelText('Heading')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Puzzle code/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('K7Q2')).not.toBeInTheDocument();
+    expect(screen.getByText('Shuffles a new one with the same settings.')).toBeInTheDocument();
   });
 
   it('uses the stored row', async () => {
@@ -65,7 +75,6 @@ describe('PuzzlePage', () => {
     expect(screen.getByRole('checkbox', { name: 'Print the rules' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'At the bottom' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Hard' })).toBeChecked();
-    expect(screen.getByRole('button', { name: /^Puzzle code K7Q2/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Print answers' })).not.toBeInTheDocument();
   });
 
@@ -73,9 +82,11 @@ describe('PuzzlePage', () => {
     await savePuzzleRow({ ...STORED, settings: { level: 'easy' } });
     const user = userEvent.setup();
     show();
+    await screen.findByLabelText('Heading');
+    const before = await previewText();
     await user.click(await screen.findByRole('radio', { name: 'Expert' }));
     await waitFor(async () => {
-      expect(await previewText()).toContain('EXPERT');
+      expect(await previewText()).not.toBe(before);
     });
     expect((await getPuzzleRow('sudoku'))?.settings).toEqual({ level: 'expert' });
   });
@@ -106,21 +117,62 @@ describe('PuzzlePage', () => {
     expect(screen.getByText('No answers are printed.')).toBeInTheDocument();
   });
 
-  it('validates a typed puzzle code and uses it', async () => {
+  it('shows the QR checkbox for Separate and None answers only, and stores it', async () => {
     const user = userEvent.setup();
     show();
-    await user.click(await screen.findByRole('button', { name: /^Puzzle code/ }));
-    const field = await screen.findByLabelText('Puzzle code');
-    await user.type(field, 'ab0');
-    await user.click(screen.getByRole('button', { name: 'Use code' }));
-    expect(screen.getByText(/A code has 4 letters or digits/)).toBeInTheDocument();
-    await user.clear(field);
-    await user.type(field, 'k7q2');
-    await user.click(screen.getByRole('button', { name: 'Use code' }));
-    expect(await screen.findByRole('button', { name: /^Puzzle code K7Q2/ })).toBeInTheDocument();
+    const box = await screen.findByRole('checkbox', { name: 'QR code for the answers' });
+    expect(box).not.toBeChecked();
+    expect(
+      screen.getByText('Scan the strip with a phone camera to see the answers.'),
+    ).toBeInTheDocument();
+    await user.click(box);
     await waitFor(async () => {
-      expect((await getPuzzleRow('sudoku'))?.code).toBe('K7Q2');
+      expect((await getPuzzleRow('sudoku'))?.answersQr).toBe(true);
     });
+    await user.click(screen.getByRole('radio', { name: 'None' }));
+    expect(screen.getByRole('checkbox', { name: 'QR code for the answers' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'At the bottom' }));
+    expect(
+      screen.queryByRole('checkbox', { name: 'QR code for the answers' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('puts the QR code on the preview and on the printed strip when ticked', async () => {
+    await savePuzzleRow({ ...STORED, answers: 'separate', answersQr: true });
+    const user = userEvent.setup();
+    show();
+    await waitFor(async () => {
+      expect(await previewText()).toContain('Scan for the answers');
+    });
+    await user.click(await screen.findByRole('button', { name: 'Print' }));
+    const pending = usePuzzlePrintStore.getState().pending;
+    expect(pending?.content.elements.some((e) => e.type === 'qr')).toBe(true);
+  });
+
+  it('leaves the QR code out of the answers strip', async () => {
+    await savePuzzleRow({ ...STORED, answers: 'separate', answersQr: true });
+    const user = userEvent.setup();
+    show();
+    await user.click(await screen.findByRole('button', { name: 'Print answers' }));
+    const pending = usePuzzlePrintStore.getState().pending;
+    expect(pending?.content.elements.some((e) => e.type === 'qr')).toBe(false);
+  });
+
+  it('says so when the link is too long for a QR code', async () => {
+    await savePuzzleRow({
+      ...STORED,
+      kind: 'secret-code',
+      answers: 'separate',
+      answersQr: true,
+      heading: 'x'.repeat(400),
+      settings: { message: 'HEJ', symbols: 'shapes' },
+    });
+    renderScreen(<PuzzlePage />, { path: PATH, route: '/puzzles/secret-code' });
+    expect(
+      await screen.findByText(
+        'Too much text for a QR code. Shorten your own text or words to get one.',
+      ),
+    ).toBeInTheDocument();
   });
 
   it('draws a new code for New puzzle', async () => {

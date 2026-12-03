@@ -51,4 +51,24 @@ describe('PuzzlePrintRoute', () => {
       ),
     ).toBeInTheDocument();
   });
+
+  it('goes back to the page the print was started from when there is one', async () => {
+    usePuzzlePrintStore.setState({
+      pending: {
+        kind: 'sudoku',
+        part: 'answers',
+        content: CONTENT,
+        backTo: '/puzzles/sudoku/answers?p=abc',
+      },
+    });
+    renderScreen(<PuzzlePrintRoute />, {
+      path: PATH,
+      route: '/puzzles/sudoku/print?part=answers',
+    });
+    expect(
+      await screen.findByText(
+        'print screen for Sudoku K7Q2 / Back to the answers / /puzzles/sudoku/answers?p=abc',
+      ),
+    ).toBeInTheDocument();
+  });
 });

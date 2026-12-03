@@ -7,7 +7,6 @@ import {
   Stack,
   Text,
   TextInput,
-  UnstyledButton,
 } from '@mantine/core';
 import { IconRefresh } from '@tabler/icons-react';
 import { SURFACES } from '../../theme';
@@ -25,7 +24,6 @@ interface PuzzleSettingsProps {
   error: string | null;
   onChange: (patch: PuzzleChange, options?: { debounce: boolean }) => void;
   onNewPuzzle: () => void;
-  onEditCode: () => void;
   onPrintAnswers: () => void;
 }
 
@@ -57,7 +55,6 @@ export function PuzzleSettings({
   error,
   onChange,
   onNewPuzzle,
-  onEditCode,
   onPrintAnswers,
 }: PuzzleSettingsProps) {
   const { puzzle, ui } = entry;
@@ -80,28 +77,9 @@ export function PuzzleSettings({
         >
           New puzzle
         </Button>
-        <UnstyledButton
-          aria-label={`Puzzle code ${row.code}, tap to enter another`}
-          onClick={onEditCode}
-          style={{ minHeight: 44, display: 'flex', alignItems: 'center', gap: 6 }}
-        >
-          <Text size="xs" c={SURFACES.muted} component="span">
-            Puzzle
-          </Text>
-          <Text
-            component="span"
-            ff="monospace"
-            fz={11}
-            style={{
-              background: '#EEF1FD',
-              color: '#1F37B0',
-              borderRadius: 6,
-              padding: '2px 6px',
-            }}
-          >
-            {row.code}
-          </Text>
-        </UnstyledButton>
+        <Text size="xs" c={SURFACES.muted} style={{ flex: 1, minWidth: 0 }}>
+          Shuffles a new one with the same settings.
+        </Text>
       </Group>
 
       <TextInput
@@ -150,6 +128,18 @@ export function PuzzleSettings({
             </Button>
           )}
         </Stack>
+      )}
+
+      {puzzle.hasAnswers && row.answers !== 'bottom' && (
+        <Checkbox
+          label="QR code for the answers"
+          description="Scan the strip with a phone camera to see the answers."
+          color="ink.9"
+          checked={row.answersQr}
+          onChange={(event) => {
+            onChange({ answersQr: event.currentTarget.checked });
+          }}
+        />
       )}
 
       {error !== null && (

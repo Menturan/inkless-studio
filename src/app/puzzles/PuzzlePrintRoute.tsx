@@ -32,8 +32,8 @@ export function PuzzlePrintRoute() {
   return (
     <PrintScreen
       design={pending.content}
-      backTo={puzzlePath(kind)}
-      backLabel="Back to the puzzle"
+      backTo={pending.backTo ?? puzzlePath(kind)}
+      backLabel={pending.backTo === undefined ? 'Back to the puzzle' : 'Back to the answers'}
       initialPrintSettings={{ ...stored.printSettings, copies: 1 }}
       onRemember={(patch) => {
         const { darkness = stored.printSettings.darkness, mode = stored.printSettings.mode } =

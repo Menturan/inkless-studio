@@ -25,6 +25,7 @@ export function defaultPuzzleRow(puzzle: AnyPuzzle): PuzzleRow {
     footer: '',
     printRules: puzzle.rulesPrintedByDefault,
     answers: puzzle.hasAnswers ? 'separate' : 'none',
+    answersQr: false,
     code: newPuzzleCode(),
     printSettings: { darkness: 3, mode: '1bpp' },
   };

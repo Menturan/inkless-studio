@@ -5,6 +5,8 @@ export interface PendingPuzzlePrint {
   kind: string;
   part: 'puzzle' | 'answers';
   content: DocumentContent;
+  /** Where the print screen's back link goes instead of the puzzle page. */
+  backTo?: string;
 }
 
 interface PuzzlePrintStore {

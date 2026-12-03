@@ -122,6 +122,7 @@ describe('slitherlink definition', () => {
 
   it('composes into a valid strip with answers at the bottom and shows the loop in the answers', () => {
     const base = {
+      answersLink: null,
       puzzle: slitherlink,
       settings: { size: '8x10', level: 'easy' },
       code: 'K7Q2',

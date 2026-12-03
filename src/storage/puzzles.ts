@@ -10,6 +10,8 @@ export const puzzleRowSchema = z.object({
   printRules: z.boolean(),
   answers: z.enum(['none', 'separate', 'bottom']),
   code: z.string(),
+  /** Rows stored before the QR code existed read as false. */
+  answersQr: z.boolean().catch(false),
   printSettings: z.object({
     darkness: z.number().int().min(1).max(5),
     mode: z.enum(['1bpp', '4bpp']),

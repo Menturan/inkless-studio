@@ -112,6 +112,7 @@ describe('star battle definition', () => {
 
   it('composes into a valid strip with answers at the bottom and as a separate part', () => {
     const base = {
+      answersLink: null,
       puzzle: starBattle,
       settings: { size: 10 },
       code: 'K7Q2',

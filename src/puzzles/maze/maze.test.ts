@@ -218,6 +218,7 @@ describe.each(LARGEST)('maze %o', (settings) => {
 
   it('composes into a valid strip of at most 500 elements, answers at the bottom', () => {
     const base = {
+      answersLink: null,
       puzzle: maze,
       settings,
       code: 'K7Q2',
