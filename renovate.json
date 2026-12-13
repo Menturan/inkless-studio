@@ -1,0 +1,46 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Conservative updates: a new version must be 7 days old before it is proposed, nothing is merged automatically. See ADR-29.",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigestsToSemver"],
+  "timezone": "Europe/Stockholm",
+  "schedule": ["before 6am on monday"],
+  "semanticCommits": "enabled",
+  "minimumReleaseAge": "7 days",
+  "internalChecksFilter": "strict",
+  "rangeStrategy": "bump",
+  "automerge": false,
+  "lockFileMaintenance": { "enabled": false },
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "enabled": true,
+    "minimumReleaseAge": null,
+    "automerge": false,
+    "labels": ["security"]
+  },
+  "packageRules": [
+    {
+      "description": "Minor and patch for npm in one PR; majors get their own PRs.",
+      "matchManagers": ["npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "npm minor and patch"
+    },
+    {
+      "description": "The self-hosted fonts are data, not API: one PR for all Fontsource majors.",
+      "matchPackageNames": ["@fontsource/**", "@fontsource-variable/**"],
+      "matchUpdateTypes": ["major"],
+      "groupName": "Fontsource major"
+    },
+    {
+      "description": "GitHub Actions stay pinned to a commit SHA with a version comment.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "GitHub Actions minor and patch"
+    },
+    {
+      "description": "Node and its types follow the LTS the app runs on (24); a switch is made by hand: engines, .nvmrc, node-version in every workflow and @types/node.",
+      "matchDepNames": ["node", "@types/node"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    }
+  ]
+}
