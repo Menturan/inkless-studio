@@ -1,0 +1,117 @@
+<meta charset="utf-8">
+<title>Card Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: three phone boards (now, proposed card mode, proposed ruler mode), notes below. Light theme to match the app. */
+:root{--desk:#ECE9E2;--chrome:#F6F4EF;--line:#E3DFD6;--ink:#141414;--muted:#5E5B55;--sel:#2D4BE0;--sel-ink:#1F37B0;--sel-wash:#EEF1FD;--page:#DAD6CD;--warn:#C2410C;
+--display:'Space Grotesk',system-ui,sans-serif;--body:Inter,system-ui,sans-serif;--mono:'IBM Plex Mono',ui-monospace,monospace}
+body{background:var(--page);color:var(--ink);font-family:var(--body);padding:28px 16px 48px;margin:0}
+.wrap{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+h1{font-family:var(--display);font-size:26px;margin:0}
+.lede{margin:0;color:var(--muted);max-width:70ch;line-height:1.5}
+.boards{display:flex;flex-wrap:wrap;gap:28px;justify-content:center}
+.board{display:flex;flex-direction:column;gap:10px;width:360px;max-width:100%}
+.board h2{font-size:13px;font-weight:600;margin:0;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.phone{width:360px;height:720px;background:var(--desk);border-radius:28px;overflow:hidden;box-shadow:0 20px 50px rgba(20,20,20,.18);border:6px solid #1c1c1c;position:relative;box-sizing:border-box}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:20px 20px 0 0;padding:10px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.full{top:0;border-radius:0;padding-top:14px}
+.dim{position:absolute;inset:0;background:rgba(20,20,20,.35)}
+.handle{width:40px;height:4px;border-radius:2px;background:#C9C5BC;align-self:center}
+.titlebar{display:flex;align-items:center;justify-content:space-between}
+.titlebar h3{font-family:var(--display);font-size:18px;margin:0}
+.x{width:40px;height:40px;display:grid;place-items:center;font-size:20px;color:var(--muted)}
+p.t{margin:0;font-size:13px;line-height:1.45;color:#3F3C37}
+.seg{display:flex;background:#E6E2DA;border-radius:10px;padding:3px}
+.seg span{flex:1;min-height:32px;display:grid;place-items:center;border-radius:8px;font-size:13px;color:#3F3C37}
+.seg span.on{background:#fff;font-weight:600;color:var(--ink)}
+.adjust{display:flex;align-items:center;gap:8px}
+.adjust button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:20px}
+.adjust input{flex:1;accent-color:var(--sel)}
+.readout{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:center}
+.primary{min-height:44px;border:0;border-radius:12px;background:var(--ink);color:var(--chrome);font:inherit;font-weight:600}
+.small{font-size:12px;color:var(--muted);margin:0}
+.target{height:150px;background:var(--desk);border-radius:12px;overflow:hidden;display:flex;justify-content:center}
+.outline{border:2px dashed var(--sel);background:rgba(45,75,224,.06);box-sizing:border-box;font-family:var(--mono);font-size:10px;color:var(--sel-ink);padding:6px 8px;flex-shrink:0}
+/* The physical card held against the glass. */
+.card{position:absolute;border-radius:12px;background:linear-gradient(135deg,#3b3f46,#1f2226);opacity:.82;box-shadow:0 6px 18px rgba(0,0,0,.35);color:#cfd3da;font-family:var(--mono);font-size:10px;padding:10px;box-sizing:border-box}
+.card .chipc{width:30px;height:22px;border-radius:4px;background:#c9b26b;margin-top:26px}
+.thumb{position:absolute;width:62px;height:90px;border-radius:30px;background:#e8c4a6;opacity:.85;border:1px solid #c9a27f}
+.flag{position:absolute;background:var(--warn);color:#fff;font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px}
+.zone{position:absolute;left:0;right:0;bottom:0;background:var(--desk);display:flex;justify-content:center;border-top:1px solid var(--line)}
+.zone .lab{position:absolute;top:8px;left:12px;font-size:11px;color:var(--muted)}
+.rulerline{position:relative;height:40px;border-bottom:2px solid var(--sel)}
+.hint{font-size:12px;color:var(--muted);line-height:1.45;margin:0}
+.notes{background:#fff;border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;max-width:76ch;margin:0 auto}
+.notes h3{font-family:var(--display);font-size:17px;margin:0}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:7px;line-height:1.5}
+</style>
+<div class="wrap">
+  <div><h1>Match your screen: keep the controls clear of the card</h1>
+  <p class="lede">On a phone the card is held upright, and an upright card (85.6 mm tall) covers the slider, the − and + buttons and Save. The proposal puts every control above and leaves the card a free area at the bottom of the screen. The outline starts there and runs off the bottom edge, because only its width matters.</p></div>
+  <div class="boards">
+    <div class="board"><h2>1 · Now (the problem)</h2>
+      <div class="phone"><div class="dim"></div>
+        <div class="sheet"><span class="handle"></span><div class="titlebar"><h3>Match your screen</h3><span class="x">×</span></div>
+          <div class="seg"><span class="on">Bank card</span><span>Ruler</span></div>
+          <p class="t">Hold any bank or ID card against the screen. Make the blue outline exactly as wide as the card.</p>
+          <div class="target"><div class="outline" style="width:204px;height:324px">53.98 mm</div></div>
+          <div class="adjust"><button>−</button><input type="range" value="40"><button>+</button></div>
+          <div class="readout">6.31 px per mm</div>
+          <button class="primary">Save and show 1:1</button>
+          <p class="small">Saved for this device only.</p>
+        </div>
+        <div class="card" style="left:72px;top:330px;width:204px;height:324px">BANK<div class="chipc"></div></div>
+        <div class="thumb" style="left:150px;top:610px"></div>
+        <div class="flag" style="left:20px;top:300px">Slider, − + and Save are under the card</div>
+      </div>
+      <p class="hint">The outline box is only 150 px tall, but the card you hold is ~324 px tall, so it covers everything below.</p>
+    </div>
+
+    <div class="board"><h2>2 · Proposed: controls on top, card at the bottom</h2>
+      <div class="phone">
+        <div class="sheet full">
+          <div class="titlebar"><h3>Match your screen</h3><span class="x">×</span></div>
+          <div class="seg"><span class="on">Bank card</span><span>Ruler</span></div>
+          <p class="t">Put a bank or ID card upright at the bottom of the screen, its top edge on the line. Make the blue outline as wide as the card.</p>
+          <div class="adjust"><button>−</button><input id="s2" type="range" min="160" max="250" value="204"><button>+</button></div>
+          <div class="readout" id="r2">6.31 px per mm</div>
+          <button class="primary">Save and show 1:1</button>
+          <p class="small">Saved for this device only.</p>
+        </div>
+        <div class="zone" style="height:250px"><span class="lab">Card here ↓</span>
+          <div class="outline" id="o2" style="width:204px;height:330px;margin-top:30px;border-bottom:0;border-radius:12px 12px 0 0">53.98 mm</div>
+        </div>
+        <div class="card" style="left:72px;top:500px;width:204px;height:324px;opacity:.55">BANK<div class="chipc"></div></div>
+      </div>
+      <p class="hint">The sheet fills the screen. The card covers only the bottom area and may stick out past the phone's edge. The controls stay free above it.</p>
+    </div>
+
+    <div class="board"><h2>3 · Proposed: ruler mode, same layout</h2>
+      <div class="phone">
+        <div class="sheet full">
+          <div class="titlebar"><h3>Match your screen</h3><span class="x">×</span></div>
+          <div class="seg"><span>Bank card</span><span class="on">Ruler</span></div>
+          <p class="t">Lay a ruler along the blue line at the bottom. Make it exactly 50 mm long.</p>
+          <div class="adjust"><button>−</button><input type="range" value="40"><button>+</button></div>
+          <div class="readout">6.31 px per mm</div>
+          <button class="primary">Save and show 1:1</button>
+          <p class="small">Saved for this device only.</p>
+        </div>
+        <div class="zone" style="height:250px;align-items:center"><span class="lab">Ruler here ↓</span>
+          <div style="width:316px;padding:0 10px"><div class="rulerline"></div><div class="readout" style="text-align:left">0 · 10 · 20 · 30 · 40 · 50</div></div>
+        </div>
+      </div>
+      <p class="hint">The ruler lies across the bottom area too, so both modes share one layout.</p>
+    </div>
+  </div>
+  <div class="notes"><h3>Details</h3><ul>
+    <li>Phones only (narrower than 48em). On a desktop the dialog stays as it is: there the card lies flat in the box and nothing sits under it.</li>
+    <li>The phone sheet becomes full height (Mantine Drawer, size 100%). Controls, readout and Save sit at the top. The outline sits in a free area at the bottom that is at least 40 % of the screen tall, and it is cut off at the bottom edge.</li>
+    <li>Texts change only for the phone layout ("at the bottom of the screen", "its top edge on the line").</li>
+    <li>No change to the stored value, the 1:1 maths or the settings entry.</li>
+  </ul></div>
+</div>
+<script>
+const s=document.getElementById('s2'),o=document.getElementById('o2'),r=document.getElementById('r2');
+s.addEventListener('input',()=>{o.style.width=s.value+'px';r.textContent=(s.value/53.98*1.67).toFixed(2)+' px per mm';});
+</script>

@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import { expect, openTemplate, test, waitForSaved } from './support/app';
 
 test('a template can be edited, is saved and survives a reload', async ({ page }) => {
@@ -178,5 +179,41 @@ test.describe('on a touch screen', () => {
     await expect(zoomLevel).not.toHaveText(before ?? '');
     await page.getByRole('button', { name: 'Actual size' }).tap();
     await expect(page.getByRole('dialog', { name: 'Match your screen' })).toBeVisible();
+  });
+
+  test('the match sheet keeps its controls clear of a card held at the bottom', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/inkless-studio/');
+    await page.getByRole('button', { name: /^Strip/ }).click();
+    await page.getByRole('button', { name: 'Actual size' }).tap();
+    const dialog = page.getByRole('dialog', { name: 'Match your screen' });
+    await expect(dialog).toBeVisible();
+
+    const bottomOf = async (locator: Locator) => {
+      const box = await locator.boundingBox();
+      if (box === null) throw new Error('The element is not visible');
+      return box.y + box.height;
+    };
+    const outline = await dialog.getByTestId('card-outline').boundingBox();
+    if (outline === null) throw new Error('The card outline is not visible');
+    const save = dialog.getByRole('button', { name: 'Save and show 1:1' });
+    // The controls keep their size; only the target area gives up height.
+    expect((await save.boundingBox())?.height).toBeGreaterThanOrEqual(40);
+    expect(await bottomOf(save)).toBeLessThanOrEqual(outline.y);
+    expect(await bottomOf(dialog.getByRole('button', { name: 'Larger' }))).toBeLessThanOrEqual(
+      outline.y,
+    );
+    expect(
+      await bottomOf(dialog.getByRole('slider', { name: 'Size on screen' })),
+    ).toBeLessThanOrEqual(outline.y);
+    // The outline runs off the bottom of the screen.
+    expect(outline.y + outline.height).toBeGreaterThanOrEqual(812);
+
+    await dialog.getByText('Ruler', { exact: true }).tap();
+    const ruler = await dialog.getByTestId('ruler-line').boundingBox();
+    if (ruler === null) throw new Error('The ruler line is not visible');
+    expect(ruler.y).toBeGreaterThanOrEqual(await bottomOf(save));
   });
 });
