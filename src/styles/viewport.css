@@ -1,0 +1,8 @@
+/* The app is a fixed-size tool, not a document: no browser zoom (pinch or double tap) and no
+   rubber-band or pull-to-refresh. Scrolling still works; the editor canvas sets its own
+   touch-action: none and handles pinch itself. */
+html,
+body {
+  touch-action: pan-x pan-y;
+  overscroll-behavior: none;
+}

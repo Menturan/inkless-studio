@@ -1,6 +1,7 @@
 import './fonts/ui';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
+import './styles/viewport.css';
 import { MantineProvider } from '@mantine/core';
 import { ModalsProvider } from '@mantine/modals';
 import { Notifications } from '@mantine/notifications';
@@ -9,6 +10,8 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { registerAppServiceWorker } from './lib/appUpdate';
 import { installInstallPromptCapture } from './lib/installPrompt';
+import { installPageZoomBlock } from './lib/preventPageZoom';
+import { installScrollRestoreAfterKeyboard } from './lib/restoreScrollAfterKeyboard';
 import { installStaleChunkReload } from './lib/staleChunk';
 import { theme } from './theme';
 
@@ -16,6 +19,9 @@ import { theme } from './theme';
 installStaleChunkReload();
 installInstallPromptCapture();
 registerAppServiceWorker();
+// Phone behaviour: no page zoom on iOS, and no page left scrolled after the keyboard closes.
+installPageZoomBlock();
+installScrollRestoreAfterKeyboard();
 
 const root = document.getElementById('root');
 if (root === null) {
