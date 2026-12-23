@@ -112,12 +112,28 @@ test('a tap selects, Edit opens the properties, a tap outside only deselects', a
 
   await touch.tap({ x: 25, y: 200 });
   await expect(properties(page)).toBeHidden();
-  // With nothing selected a tap on empty canvas opens the page settings.
-  await touch.tap({ x: 25, y: 640 });
+  // With nothing selected a tap on empty canvas opens the page settings. The tap must not go
+  // through to the sheet that appears under the finger (at this height, to a field).
+  await page.evaluate(() => {
+    window.addEventListener(
+      'click',
+      () => {
+        document.body.dataset.clicked = 'true';
+      },
+      { capture: true },
+    );
+  });
+  await touch.tap({ x: 25, y: 600 });
   await expect(properties(page).getByRole('heading', { name: 'Page' })).toBeVisible();
-  // The tap does not go through to the field that slides in under the finger.
+  // A click would come within 300 ms; the test clock is fixed, so wait in real time.
+  await page.waitForTimeout(400);
+  await expect(page.locator('body')).not.toHaveAttribute('data-clicked');
   await expect(page.locator('input:focus, textarea:focus')).toHaveCount(0);
-  await expect(page.getByRole('listbox')).toBeHidden();
+
+  // A field that has the focus loses it when the canvas is tapped.
+  await properties(page).getByRole('textbox', { name: 'Name' }).focus();
+  await touch.tap({ x: 25, y: 200 });
+  await expect(page.locator('input:focus')).toHaveCount(0);
 });
 
 test('Copy and Delete in the bar act on the selected element', async ({ page }) => {

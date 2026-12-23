@@ -344,10 +344,14 @@ export function EditorCanvas({
 
   useGesture(
     {
-      onDrag: ({ tap, pinching: zooming, delta }) => {
+      onDrag: ({ event, tap, pinching: zooming, delta }) => {
         if (zooming || !panning.current) return;
         // Only set when the pointer is lifted (`last` stays unset for a pointer that never moved).
         if (tap) {
+          // The browser would send a click after the touch, to whatever the tap has put under the
+          // finger by then (the page settings). Without it, a focused field must be left by hand.
+          if (event.cancelable) event.preventDefault();
+          if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
           const { selection: current, select } = store.getState();
           if (current.length > 0) select([]);
           else onEmptyTap?.();
