@@ -184,12 +184,17 @@ test.describe('on a touch screen', () => {
   test('the match sheet keeps its controls clear of a card held at the bottom', async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
+    // Narrow enough for the outline to stand upright at the size the sheet starts with.
+    const height = 667;
+    await page.setViewportSize({ width: 360, height });
     await page.goto('/inkless-studio/');
     await page.getByRole('button', { name: /^Strip/ }).click();
     await page.getByRole('button', { name: 'Actual size' }).tap();
     const dialog = page.getByRole('dialog', { name: 'Match your screen' });
     await expect(dialog).toBeVisible();
+    // The sheet slides in from below; measure once it covers the screen.
+    await expect.poll(async () => (await dialog.boundingBox())?.y).toBe(0);
+    await expect(dialog.getByTestId('card-outline')).toHaveText('53.98 mm');
 
     const bottomOf = async (locator: Locator) => {
       const box = await locator.boundingBox();
@@ -209,7 +214,7 @@ test.describe('on a touch screen', () => {
       await bottomOf(dialog.getByRole('slider', { name: 'Size on screen' })),
     ).toBeLessThanOrEqual(outline.y);
     // The outline runs off the bottom of the screen.
-    expect(outline.y + outline.height).toBeGreaterThanOrEqual(812);
+    expect(outline.y + outline.height).toBeGreaterThanOrEqual(height);
 
     await dialog.getByText('Ruler', { exact: true }).tap();
     const ruler = await dialog.getByTestId('ruler-line').boundingBox();
