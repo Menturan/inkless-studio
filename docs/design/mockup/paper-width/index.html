@@ -1,0 +1,53 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Paper width</title>
+<style>
+  body {
+    font-family: system-ui, sans-serif;
+    background: #f6f4ef;
+    color: #141414;
+    padding: 24px;
+  }
+  svg {
+    display: block;
+    width: 480px;
+    max-width: 100%;
+    margin-top: 12px;
+  }
+</style>
+<h1>Paper width above the ruler (option B, approved)</h1>
+<label
+  >Paper
+  <select id="roll">
+    <option value="57">Plain roll 57/58 mm</option>
+    <option value="56">Roll 56 mm</option>
+    <option value="53">Roll 53 mm</option>
+  </select></label
+>
+<svg id="canvas" viewBox="0 0 320 230" role="img" aria-label="Strip with ruler and paper width"></svg>
+<script>
+  const PX = 5;
+  const INK = '#5E5B55';
+  const roll = document.getElementById('roll');
+  const line = (x1, y1, x2, y2) =>
+    `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}"/>`;
+  const text = (x, y, value) =>
+    `<text x="${x}" y="${y}" text-anchor="middle" font-size="11" font-family="monospace" fill="${INK}">${value}</text>`;
+  function draw() {
+    const width = Number(roll.value);
+    const left = 160 - (width * PX) / 2;
+    const right = left + width * PX;
+    const page = 160 - 24 * PX;
+    let out = `<rect width="320" height="230" fill="#ECE9E2"/><rect x="${left}" y="82" width="${width * PX}" height="130" fill="#D6D2C8"/><rect x="${page}" y="82" width="${48 * PX}" height="130" fill="#fff"/>`;
+    out += line(page, 74, page + 48 * PX, 74);
+    for (let mm = 0; mm <= 48; mm++) {
+      out += line(page + mm * PX, mm % 10 ? 71 : 68, page + mm * PX, 74);
+      if (mm % 10 === 0 || mm === 48) out += text(page + mm * PX, 63, mm);
+    }
+    out += line(left, 34, 134, 34) + line(186, 34, right, 34);
+    out += line(left, 30, left, 38) + line(right, 30, right, 38) + text(160, 38, `${width} mm`);
+    document.getElementById('canvas').innerHTML = out;
+  }
+  roll.addEventListener('change', draw);
+  draw();
+</script>

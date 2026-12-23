@@ -33,6 +33,7 @@ import { PageBackdrop } from './PageBackdrop';
 import { PageGuides } from './PageGuides';
 import { PaperEdges } from './PaperEdges';
 import { PaperImage } from './PaperImage';
+import { PaperWidthMark } from './PaperWidthMark';
 import { Ruler } from './Ruler';
 import { SelectionTransformer } from './SelectionTransformer';
 import { snapBox, SNAP_THRESHOLD_PX, type SnapGuide } from './snapping';
@@ -421,6 +422,14 @@ export function EditorCanvas({
               </Group>
             </Layer>
             <Ruler viewport={viewport} pageWidthDots={page.width} dotsPerMm={DEFAULT_DOTS_PER_MM} />
+            {lengthKind === 'strip' && stripPaper !== undefined && (
+              <PaperWidthMark
+                viewport={viewport}
+                pageWidthDots={page.width}
+                paperWidthMm={stripPaper.widthMm}
+                dotsPerMm={DEFAULT_DOTS_PER_MM}
+              />
+            )}
             <PageGuides viewport={viewport} page={page} band={bandForSnap} guides={guides} />
             <Layer ref={overlayRef}>
               {showHandles &&

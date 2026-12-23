@@ -259,3 +259,9 @@ The service worker (`sw/sw.ts`) precaches the app shell and receives images shar
 - **Decision:** `typescript` stays on 6.x. Renovate skips TypeScript majors (`renovate.json`), and the Dependabot PR for 7.0.2 was closed. The switch is made by hand once typescript-eslint supports TypeScript 7 in a stable release (tracked in typescript-eslint issue #10940).
 - **Why:** TypeScript 7 (the native Go compiler) ships without the JavaScript API that typed linting needs (`strictTypeChecked` with `projectService` in `eslint.config.js`). typescript-eslint 8.x requires `typescript <6.1.0`, so `npm ci` fails. Its TypeScript 7 support targets 7.1 (an optional `@typescript/native` peer) and is still experimental. `tsc -b --noEmit` with 7.0.2 already passes on this code, so the switch itself is expected to be small.
 - **Consequences:** Type checking keeps TypeScript 6's speed. Renovate will not propose 7.x or later majors; someone has to check #10940 and do the switch, possibly by running TypeScript 6 for linting next to 7 for `tsc` as Microsoft describes.
+
+### ADR-33 The paper's width is shown above a strip's ruler (2026-12-23)
+
+- **Decision:** A line from paper edge to paper edge with the chosen roll's width ("57 mm") is drawn above the ruler of a strip (`PaperWidthMark.tsx`, position in `paperWidthSpan.ts`). The ruler still measures the 48 mm print area from its left edge. Mockup approved by the user: `docs/design/mockup/paper-width/`.
+- **Why:** Choosing another roll under "Paper" changed only the width of the striped edges, often by half a millimetre, so it looked as if nothing happened. A ruler across the whole paper was rejected because the X field counts from the print area.
+- **Consequences:** Banners do not show the paper's width: their ruler runs along the length, and the roll's width is vertical there.
