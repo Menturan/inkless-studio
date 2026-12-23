@@ -1,7 +1,7 @@
 import { ActionIcon, Drawer, ScrollArea, Stack, Text } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
 import { IconX } from '@tabler/icons-react';
-import { useState, type RefObject } from 'react';
+import { useCallback, useState, type RefObject } from 'react';
 import { isActualSize } from '../features/screen/screenScale';
 import { SymbolPicker } from '../features/symbols/SymbolPicker';
 import { useSettings } from '../storage';
@@ -13,6 +13,7 @@ import { useEditor, useEditorStoreApi } from './state/useEditor';
 import { EditorHeader } from './ui/EditorHeader';
 import { LayersList } from './ui/LayersList';
 import { PropertiesPanel } from './ui/panels/PropertiesPanel';
+import { SelectionBar } from './ui/SelectionBar';
 import { ToolBar } from './ui/ToolBar';
 import { useSelectedElement } from './ui/useSelected';
 import { useToolActions } from './ui/useToolActions';
@@ -36,8 +37,18 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
   const zoom = useEditor((state) => state.zoom);
   const settings = useSettings();
   const selected = useSelectedElement();
-  const actions = useToolActions();
+  const viewMode = useEditor((state) => state.viewMode);
   const [pageOpen, setPageOpen] = useState(false);
+  // On a phone a selected element shows only a small bar; its properties open when asked for.
+  const [editing, setEditing] = useState(false);
+  const [pressed, setPressed] = useState(false);
+  const startEditing = useCallback(() => {
+    setEditing(true);
+  }, []);
+  const actions = useToolActions(startEditing);
+  // The sheet shows one thing at a time and never comes back by itself for the next selection.
+  if (pageOpen && selected !== undefined) setPageOpen(false);
+  if (editing && selected === undefined) setEditing(false);
   const [layersOpen, setLayersOpen] = useState(false);
   const [symbolsOpen, setSymbolsOpen] = useState(false);
   useEditorShortcuts();
@@ -51,7 +62,7 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
 
   // On a phone the properties sheet takes the lower part of the screen: the canvas shrinks above
   // it and fits the page again, keeping clear of the zoom controls at its bottom edge.
-  const sheetOpen = !desktop && (selected !== undefined || pageOpen);
+  const sheetOpen = !desktop && (selected === undefined ? pageOpen : editing);
   const canvas = (
     <EditorCanvas
       ref={canvasRef}
@@ -61,6 +72,8 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
         setPageOpen(true);
       }}
       onOpenPage={openPage}
+      onEditText={startEditing}
+      onPressChange={setPressed}
     />
   );
   const properties = (
@@ -172,7 +185,12 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
             : `${String(Math.round(zoom * 100))}%`}
         </Text>
       </div>
-      <main style={{ flexGrow: 1, minHeight: 0, display: 'flex' }}>{canvas}</main>
+      <main style={{ flexGrow: 1, minHeight: 0, display: 'flex', position: 'relative' }}>
+        {canvas}
+        {selected !== undefined && !editing && !pressed && viewMode === 'design' && (
+          <SelectionBar bottom={ZOOM_CONTROLS_SPACE + 6} onEdit={startEditing} />
+        )}
+      </main>
       {sheetOpen && (
         <section
           aria-label="Properties"
@@ -204,8 +222,9 @@ export function EditorShell({ canvasRef, onBack, onPrint }: EditorShellProps) {
             aria-label="Close panel"
             style={{ position: 'absolute', right: 8, top: 4 }}
             onClick={() => {
+              // The element stays selected, so it can be moved next.
               setPageOpen(false);
-              store.getState().select([]);
+              setEditing(false);
             }}
           >
             <IconX size={18} />

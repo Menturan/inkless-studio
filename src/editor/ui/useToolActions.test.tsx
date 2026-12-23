@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createDocumentContent, createShapeElement, createTextElement } from '../factories';
 import { createEditorStore } from '../state/editorStore';
 import { EditorStoreProvider } from '../state/EditorStoreProvider';
@@ -13,12 +13,13 @@ function setup() {
     'p',
     createDocumentContent({ kind: 'strip', lengthDots: 600 }, 'T'),
   );
-  const { result } = renderHook(() => useToolActions(), {
+  const onAdded = vi.fn();
+  const { result } = renderHook(() => useToolActions(onAdded), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <EditorStoreProvider store={store}>{children}</EditorStoreProvider>
     ),
   });
-  return { store, actions: result.current };
+  return { store, onAdded, actions: result.current };
 }
 
 const DRAWING = {
@@ -65,5 +66,24 @@ describe('symbol actions', () => {
     const { store, actions } = setup();
     actions.insertEmoji('🔥');
     expect(store.getState().content.elements).toHaveLength(1);
+  });
+});
+
+describe('onAdded', () => {
+  it('runs for each new element', () => {
+    const { actions, onAdded } = setup();
+    actions.addText();
+    actions.addShape();
+    actions.addLine();
+    actions.addQr();
+    actions.addSymbol(DRAWING);
+    expect(onAdded).toHaveBeenCalledTimes(5);
+  });
+
+  it('does not run when an emoji only extends the selected text', () => {
+    const { store, actions, onAdded } = setup();
+    store.getState().addElement(createTextElement(PAGE, 'Hot'));
+    actions.insertEmoji('🔥');
+    expect(onAdded).not.toHaveBeenCalled();
   });
 });

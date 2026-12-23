@@ -58,16 +58,16 @@ function ToggleButton({
 export function TextPanel({ element }: { element: TextElement }) {
   const store = useEditorStoreApi();
   const gesture = useGestureGroup();
-  const focusRequest = useEditor((state) => state.textFocusRequest);
+  const focusPending = useEditor((state) => state.textFocusPending);
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const seenRequest = useRef(focusRequest);
   const [pickerOpen, setPickerOpen] = useState(false);
   useEffect(() => {
-    if (focusRequest === seenRequest.current) return;
-    seenRequest.current = focusRequest;
+    // Also when the panel opens because of the request, not only while it is already open.
+    if (!focusPending) return;
     textarea.current?.focus();
     textarea.current?.select();
-  }, [focusRequest]);
+    store.getState().textFocusHandled();
+  }, [focusPending, store]);
 
   const update = (patch: Partial<Omit<TextElement, 'id' | 'type'>>) => {
     store.getState().updateElement(element.id, patch);

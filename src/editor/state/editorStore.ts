@@ -31,8 +31,8 @@ export interface EditorState extends TrackedState {
   /** Screen pixels per dot, mirrored from the canvas for display. */
   zoom: number;
   saveStatus: SaveStatus;
-  /** Bumped when a text node asks for its text field to take focus. */
-  textFocusRequest: number;
+  /** A text asked for its text field to take the focus and the field has not done so yet. */
+  textFocusPending: boolean;
 
   load: (projectId: string, content: DocumentContent) => void;
   addElement: (element: DocElement) => void;
@@ -55,6 +55,8 @@ export interface EditorState extends TrackedState {
   setZoom: (zoom: number) => void;
   setSaveStatus: (status: SaveStatus) => void;
   requestTextFocus: () => void;
+  /** The text field took the focus that was asked for. */
+  textFocusHandled: () => void;
   /**
    * Everything between `beginGesture` and `endGesture` (a drag, a slider) becomes one undo
    * step: history is paused and the state before the gesture is recorded when it ends.
@@ -100,7 +102,7 @@ export function createEditorStore(projectId: string, content: DocumentContent) {
         viewMode: 'design',
         zoom: 1,
         saveStatus: 'saved',
-        textFocusRequest: 0,
+        textFocusPending: false,
 
         load: (nextProjectId, nextContent) => {
           set({
@@ -212,7 +214,10 @@ export function createEditorStore(projectId: string, content: DocumentContent) {
           set({ saveStatus });
         },
         requestTextFocus: () => {
-          set((state) => ({ textFocusRequest: state.textFocusRequest + 1 }));
+          set({ textFocusPending: true });
+        },
+        textFocusHandled: () => {
+          set({ textFocusPending: false });
         },
         beginGesture: () => {
           if (gesture.base !== null) return;

@@ -1,5 +1,6 @@
 import { notifications } from '@mantine/notifications';
 import { useMemo } from 'react';
+import type { DocElement } from '../../document/schema';
 import type { SymbolDrawing } from '../../features/symbols/types';
 import { putImage } from '../../storage';
 import {
@@ -26,30 +27,37 @@ export interface ToolActions {
   insertEmoji: (emoji: string) => void;
 }
 
-/** What the tool bar's buttons do: add an element centred on the page and select it. */
-export function useToolActions(): ToolActions {
+/**
+ * What the tool bar's buttons do: add an element centred on the page and select it.
+ * `onAdded` (must be stable) runs after each new element.
+ */
+export function useToolActions(onAdded?: () => void): ToolActions {
   const store = useEditorStoreApi();
   return useMemo(() => {
+    const add = (element: DocElement) => {
+      store.getState().addElement(element);
+      onAdded?.();
+    };
     const page = () => pageOf(store.getState().content);
     return {
       addText: () => {
-        store.getState().addElement(createTextElement(page()));
+        add(createTextElement(page()));
         store.getState().requestTextFocus();
       },
       addQr: () => {
-        store.getState().addElement(createQrElement(page()));
+        add(createQrElement(page()));
       },
       addShape: () => {
-        store.getState().addElement(createShapeElement(page()));
+        add(createShapeElement(page()));
       },
       addLine: () => {
-        store.getState().addElement(createLineElement(page()));
+        add(createLineElement(page()));
       },
       addSymbol: (drawing) => {
-        store.getState().addElement(createSymbolElement(page(), drawing));
+        add(createSymbolElement(page(), drawing));
       },
       insertEmoji: (emoji) => {
-        const { selection, content, updateElement, addElement } = store.getState();
+        const { selection, content, updateElement } = store.getState();
         const selected =
           selection.length === 1
             ? content.elements.find((element) => element.id === selection[0])
@@ -57,7 +65,7 @@ export function useToolActions(): ToolActions {
         if (selected?.type === 'text') {
           updateElement(selected.id, { text: selected.text + emoji });
         } else {
-          addElement(createEmojiElement(page(), emoji));
+          add(createEmojiElement(page(), emoji));
         }
       },
       addImage: async (file) => {
@@ -65,7 +73,7 @@ export function useToolActions(): ToolActions {
         try {
           const info = await putImage(file);
           const { width, height } = page();
-          store.getState().addElement(
+          add(
             createImageElement({
               assetId: info.id,
               naturalWidth: info.width,
@@ -84,5 +92,5 @@ export function useToolActions(): ToolActions {
         }
       },
     };
-  }, [store]);
+  }, [store, onAdded]);
 }

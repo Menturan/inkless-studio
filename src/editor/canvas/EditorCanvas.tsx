@@ -4,6 +4,7 @@ import type Konva from 'konva';
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -59,6 +60,8 @@ export function EditorCanvas({
   ref,
   onEmptyTap,
   onOpenPage,
+  onEditText,
+  onPressChange,
   bottomInset = 0,
   refitKey,
 }: {
@@ -67,10 +70,14 @@ export function EditorCanvas({
   bottomInset?: number;
   /** When this changes the canvas drops a zoom the user chose and fits the page again. */
   refitKey?: unknown;
-  /** The user tapped empty canvas (the editor shows the page panel). */
+  /** The user tapped empty canvas with nothing selected (the editor shows the page panel). */
   onEmptyTap?: () => void;
   /** The user tapped the length tab of a strip or banner (the editor shows the page panel). */
   onOpenPage?: () => void;
+  /** The user double-tapped a text (must be stable). */
+  onEditText?: () => void;
+  /** A finger or the mouse button went down on an element or a handle, or was lifted again. */
+  onPressChange?: (pressed: boolean) => void;
 }) {
   const store = useEditorStoreApi();
   const content = useEditor((state) => state.content);
@@ -127,7 +134,10 @@ export function EditorCanvas({
   );
   // While the length tab is dragged the view holds still, so the page end follows the finger.
   const [dragViewport, setDragViewport] = useState<Viewport | null>(null);
-  const viewport = dragViewport ?? chosen ?? fitted;
+  // The same while an element or handle is pressed: a panel that closes because of the press
+  // changes the canvas' size, and the page must not move under the finger.
+  const [pressViewport, setPressViewport] = useState<Viewport | null>(null);
+  const viewport = dragViewport ?? pressViewport ?? chosen ?? fitted;
   const viewportRef = useRef(viewport);
   const [guides, setGuides] = useState<SnapGuide[]>([]);
   const stageRef = useRef<Konva.Stage>(null);
@@ -135,6 +145,10 @@ export function EditorCanvas({
   const overlayRef = useRef<Konva.Layer>(null);
   const dragOthers = useRef<Box[]>([]);
   const panning = useRef(false);
+  const pinching = useRef(false);
+  const pressed = useRef(false);
+  /** The element being dragged and where it was when the drag began. */
+  const dragOrigin = useRef<{ node: Konva.Node; x: number; y: number } | null>(null);
   const pinchAnchor = useRef({ x: 0, y: 0 });
   const snapRef = useRef({ enabled: true, scale: 1, band: bandForSnap, page });
 
@@ -242,7 +256,13 @@ export function EditorCanvas({
         const { selection: current, select } = store.getState();
         if (current.length !== 1 || current[0] !== id) select([id]);
       },
-      onDragStart: (id) => {
+      onDragStart: (id, node) => {
+        // Two fingers zoom; the one that is on an element does not move it as well.
+        if (pinching.current) {
+          node.stopDrag();
+          return;
+        }
+        dragOrigin.current = { node, x: node.x(), y: node.y() };
         const world = worldRef.current;
         if (world === null) return;
         const others: Box[] = [];
@@ -273,6 +293,7 @@ export function EditorCanvas({
         setGuides(result.guides);
       },
       onDragEnd: (id, node) => {
+        dragOrigin.current = null;
         setGuides([]);
         const live = store.getState().content.elements.find((element) => element.id === id);
         const x = Math.round(node.x());
@@ -281,13 +302,16 @@ export function EditorCanvas({
       },
       onActivate: (id) => {
         const live = store.getState().content.elements.find((element) => element.id === id);
-        if (live?.type === 'text') store.getState().requestTextFocus();
+        if (live?.type !== 'text') return;
+        store.getState().requestTextFocus();
+        onEditText?.();
       },
     }),
-    [store],
+    [store, onEditText],
   );
 
   const choose = (next: Viewport) => {
+    setPressViewport(null);
     setChosen(next);
   };
   const zoomBy = (factor: number) => {
@@ -300,20 +324,46 @@ export function EditorCanvas({
     zoomBy(actualSizeScale(pxPerMm) / viewportRef.current.scale);
   };
 
+  const release = useEffectEvent(() => {
+    if (!pressed.current) return;
+    pressed.current = false;
+    setPressViewport(null);
+    onPressChange?.(false);
+  });
+  useEffect(() => {
+    const onUp = () => {
+      release();
+    };
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    return () => {
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+    };
+  }, []);
+
   useGesture(
     {
-      onDrag: ({ last, tap, pinching, delta }) => {
-        if (pinching || !panning.current) return;
-        if (last && tap) {
-          store.getState().select([]);
-          onEmptyTap?.();
+      onDrag: ({ tap, pinching: zooming, delta }) => {
+        if (zooming || !panning.current) return;
+        // Only set when the pointer is lifted (`last` stays unset for a pointer that never moved).
+        if (tap) {
+          const { selection: current, select } = store.getState();
+          if (current.length > 0) select([]);
+          else onEmptyTap?.();
           return;
         }
         if (delta[0] === 0 && delta[1] === 0) return;
         const current = viewportRef.current;
         choose({ ...current, x: current.x + delta[0], y: current.y + delta[1] });
       },
-      onPinch: ({ first, offset: [scale], origin }) => {
+      onPinch: ({ first, last, offset: [scale], origin }) => {
+        pinching.current = !last;
+        const dragged = dragOrigin.current;
+        if (first && dragged !== null) {
+          dragged.node.position({ x: dragged.x, y: dragged.y });
+          dragged.node.stopDrag();
+        }
         const bounds = containerRef.current?.getBoundingClientRect();
         if (bounds === undefined) return;
         const anchor = { x: origin[0] - bounds.left, y: origin[1] - bounds.top };
@@ -379,6 +429,11 @@ export function EditorCanvas({
             y: event.clientY - bounds.top,
           });
           panning.current = !hit;
+          if (hit) {
+            pressed.current = true;
+            setPressViewport(viewport);
+            onPressChange?.(true);
+          }
         }}
         style={{
           position: 'relative',
